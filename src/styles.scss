@@ -1,1 +1,1463 @@
-/* You can add global styles to this file, and also import other style files */
+/* Add Tailwind directives with proper placement to minimize conflicts */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Import Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+/* =============================================== */
+/* FUTURISTIC DARK CYBER THEME - GLOBAL STYLES */
+/* Complete Redesign to Match Login Page */
+/* =============================================== */
+
+/* CSS Variables for Cyber Dark Theme */
+:root {
+  --cyber-green-primary: #009688;
+  --cyber-green-dark: #00796b;
+  --cyber-green-light: #26b9a9;
+  --cyber-green-glow: rgba(0, 150, 136, 0.3);
+  --cyber-dark-bg: #0f1419;
+  --cyber-dark-bg-2: #1a2332;
+  --cyber-dark-surface: #1e293b;
+  --cyber-dark-border: #334155;
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-bg-light: rgba(255, 255, 255, 0.08);
+  --glass-border: rgba(0, 150, 136, 0.2);
+  --shadow-cyber: 0 4px 14px 0 rgba(0, 150, 136, 0.25);
+  --shadow-cyber-lg: 0 10px 30px 0 rgba(0, 150, 136, 0.3);
+  --shadow-glass: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.7);
+  --text-muted: rgba(255, 255, 255, 0.5);
+}
+
+/* Global Dark Background with Animated Grid */
+body, html, app-root {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  background: linear-gradient(135deg, var(--cyber-dark-bg) 0%, var(--cyber-dark-bg-2) 50%, var(--cyber-dark-bg) 100%) !important;
+  color: var(--text-primary) !important;
+  min-height: 100vh;
+  position: relative;
+  margin: 0;
+  padding: 0;
+}
+
+/* Force all containers to be transparent */
+.container, .container-fluid, main, section, article, div[class*="container"] {
+  background: transparent !important;
+}
+
+/* Animated Background Effects */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(0, 150, 136, 0.15), transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(0, 121, 107, 0.12), transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(0, 150, 136, 0.08), transparent 60%);
+  opacity: 1;
+  animation: pulse 8s ease-in-out infinite;
+  z-index: 0;
+  pointer-events: none;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 1; }
+}
+
+/* Animated Grid Background - REMOVED */
+/* body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0, 150, 136, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 150, 136, 0.05) 1px, transparent 1px);
+  background-size: 50px 50px;
+  animation: grid-move 20s linear infinite;
+  opacity: 0.4;
+  z-index: 0;
+  pointer-events: none;
+}
+
+@keyframes grid-move {
+  0% { background-position: 0 0; }
+  100% { background-position: 50px 50px; }
+} */
+
+/* All content above animated background */
+app-root, .app-container, router-outlet {
+  position: relative;
+  z-index: 1;
+}
+
+/* =============================================== */
+/* DARK TEXT COLORS - FORCE WHITE/GRAY TEXT */
+/* =============================================== */
+
+/* Override all dark text to white/gray */
+h1, h2, h3, h4, h5, h6, p, span, div, a, label, td, th, li, button:not(.btn-primary) {
+  color: var(--text-secondary) !important;
+}
+
+h1, h2 {
+  color: var(--text-primary) !important;
+}
+
+.text-dark, .text-black, .text-gray-900, .text-gray-800 {
+  color: var(--text-primary) !important;
+}
+
+.text-muted {
+  color: var(--text-muted) !important;
+}
+
+/* Icons color */
+i, .bi, .fa, .icon {
+  color: var(--text-secondary) !important;
+}
+
+/* =============================================== */
+/* MODALS & DROPDOWNS - DARK THEME */
+/* =============================================== */
+
+.modal-content, .dropdown-menu, .popover, .tooltip-inner {
+  background: var(--glass-bg-light) !important;
+  backdrop-filter: blur(30px) !important;
+  border: 1px solid var(--glass-border) !important;
+  color: var(--text-primary) !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4) !important;
+}
+
+.modal-header {
+  border-bottom: 1px solid var(--glass-border) !important;
+  background: rgba(0, 0, 0, 0.2) !important;
+  
+  .modal-title {
+    color: var(--text-primary) !important;
+  }
+  
+  .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+  }
+}
+
+.modal-footer {
+  border-top: 1px solid var(--glass-border) !important;
+  background: rgba(0, 0, 0, 0.1) !important;
+}
+
+.dropdown-item {
+  color: var(--text-secondary) !important;
+  
+  &:hover, &:focus {
+    background: rgba(0, 150, 136, 0.1) !important;
+    color: var(--cyber-green-light) !important;
+  }
+}
+
+.dropdown-divider {
+  border-color: var(--glass-border) !important;
+}
+
+/* =============================================== */
+/* ANGULAR MATERIAL DARK THEME */
+/* =============================================== */
+
+::ng-deep {
+  .mat-tab-group, .mat-tab-header {
+    background: transparent !important;
+  }
+  
+  .mat-tab-label {
+    color: var(--text-secondary) !important;
+    opacity: 0.7;
+    
+    &.mat-tab-label-active {
+      color: var(--cyber-green-primary) !important;
+      opacity: 1;
+    }
+  }
+  
+  .mat-ink-bar {
+    background-color: var(--cyber-green-primary) !important;
+    height: 3px !important;
+    box-shadow: 0 0 10px rgba(0, 150, 136, 0.5);
+  }
+  
+  .mat-form-field {
+    .mat-form-field-label {
+      color: var(--text-secondary) !important;
+    }
+    
+    .mat-form-field-underline {
+      display: none !important; // Remove underline
+    }
+    
+    .mat-form-field-ripple {
+      display: none !important; // Remove ripple effect
+    }
+    
+    input, textarea {
+      color: var(--text-primary) !important;
+      border: 1px solid rgba(0, 150, 136, 0.3) !important;
+      border-radius: 12px !important;
+      padding: 0.875rem 1.25rem !important;
+      background: var(--glass-bg-light) !important;
+    }
+  }
+  
+  .mat-select-value, .mat-select-arrow {
+    color: var(--text-primary) !important;
+  }
+  
+  .mat-option {
+    color: var(--text-secondary) !important;
+    
+    &:hover, &.mat-selected {
+      background: rgba(0, 150, 136, 0.1) !important;
+      color: var(--cyber-green-light) !important;
+    }
+  }
+  
+  // Force all mat-cards to be dark
+  .mat-card, mat-card {
+    background: var(--glass-bg-light) !important;
+    backdrop-filter: blur(30px) !important;
+    border: 1px solid var(--glass-border) !important;
+    color: var(--text-secondary) !important;
+  }
+  
+  // Force all Angular Material tables to be dark
+  .mat-table, mat-table {
+    background: transparent !important;
+    color: var(--text-secondary) !important;
+  }
+  
+  .mat-header-row {
+    background: rgba(0, 150, 136, 0.1) !important;
+  }
+  
+  .mat-header-cell {
+    color: var(--text-primary) !important;
+  }
+  
+  .mat-cell {
+    color: var(--text-secondary) !important;
+  }
+  
+  .mat-row:hover {
+    background: rgba(0, 150, 136, 0.05) !important;
+  }
+}
+
+/* =============================================== */
+/* TABS & NAV-TABS DARK THEME */
+/* =============================================== */
+
+.nav-tabs {
+  border-bottom: 1px solid var(--glass-border) !important;
+  
+  .nav-link {
+    color: var(--text-secondary) !important;
+    border: none !important;
+    background: transparent !important;
+    position: relative;
+    
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--cyber-green-primary);
+      transform: scaleX(0);
+      transition: transform 0.3s;
+      box-shadow: 0 0 10px rgba(0, 150, 136, 0.5);
+    }
+    
+    &.active, &:hover {
+      color: var(--cyber-green-light) !important;
+      background: transparent !important;
+      border: none !important;
+      
+      &::after {
+        transform: scaleX(1);
+      }
+    }
+  }
+}
+
+.tab-content {
+  background: transparent !important;
+  color: var(--text-secondary) !important;
+}
+
+/* =============================================== */
+/* LISTS & LIST GROUPS - DARK THEME */
+/* =============================================== */
+
+.list-group {
+  background: transparent !important;
+}
+
+.list-group-item {
+  background: var(--glass-bg) !important;
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border) !important;
+  color: var(--text-secondary) !important;
+  margin-bottom: 8px;
+  border-radius: 12px !important;
+  
+  &:hover {
+    background: rgba(0, 150, 136, 0.1) !important;
+    border-color: var(--cyber-green-primary) !important;
+  }
+  
+  &.active {
+    background: linear-gradient(135deg, var(--cyber-green-primary), var(--cyber-green-dark)) !important;
+    border-color: var(--cyber-green-primary) !important;
+    color: white !important;
+  }
+}
+
+/* =============================================== */
+/* ALERTS - DARK THEME */
+/* =============================================== */
+
+.alert {
+  border-radius: 12px !important;
+  backdrop-filter: blur(10px);
+  border: 1px solid;
+  
+  &.alert-success {
+    background: rgba(0, 150, 136, 0.15) !important;
+    border-color: rgba(0, 150, 136, 0.3) !important;
+    color: var(--cyber-green-light) !important;
+  }
+  
+  &.alert-danger {
+    background: rgba(239, 68, 68, 0.15) !important;
+    border-color: rgba(239, 68, 68, 0.3) !important;
+    color: #fca5a5 !important;
+  }
+  
+  &.alert-warning {
+    background: rgba(255, 193, 7, 0.15) !important;
+    border-color: rgba(255, 193, 7, 0.3) !important;
+    color: #fcd34d !important;
+  }
+  
+  &.alert-info {
+    background: rgba(23, 162, 184, 0.15) !important;
+    border-color: rgba(23, 162, 184, 0.3) !important;
+    color: #7dd3fc !important;
+  }
+}
+
+/* =============================================== */
+/* PROGRESS BARS - DARK THEME */
+/* =============================================== */
+
+.progress {
+  background: rgba(0, 0, 0, 0.3) !important;
+  border-radius: 8px;
+  backdrop-filter: blur(10px);
+  
+  .progress-bar {
+    background: linear-gradient(135deg, var(--cyber-green-primary), var(--cyber-green-dark)) !important;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0, 150, 136, 0.5);
+  }
+}
+
+/* =============================================== */
+/* BREADCRUMB - DARK THEME */
+/* =============================================== */
+
+.breadcrumb {
+  background: var(--glass-bg) !important;
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  padding: 12px 20px;
+  
+  .breadcrumb-item {
+    color: var(--text-secondary) !important;
+    
+    &.active {
+      color: var(--cyber-green-light) !important;
+    }
+    
+    a {
+      color: var(--text-secondary) !important;
+      
+      &:hover {
+        color: var(--cyber-green-light) !important;
+      }
+    }
+  }
+}
+
+/* =============================================== */
+/* PAGINATION - DARK THEME */
+/* =============================================== */
+
+.pagination {
+  .page-item {
+    .page-link {
+      background: var(--glass-bg) !important;
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border) !important;
+      color: var(--text-secondary) !important;
+      margin: 0 4px;
+      border-radius: 8px !important;
+      
+      &:hover {
+        background: rgba(0, 150, 136, 0.1) !important;
+        color: var(--cyber-green-light) !important;
+        border-color: var(--cyber-green-primary) !important;
+      }
+    }
+    
+    &.active .page-link {
+      background: linear-gradient(135deg, var(--cyber-green-primary), var(--cyber-green-dark)) !important;
+      border-color: var(--cyber-green-primary) !important;
+      color: white !important;
+      box-shadow: 0 0 10px rgba(0, 150, 136, 0.5);
+    }
+    
+    &.disabled .page-link {
+      opacity: 0.3;
+    }
+  }
+}
+
+/* Global text visibility overrides */
+.nav-tabs .nav-link {
+  color: #333 !important;
+}
+
+.nav-tabs .nav-link.active {
+  color: var(--cyber-green-primary) !important;
+  font-weight: 600;
+  border-bottom: 2px solid var(--cyber-green-primary);
+}
+
+/* =============================================== */
+/* DARK THEME BUTTONS */
+/* =============================================== */
+
+.btn, button {
+  border-radius: 12px !important;
+  font-weight: 600 !important;
+  padding: 0.875rem 1.5rem !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  letter-spacing: 0.3px !important;
+  position: relative;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--cyber-green-primary) 0%, var(--cyber-green-dark) 100%) !important;
+  border: none !important;
+  color: white !important;
+  box-shadow: 
+    0 4px 16px rgba(0, 150, 136, 0.3),
+    0 0 30px rgba(0, 150, 136, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+  
+  &:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 
+      0 6px 24px rgba(0, 150, 136, 0.4),
+      0 0 40px rgba(0, 150, 136, 0.3) !important;
+  }
+  
+  &:active {
+    transform: translateY(0) !important;
+  }
+}
+
+.btn-outline-secondary, .btn-secondary {
+  background: var(--glass-bg) !important;
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border) !important;
+  color: var(--text-primary) !important;
+  
+  &:hover {
+    background: rgba(0, 150, 136, 0.1) !important;
+    border-color: var(--cyber-green-primary) !important;
+    color: var(--cyber-green-light) !important;
+    box-shadow: 0 0 20px rgba(0, 150, 136, 0.3) !important;
+  }
+}
+
+.btn-outline-primary {
+  background: transparent !important;
+  border: 1px solid var(--cyber-green-primary) !important;
+  color: var(--cyber-green-primary) !important;
+  
+  &:hover {
+    background: rgba(0, 150, 136, 0.1) !important;
+    box-shadow: 0 0 20px rgba(0, 150, 136, 0.3) !important;
+  }
+}
+
+/* =============================================== */
+/* DARK THEME FORMS */
+/* =============================================== */
+
+.form-control, .form-select, input, textarea, select {
+  background: var(--glass-bg-light) !important;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 150, 136, 0.3) !important;
+  border-radius: 12px !important;
+  color: var(--text-primary) !important;
+  padding: 0.875rem 1.25rem !important;
+  
+  &::placeholder {
+    color: var(--text-muted) !important;
+  }
+  
+  &:focus {
+    border-color: var(--cyber-green-primary) !important;
+    box-shadow: 0 0 0 0.25rem rgba(0, 150, 136, 0.25) !important;
+    background: rgba(255, 255, 255, 0.12) !important;
+    outline: none !important;
+  }
+  
+  // Force dropdown/select options to be visible
+  option {
+    background: #1a2332 !important;
+    color: #ffffff !important;
+    padding: 8px !important;
+  }
+}
+
+label, .form-label {
+  color: var(--text-secondary) !important;
+  font-weight: 600;
+}
+
+/* =============================================== */
+/* DARK THEME TABLES */
+/* =============================================== */
+
+.table, table {
+  color: var(--text-secondary) !important;
+  
+  thead {
+    background: rgba(0, 150, 136, 0.1) !important;
+    backdrop-filter: blur(10px);
+    
+    th {
+      color: var(--text-primary) !important;
+      border-bottom: 2px solid rgba(0, 150, 136, 0.3) !important;
+      background: inherit !important;
+    }
+  }
+  
+  tbody {
+    tr {
+      border-bottom: 1px solid rgba(0, 150, 136, 0.1) !important;
+      
+      &:hover {
+        background: rgba(0, 150, 136, 0.05) !important;
+      }
+    }
+    
+    td {
+      color: var(--text-secondary) !important;
+      border-bottom: 1px solid rgba(0, 150, 136, 0.1) !important;
+    }
+  }
+}
+
+/* =============================================== */
+/* DARK THEME BADGES - VULNERABILITY PAGE COLORS */
+/* =============================================== */
+
+.badge {
+  font-weight: 600 !important;
+  padding: 6px 12px !important;
+  border-radius: 8px !important;
+  font-size: 0.75rem !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+  
+  // Vulnerability severity badges
+  &.severity-critical {
+    background-color: rgba(244, 67, 54, 0.15) !important;
+    color: #d32f2f !important;
+    border: 1px solid rgba(244, 67, 54, 0.3) !important;
+  }
+  
+  &.severity-high {
+    background-color: rgba(255, 152, 0, 0.15) !important;
+    color: #ef6c00 !important;
+    border: 1px solid rgba(255, 152, 0, 0.3) !important;
+  }
+  
+  &.severity-medium {
+    background-color: rgba(255, 193, 7, 0.15) !important;
+    color: #ff8f00 !important;
+    border: 1px solid rgba(255, 193, 7, 0.3) !important;
+  }
+  
+  &.severity-low {
+    background-color: rgba(76, 175, 80, 0.15) !important;
+    color: #2e7d32 !important;
+    border: 1px solid rgba(76, 175, 80, 0.3) !important;
+  }
+  
+  // Vulnerability status badges
+  &.status-open {
+    background-color: rgba(33, 150, 243, 0.15) !important;
+    color: #1976d2 !important;
+    border: 1px solid rgba(33, 150, 243, 0.3) !important;
+  }
+  
+  &.status-in-progress {
+    background-color: rgba(156, 39, 176, 0.15) !important;
+    color: #7b1fa2 !important;
+    border: 1px solid rgba(156, 39, 176, 0.3) !important;
+  }
+  
+  &.status-remediated {
+    background-color: rgba(76, 175, 80, 0.15) !important;
+    color: #2e7d32 !important;
+    border: 1px solid rgba(76, 175, 80, 0.3) !important;
+  }
+  
+  // Default badges
+  &.bg-primary {
+    background: linear-gradient(135deg, var(--cyber-green-primary), var(--cyber-green-dark)) !important;
+    color: white !important;
+  }
+  
+  &.bg-success {
+    background: linear-gradient(135deg, #009688, #00796b) !important;
+    color: white !important;
+  }
+  
+  &.bg-danger {
+    background: linear-gradient(135deg, #dc3545, #c82333) !important;
+    color: white !important;
+  }
+  
+  &.bg-warning {
+    background: linear-gradient(135deg, #ffc107, #e0a800) !important;
+    color: #212529 !important;
+  }
+  
+  &.bg-info {
+    background: linear-gradient(135deg, #17a2b8, #117a8b) !important;
+    color: white !important;
+  }
+  
+  &.bg-secondary {
+    background: linear-gradient(135deg, #6b7280, #4b5563) !important;
+    color: white !important;
+  }
+}
+
+/* Responsive dialog styles */
+.responsive-dialog .mat-dialog-container {
+  padding: 20px;
+  overflow-x: hidden;
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(0, 150, 136, 0.1);
+  box-shadow: var(--shadow-glass);
+}
+
+@media (max-width: 768px) {
+  .responsive-dialog {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+  }
+  
+  .responsive-dialog .mat-dialog-container {
+    border-radius: 0;
+    padding: 16px;
+  }
+}
+
+/* Global styles with futuristic design */
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  background: linear-gradient(135deg, #0f1419 0%, #1a2332 100%);
+  color: #ffffff !important;
+}
+
+/* Headings with futuristic font */
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+h1, h2 {
+  background: linear-gradient(135deg, #009688 0%, #26b9a9 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+p, span, div {
+  color: var(--text-secondary);
+}
+
+.text-muted {
+  color: var(--text-muted) !important;
+}
+
+/* =============================================== */
+/* DARK GLASSMORPHISM CARDS */
+/* =============================================== */
+
+.card {
+  background: var(--glass-bg-light) !important;
+  backdrop-filter: blur(30px) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 24px !important;
+  box-shadow: 
+    0 20px 60px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  margin-bottom: 28px !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  position: relative;
+  overflow: visible !important;
+
+  &:hover {
+    transform: translateY(-6px) !important;
+    box-shadow: 
+      0 30px 80px rgba(0, 150, 136, 0.3),
+      0 0 40px rgba(0, 150, 136, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  }
+}
+
+.card-header {
+  background: rgba(0, 0, 0, 0.2) !important;
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--glass-border) !important;
+  padding: 20px 24px !important;
+  border-radius: 24px 24px 0 0 !important;
+  
+  h1, h2, h3, h4, h5, h6 {
+    color: var(--text-primary) !important;
+    margin: 0;
+  }
+}
+
+.card-body {
+  padding: 24px !important;
+  color: var(--text-secondary);
+  
+  &.p-0 {
+    padding: 0 !important;
+  }
+}
+
+/* =============================================== */
+/* DISABLE CARD HOVER EFFECTS ON FORM PAGES */
+/* =============================================== */
+
+// Disable hover effects for cards inside form containers
+.asset-form, .control-form, .vulnerability-form, [class*="-form"], form .card {
+  .card, mat-card, .card-grc {
+    &:hover {
+      transform: none !important;
+      box-shadow: 
+        0 20px 60px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+    }
+  }
+}
+
+// Specifically target form pages by container class
+.container-fluid:has(form), .form-container, .modal-body {
+  .card, mat-card, .card-grc {
+    &:hover {
+      transform: none !important;
+      box-shadow: 
+        0 20px 60px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+    }
+  }
+}
+
+/* Ensure Bootstrap navbar and components work properly */
+.navbar-nav {
+  display: flex !important;
+  flex-direction: row !important;
+}
+
+/* Only apply white color to navbar links, not all nav-links */
+.navbar .nav-link {
+  display: block !important;
+  padding: 0.5rem 1rem !important;
+  color: white !important;
+  text-decoration: none !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+/* Default nav-link style for non-navbar contexts */
+.nav-link {
+  display: block !important;
+  padding: 0.5rem 1rem !important;
+  text-decoration: none !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+/* Essential Bootstrap utilities that might be affected by Tailwind */
+.d-flex { display: flex !important; }
+.flex-column { flex-direction: column !important; }
+.align-items-center { align-items: center !important; }
+.justify-content-center { justify-content: center !important; }
+.justify-content-between { justify-content: space-between !important; }
+
+/* Custom styles */
+.fw-medium {
+  font-weight: 500 !important;
+}
+
+.fw-semibold {
+  font-weight: 600 !important;
+}
+
+.text-primary {
+  color: var(--cyber-green-primary) !important;
+}
+
+.bg-primary {
+  background: linear-gradient(135deg, var(--cyber-green-primary) 0%, var(--cyber-green-dark) 100%) !important;
+}
+
+/* Custom classification badge classes */
+.bg-danger-light {
+  background: linear-gradient(135deg, #ffc7c7 0%, #ffb3b3 100%) !important;
+  color: #6b1a1a !important;
+  box-shadow: 0 2px 8px rgba(255, 82, 82, 0.2);
+}
+
+.btn-primary:focus, .btn:focus {
+  box-shadow: 0 0 0 0.25rem rgba(0, 150, 136, 0.25);
+}
+
+/* Improved focus styles for accessibility */
+.nav-link:focus {
+  box-shadow: 0 0 0 0.25rem rgba(0, 150, 136, 0.25);
+}
+
+/* Disable glow/focus ring specifically inside tables (risk lists, evaluations, scenarios) */
+.table {
+  button:focus,
+  .btn:focus,
+  a:focus {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Utility classes */
+.letter-spacing-1 {
+  letter-spacing: 0.5px;
+}
+
+.shadow-navbar {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* Fix for navbar toggler icon in dark mode */
+.navbar-dark .navbar-toggler-icon {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.9%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+/* Animation for navbar elements */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 5px var(--cyber-green-glow); }
+  50% { box-shadow: 0 0 20px var(--cyber-green-glow), 0 0 30px var(--cyber-green-glow); }
+}
+
+.navbar .nav-item {
+  animation: fadeIn 0.5s ease forwards;
+  animation-delay: calc(0.1s * var(--animation-index, 0));
+  opacity: 0;
+}
+
+/* Set default animation index for items if not overridden */
+.navbar .nav-item:nth-child(1) { --animation-index: 1; }
+.navbar .nav-item:nth-child(2) { --animation-index: 2; }
+.navbar .nav-item:nth-child(3) { --animation-index: 3; }
+.navbar .nav-item:nth-child(4) { --animation-index: 4; }
+.navbar .nav-item:nth-child(5) { --animation-index: 5; }
+.navbar .nav-item:nth-child(6) { --animation-index: 6; }
+
+html, body { 
+  height: 100%; 
+}
+
+body { 
+  margin: 0; 
+  font-family: 'Inter', Roboto, "Helvetica Neue", sans-serif; 
+}
+
+/* Global container */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* Futuristic Card Styles */
+.card {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 150, 136, 0.1);
+  border-radius: 16px;
+  box-shadow: var(--shadow-glass);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-cyber-lg);
+  border-color: rgba(0, 150, 136, 0.3);
+}
+
+/* Glassmorphism effect */
+.glass-effect {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: var(--shadow-glass);
+}
+
+/* Cyber glow effect */
+.cyber-glow {
+  position: relative;
+}
+
+.cyber-glow::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(135deg, var(--cyber-green-primary), var(--cyber-green-dark));
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.3s;
+  z-index: -1;
+  filter: blur(10px);
+}
+
+.cyber-glow:hover::before {
+  opacity: 0.7;
+  animation: glow 2s infinite;
+}
+
+/* =============================================== */
+/* DARK NAVBAR & NAVIGATION */
+/* =============================================== */
+
+nav, .navbar, .nav, .navigation, header {
+  background: rgba(0, 0, 0, 0.4) !important;
+  backdrop-filter: blur(20px) !important;
+  border-bottom: 1px solid var(--glass-border) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3) !important;
+}
+
+.navbar-brand, .nav-link, .navbar-text, nav a, header a {
+  color: var(--text-primary) !important;
+  
+  &:hover {
+    color: var(--cyber-green-light) !important;
+    text-shadow: 0 0 10px rgba(0, 150, 136, 0.5);
+  }
+}
+
+.navbar-toggler {
+  border-color: var(--glass-border) !important;
+  
+  .navbar-toggler-icon {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.7%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") !important;
+  }
+}
+
+/* Sidebar Dark Theme */
+.sidebar, aside, .sidenav {
+  background: rgba(0, 0, 0, 0.3) !important;
+  backdrop-filter: blur(20px) !important;
+  border-right: 1px solid var(--glass-border) !important;
+  color: var(--text-primary) !important;
+}
+
+.sidebar a, aside a, .sidenav a {
+  color: var(--text-secondary) !important;
+  
+  &:hover, &.active {
+    background: rgba(0, 150, 136, 0.1) !important;
+    color: var(--cyber-green-light) !important;
+    border-left: 3px solid var(--cyber-green-primary);
+  }
+}
+
+/* =============================================== */
+/* PAGE WRAPPERS & CONTAINERS - FORCE TRANSPARENT */
+/* =============================================== */
+
+.page-wrapper, .main-content, .content-wrapper, .page-content,
+main, section, article, .app-content {
+  background: transparent !important;
+  color: var(--text-primary) !important;
+}
+
+/* Override all white backgrounds */
+[style*="background: white"], 
+[style*="background: #fff"],
+[style*="background: #ffffff"],
+[style*="background-color: white"],
+[style*="background-color: #fff"],
+[style*="background-color: #ffffff"] {
+  background: transparent !important;
+}
+
+.bg-white, .bg-light {
+  background: transparent !important;
+}
+
+/* =============================================== */
+/* GLOBAL TABLE & CARD HARMONIOUS STYLING */
+/* Applied to ALL components including inside cards */
+/* =============================================== */
+
+// Global card styling - DARK GLASSMORPHISM
+.card {
+  background: var(--glass-bg-light) !important;
+  backdrop-filter: blur(30px) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 24px !important;
+  box-shadow: 
+    0 20px 60px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  margin-bottom: 28px !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  position: relative;
+  overflow: visible !important;
+
+  &:hover {
+    transform: translateY(-6px) !important;
+    box-shadow: 
+      0 30px 80px rgba(0, 150, 136, 0.3),
+      0 0 40px rgba(0, 150, 136, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  }
+}
+
+.card-header {
+  background: rgba(0, 0, 0, 0.2) !important;
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--glass-border) !important;
+  padding: 20px 24px !important;
+  border-radius: 24px 24px 0 0 !important;
+  
+  h1, h2, h3, h4, h5, h6 {
+    color: var(--text-primary) !important;
+    margin: 0;
+  }
+}
+
+.card-body {
+  padding: 24px !important;
+  color: var(--text-secondary);
+  
+  &.p-0 {
+    padding: 0 !important;
+  }
+}
+
+// Global table styling - DARK THEME - WORKS EVERYWHERE INCLUDING INSIDE CARDS
+.table, table {
+  width: 100%;
+  margin-bottom: 0 !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  color: var(--text-secondary) !important;
+  background: transparent !important; // Force transparent
+  background-color: transparent !important; // Force transparent
+  
+  thead {
+    background: rgba(0, 150, 136, 0.1) !important;
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    
+    th {
+      font-weight: 600 !important;
+      color: var(--text-primary) !important;
+      padding: 16px !important;
+      border-bottom: 2px solid rgba(0, 150, 136, 0.3) !important;
+      letter-spacing: 0.3px !important;
+      text-transform: uppercase !important;
+      font-size: 0.75rem !important;
+      background: inherit !important;
+      border-top: none !important;
+    }
+  }
+  
+  tbody {
+    background: transparent !important;
+    
+    tr {
+      border-bottom: 1px solid rgba(0, 150, 136, 0.1) !important;
+      background: transparent !important;
+
+      // Disable global hover glow/translation for table rows
+      &:hover {
+        background: transparent !important;
+        transform: none !important;
+      }
+      
+      &:last-child td {
+        border-bottom: none !important;
+      }
+    }
+    
+    td {
+      padding: 14px 16px !important;
+      vertical-align: middle !important;
+      color: var(--text-secondary) !important;
+      border-bottom: 1px solid rgba(0, 150, 136, 0.1) !important;
+      background: transparent !important;
+    }
+  }
+  
+  // Special handling for striped tables (keep very subtle stripe only)
+  &.table-striped tbody tr:nth-of-type(odd) {
+    background: rgba(255, 255, 255, 0.01) !important;
+  }
+}
+
+// Table inside card - ensure proper spacing and harmony
+.card .table-responsive {
+  border-radius: 0 0 16px 16px !important;
+  overflow: auto;
+  margin: 0 !important;
+  background: transparent !important; // Force transparent
+  
+  .table {
+    margin: 0 !important;
+    background: transparent !important; // Force transparent
+    background-color: transparent !important; // Force transparent
+    
+    thead th {
+      &:first-child {
+        padding-left: 24px !important;
+      }
+      &:last-child {
+        padding-right: 24px !important;
+      }
+    }
+    
+    tbody {
+      background: transparent !important;
+      
+      tr {
+        background: transparent !important;
+      }
+      
+      td {
+        background: transparent !important;
+        
+        &:first-child {
+          padding-left: 24px !important;
+        }
+        &:last-child {
+          padding-right: 24px !important;
+        }
+      }
+    }
+  }
+}
+
+// Force all tables in cards to be transparent
+.card table,
+.card .table,
+.dashboard-card table,
+.dashboard-card .table {
+  background: transparent !important;
+  background-color: transparent !important;
+  
+  tbody, thead, tr, td, th {
+    background-color: transparent !important;
+  }
+  
+  tbody tr {
+    background: transparent !important;
+    
+    &:hover {
+      background: rgba(0, 150, 136, 0.05) !important;
+    }
+  }
+}
+
+/* Override for sticky REF column in risk register: must NOT be transparent */
+.table thead th.sticky-column,
+.table tbody td.sticky-column {
+  background: var(--glass-bg-light) !important;
+  background-color: var(--glass-bg-light) !important;
+}
+
+// Card body with table (no padding)
+.card-body.p-0 {
+  .table {
+    border-radius: 0 0 16px 16px !important;
+    
+    thead th:first-child {
+      border-radius: 0 !important;
+    }
+    
+    thead th:last-child {
+      border-radius: 0 !important;
+    }
+  }
+}
+
+// Material table styling
+mat-table, .mat-table {
+  width: 100%;
+  background: transparent !important;
+  
+  .mat-header-row {
+    background: linear-gradient(135deg, rgba(0, 150, 136, 0.05) 0%, rgba(0, 150, 136, 0.02) 100%) !important;
+  }
+  
+  .mat-header-cell {
+    font-weight: 600 !important;
+    color: #1f2937 !important;
+    padding: 16px !important;
+    border-bottom: 2px solid rgba(0, 150, 136, 0.1) !important;
+    letter-spacing: 0.3px !important;
+    text-transform: uppercase !important;
+    font-size: 0.75rem !important;
+  }
+  
+  .mat-row {
+    transition: all 0.2s;
+    border-bottom: 1px solid rgba(0, 150, 136, 0.05);
+    
+    &:hover {
+      background: linear-gradient(135deg, rgba(0, 150, 136, 0.03) 0%, rgba(0, 150, 136, 0.01) 100%) !important;
+    }
+  }
+  
+  .mat-cell {
+    padding: 14px 16px !important;
+    color: var(--text-secondary) !important;
+  }
+}
+
+/* =============================================== */
+/* CUSTOM SCROLLBAR - DARK CYBER THEME */
+/* =============================================== */
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, var(--cyber-green-primary), var(--cyber-green-dark));
+  border-radius: 10px;
+  border: 2px solid rgba(0, 0, 0, 0.2);
+  
+  &:hover {
+    background: linear-gradient(135deg, var(--cyber-green-light), var(--cyber-green-primary));
+    box-shadow: 0 0 10px rgba(0, 150, 136, 0.5);
+  }
+}
+
+::-webkit-scrollbar-corner {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+/* Firefox scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--cyber-green-primary) rgba(0, 0, 0, 0.2);
+}
+
+/* =============================================== */
+/* ADDITIONAL UTILITY CLASSES */
+/* =============================================== */
+
+.glass-panel {
+  background: var(--glass-bg-light) !important;
+  backdrop-filter: blur(30px) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 16px !important;
+  padding: 20px;
+}
+
+.glow-text {
+  text-shadow: 0 0 10px rgba(0, 150, 136, 0.5) !important;
+}
+
+.cyber-border {
+  border: 1px solid var(--cyber-green-primary) !important;
+  box-shadow: 0 0 10px rgba(0, 150, 136, 0.3) !important;
+}
+
+/* Force dark theme on all Bootstrap/custom components */
+.bg-primary {
+  background: linear-gradient(135deg, var(--cyber-green-primary) 0%, var(--cyber-green-dark) 100%) !important;
+}
+
+.border-primary {
+  border-color: var(--cyber-green-primary) !important;
+}
+
+.text-primary {
+  color: var(--cyber-green-light) !important;
+}
+
+/* =============================================== */
+/* NUCLEAR OPTION - FORCE EVERYTHING DARK */
+/* =============================================== */
+
+// Force ALL divs with white/light backgrounds to be dark
+::ng-deep {
+  div, section, article, aside, main, header, footer {
+    &[style*="background: white"],
+    &[style*="background: #fff"],
+    &[style*="background: #ffffff"],
+    &[style*="background-color: white"],
+    &[style*="background-color: #fff"],
+    &[style*="background-color: #ffffff"],
+    &[style*="background-color: rgb(255, 255, 255)"] {
+      background: transparent !important;
+      background-color: transparent !important;
+    }
+  }
+  
+  // Force ALL cards everywhere to be dark
+  .card, .mat-card, mat-card, [class*="card"] {
+    background: var(--glass-bg-light) !important;
+    backdrop-filter: blur(30px) !important;
+    border: 1px solid var(--glass-border) !important;
+    color: var(--text-secondary) !important;
+  }
+  
+  // Force ALL tables everywhere to be dark
+  .table, table, .mat-table, mat-table, [class*="table"] {
+    background: transparent !important;
+    color: var(--text-secondary) !important;
+    
+    thead, .mat-header-row {
+      background: rgba(0, 150, 136, 0.1) !important;
+      
+      th, .mat-header-cell {
+        color: var(--text-primary) !important;
+        background: transparent !important;
+      }
+    }
+    
+    tbody, .mat-row-group {
+      tr, .mat-row {
+        background: transparent !important;
+        
+        &:hover {
+          background: rgba(0, 150, 136, 0.05) !important;
+        }
+        
+        td, .mat-cell {
+          color: var(--text-secondary) !important;
+          background: transparent !important;
+        }
+      }
+    }
+  }
+  
+  // Force dashboard components to be dark
+  .dashboard, .dashboard-card, .stat-card, .chart-card, [class*="dashboard"] {
+    background: var(--glass-bg-light) !important;
+    backdrop-filter: blur(30px) !important;
+    border: 1px solid var(--glass-border) !important;
+  }
+  
+  // Force any white panels to be dark
+  .panel, .panel-default, .panel-body, .panel-heading {
+    background: var(--glass-bg-light) !important;
+    backdrop-filter: blur(30px) !important;
+    border: 1px solid var(--glass-border) !important;
+    color: var(--text-secondary) !important;
+  }
+  
+  // Override any remaining white backgrounds
+  .bg-white, .bg-light, .white-bg, .light-bg {
+    background: transparent !important;
+    background-color: transparent !important;
+  }
+  
+  // Vulnerability form specific overrides
+  .vulnerability-form {
+    .severity-badge, .status-badge {
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+      font-weight: 600;
+      
+      &.severity-critical, &.status-open {
+        background-color: rgba(244, 67, 54, 0.15) !important;
+        color: #d32f2f !important;
+        border: 1px solid rgba(244, 67, 54, 0.3) !important;
+      }
+      
+      &.severity-high, &.status-in-progress {
+        background-color: rgba(255, 152, 0, 0.15) !important;
+        color: #ef6c00 !important;
+        border: 1px solid rgba(255, 152, 0, 0.3) !important;
+      }
+      
+      &.severity-medium {
+        background-color: rgba(255, 193, 7, 0.15) !important;
+        color: #ff8f00 !important;
+        border: 1px solid rgba(255, 193, 7, 0.3) !important;
+      }
+      
+      &.severity-low, &.status-remediated {
+        background-color: rgba(76, 175, 80, 0.15) !important;
+        color: #2e7d32 !important;
+        border: 1px solid rgba(76, 175, 80, 0.3) !important;
+      }
+    }
+  }
+}

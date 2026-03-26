@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(ls d:/angular/projetcyber/grccyber/node_modules/@ngx-translate/core/ grep \"ɵɵngDeclareFactory\\\\|version\" d:/angular/projetcyber/grccyber/node_modules/@ngx-translate/core/fesm2015/ngx-translate-core.mjs)",
+      "Read(//d/angular/projetcyber/grccyber/$\\(ls d:/angular/projetcyber/grccyber/node_modules/@ngx-translate/core/fesm*/**)",
+      "Bash(xargs grep:*)",
+      "Bash(/dev/null find:*)"
+    ]
+  }
+}

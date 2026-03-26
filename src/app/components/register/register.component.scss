@@ -1,0 +1,311 @@
+// Dark Cyber Theme - Registration Page
+.auth-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0f1419 0%, #1a2332 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background:
+    radial-gradient(1000px 600px at -10% 20%, rgba(0, 150, 136, 0.15), transparent 60%),
+    radial-gradient(800px 500px at 110% -10%, rgba(38, 166, 154, 0.12), transparent 60%),
+    radial-gradient(900px 600px at 10% 110%, rgba(0, 150, 136, 0.1), transparent 65%),
+    linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0, 150, 136, 0.08) 100%),
+    url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M 28 0 L 0 0 0 28" fill="none" stroke="rgba(0,150,136,0.06)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+  opacity: 1;
+  animation: subtle-pulse 8s ease-in-out infinite;
+}
+
+@keyframes subtle-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.85; }
+}
+
+.auth-card {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(30px);
+  border-radius: 24px;
+  box-shadow: 
+    0 20px 60px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(0, 150, 136, 0.2);
+  max-width: 480px;
+  width: 100%;
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.auth-body {
+  padding: 3rem 2.5rem;
+  background: transparent;
+}
+
+.auth-logo {
+  width: 56px;
+  height: 56px;
+  background: linear-gradient(135deg, #26a69a, #009688);
+  border-radius: 14px;
+  margin: 0 auto 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 18px rgba(0, 150, 136, 0.5);
+}
+
+.logo-grc {
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.5px;
+}
+
+.logo-cyber-below {
+  text-align: center;
+  color: #26b9a9;
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 1rem;
+}
+
+.auth-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  text-align: center;
+  color: #ffffff;
+}
+
+.auth-title-cyber {
+  font-size: 0.65em;
+  color: #26b9a9;
+  font-weight: 600;
+}
+
+.auth-subtitle {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.7);
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-label {
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.form-control {
+  border: 1px solid rgba(0, 150, 136, 0.3);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+}
+
+.form-control::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.form-control:focus {
+  border-color: #26b9a9;
+  box-shadow: 0 0 0 0.2rem rgba(0, 150, 136, 0.25);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.form-control.is-invalid {
+  border-color: #dc3545;
+  background: rgba(220, 53, 69, 0.1);
+  color: #ffffff;
+}
+
+.btn-register {
+  background: linear-gradient(135deg, #009688 0%, #00796b 100%);
+  border: none;
+  border-radius: 8px;
+  padding: 0.75rem 2rem;
+  font-weight: 500;
+  font-size: 1rem;
+  color: white;
+  width: 100%;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-register::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transition: left 0.5s;
+}
+
+.btn-register:hover::before {
+  left: 100%;
+}
+
+.btn-register:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(0, 150, 136, 0.3);
+}
+
+.btn-register:disabled {
+  opacity: 0.6;
+  transform: none;
+  box-shadow: none;
+}
+
+.alert-danger {
+  background: linear-gradient(135deg, #dc3545, #c82333);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  font-weight: 500;
+}
+
+.invalid-feedback {
+  color: #ff6b6b;
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+  font-weight: 500;
+}
+
+.auth-footer {
+  background: rgba(0, 0, 0, 0.2);
+  padding: 1.5rem 2.5rem;
+  text-align: center;
+  border-top: 1px solid rgba(0, 150, 136, 0.2);
+}
+
+.auth-footer a {
+  color: #26b9a9;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+.auth-footer a:hover {
+  color: #009688;
+  text-decoration: underline;
+}
+
+.spinner-border-sm {
+  width: 1rem;
+  height: 1rem;
+}
+
+.me-1 {
+  margin-right: 0.5rem;
+}
+
+.me-2 {
+  margin-right: 0.5rem;
+}
+
+// Security indicators
+.security-badge {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(0, 150, 136, 0.2);
+  color: #26b9a9;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  margin-top: 1rem;
+  border: 1px solid rgba(0, 150, 136, 0.3);
+}
+
+.security-badge::before {
+  content: '🔒';
+  margin-right: 0.5rem;
+}
+
+// Password strength indicator
+.password-strength {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.strength-bar {
+  height: 4px;
+  background: rgba(0, 150, 136, 0.2);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 0.25rem;
+}
+
+.strength-fill {
+  height: 100%;
+  transition: all 0.3s ease;
+  border-radius: 2px;
+}
+
+.strength-weak { background: #dc3545; width: 25%; }
+.strength-fair { background: #ffc107; width: 50%; }
+.strength-good { background: #17a2b8; width: 75%; }
+.strength-strong { background: #009688; width: 100%; }
+
+// Terms and conditions
+.terms-text {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.6);
+  margin-top: 1rem;
+  line-height: 1.4;
+}
+
+.terms-text a {
+  color: #26b9a9;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.terms-text a:hover {
+  text-decoration: underline;
+}
+
+// Responsive design
+@media (max-width: 576px) {
+  .auth-container {
+    padding: 1rem;
+  }
+  
+  .auth-card {
+    margin: 1rem;
+  }
+  
+  .auth-body {
+    padding: 2rem 1.5rem;
+  }
+  
+  .auth-footer {
+    padding: 1.5rem;
+  }
+}

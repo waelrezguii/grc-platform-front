@@ -1,10 +1,152 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, HostListener, ElementRef } from '@angular/core';
+import { Router, NavigationEnd } from '@angular/router';
+import { AuthService } from './core/services/auth.service';
+import { TranslateService } from '@ngx-translate/core';
+import { HttpClient } from '@angular/common/http';
+import { forkJoin, of, Subject } from 'rxjs';
+import { catchError, takeUntil } from 'rxjs/operators';
+import { TranslateHelperService } from './core/services/translate-helper.service';  
+import { InheritanceModalService } from './core/services/inheritance-modal.service';
+declare var bootstrap: any;
 
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
-  styleUrl: './app.component.scss'
+  styleUrls: ['./app.component.scss']
 })
-export class AppComponent {
-  title = 'grccyber';
+export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
+  currentYear: number = new Date().getFullYear();
+  translationsLoaded = false;
+  translationLoadError = false;
+  isAuthRoute = false;
+
+  openDropdown: string | null = null;
+
+  showGlobalInheritanceModal = false;
+  globalInheritanceMessage = '';
+  globalInheritedValues: { confidentiality?: number, integrity?: number, availability?: number } = {};
+  globalAssetType = '';
+
+  private destroy$ = new Subject<void>();
+
+  constructor(
+    public authService: AuthService,
+    private router: Router,
+    private translate: TranslateService,
+    private http: HttpClient,
+    private translateHelper: TranslateHelperService,
+    private inheritanceModalService: InheritanceModalService,
+    private elementRef: ElementRef
+  ) {
+    this.translate.addLangs(['en', 'fr']);
+    this.translate.setDefaultLang('en');
+    const browserLang = this.translate.getBrowserLang();
+    const userLang = browserLang?.match(/en|fr/) ? browserLang : 'en';
+    const stored = (localStorage.getItem('preferredLanguage') || '').toLowerCase();
+    const normalized = stored.startsWith('fr') ? 'fr' : stored.startsWith('en') ? 'en' : (userLang.startsWith('fr') ? 'fr' : 'en');
+    this.forceReloadTranslations(normalized);
+  }
+
+  ngOnInit(): void {
+    this.translateHelper.translationsReady$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(ready => {
+        this.translationsLoaded = ready;
+      });
+
+    this.router.events.subscribe(event => {
+      if (event instanceof NavigationEnd) {
+        this.openDropdown = null;
+        const url = event.urlAfterRedirects || event.url;
+        this.isAuthRoute = url.startsWith('/login') || url.startsWith('/register');
+      }
+    });
+
+    const initialUrl = this.router.url || '';
+    this.isAuthRoute = initialUrl.startsWith('/login') || initialUrl.startsWith('/register');
+
+    this.inheritanceModalService.showModal$.pipe(takeUntil(this.destroy$)).subscribe(data => {
+      this.globalInheritanceMessage = data.message;
+      this.globalInheritedValues = data.inheritedValues;
+      this.globalAssetType = data.assetType;
+      this.showGlobalInheritanceModal = true;
+    });
+
+    this.inheritanceModalService.hideModal$.pipe(takeUntil(this.destroy$)).subscribe(() => {
+      this.showGlobalInheritanceModal = false;
+    });
+  }
+
+  ngAfterViewInit(): void {}
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  toggleDropdown(dropdownId: string, event: MouseEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.openDropdown = this.openDropdown === dropdownId ? null : dropdownId;
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (this.openDropdown === null) return;
+    const clickedElement = event.target as HTMLElement;
+    const isDropdownToggle = clickedElement.closest('.dropdown-toggle') !== null;
+    const isInsideMenu = clickedElement.closest('.dropdown-menu') !== null;
+    if (!isDropdownToggle && !isInsideMenu) {
+      this.openDropdown = null;
+    }
+  }
+
+  onNavbarMouseLeave(): void {
+    setTimeout(() => { this.openDropdown = null; }, 200);
+  }
+
+  logout(): void {
+    this.authService.logout();
+    this.router.navigate(['/login']);
+  }
+
+  reloadTranslations(): void {
+    this.translationsLoaded = false;
+    this.translationLoadError = false;
+    const currentLang = this.translate.currentLang || this.translate.getDefaultLang() || 'en';
+    this.translate.use(currentLang).pipe(
+      catchError(err => {
+        this.translationLoadError = true;
+        return of(null);
+      })
+    ).subscribe(() => {
+      this.translationsLoaded = true;
+    });
+  }
+
+  private forceReloadTranslations(lang: string): void {
+    forkJoin([
+      this.http.get<any>('./assets/i18n/en.json').pipe(catchError(() => of({}))),
+      this.http.get<any>('./assets/i18n/fr.json').pipe(catchError(() => of({})))
+    ]).subscribe(([enTranslations, frTranslations]) => {
+      this.translate.setTranslation('en', enTranslations, false);
+      this.translate.setTranslation('fr', frTranslations, false);
+      this.translate.use(lang);
+    });
+  }
+
+  onGlobalInheritanceAccept(): void {
+    this.inheritanceModalService.onAccept();
+    this.showGlobalInheritanceModal = false;
+  }
+
+  onGlobalInheritanceManual(): void {
+    this.inheritanceModalService.onManual();
+    this.showGlobalInheritanceModal = false;
+  }
+
+  onGlobalInheritanceClose(): void {
+    this.inheritanceModalService.onClose();
+    this.showGlobalInheritanceModal = false;
+  }
 }

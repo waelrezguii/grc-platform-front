@@ -1,0 +1,65 @@
+.assets-container {
+  padding: 1.5rem;
+}
+
+.page-header h2 {
+  color: #ffffff;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.risk-badge {
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  &.badge-critical { background: rgba(211, 47, 47, 0.2); color: #ff5252; }
+  &.badge-high     { background: rgba(253, 98, 94, 0.2); color: #fd625e; }
+  &.badge-medium   { background: rgba(242, 200, 15, 0.2); color: #f2c80f; }
+  &.badge-low      { background: rgba(1, 184, 170, 0.2); color: #01b8aa; }
+}
+
+.status-badge {
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  &.badge-active      { background: rgba(1, 184, 170, 0.2); color: #01b8aa; }
+  &.badge-maintenance { background: rgba(242, 200, 15, 0.2); color: #f2c80f; }
+  &.badge-retired     { background: rgba(95, 107, 109, 0.2); color: #5f6b6d; }
+  &.badge-default     { background: rgba(95, 107, 109, 0.2); color: #5f6b6d; }
+}
+
+.modal-content {
+  background-color: #1e2228;
+  border: 1px solid rgba(1, 184, 170, 0.2);
+  color: #ffffff;
+}
+
+.modal-header {
+  border-bottom: 1px solid rgba(1, 184, 170, 0.2);
+}
+
+.modal-footer {
+  border-top: 1px solid rgba(1, 184, 170, 0.2);
+}
+
+.form-control, .form-select {
+  background-color: #2a2f38;
+  border: 1px solid rgba(1, 184, 170, 0.3);
+  color: #ffffff;
+
+  &:focus {
+    background-color: #2a2f38;
+    border-color: #01b8aa;
+    color: #ffffff;
+    box-shadow: 0 0 0 0.2rem rgba(1, 184, 170, 0.25);
+  }
+
+  option {
+    background-color: #2a2f38;
+    color: #ffffff;
+  }
+}

@@ -1,0 +1,289 @@
+// Remove backdrop styles since it's handled by parent
+.modal-content {
+  background: #2d2d2d; // Dark background to match theme
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  max-width: 600px;
+  width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+  // Ensure the modal content can receive events
+  pointer-events: auto;
+  // Add position relative to ensure proper stacking
+  position: relative;
+  z-index: 1051;
+  margin: 5vh auto;
+  // Remove any hover effects that might cause transparency
+  opacity: 1 !important;
+  transition: none !important;
+  // Prevent all hover effects
+  &:hover {
+    background: #2d2d2d !important; // Dark background
+    opacity: 1 !important;
+    transform: none !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5) !important;
+    transition: none !important;
+  }
+}
+
+.modal-header {
+  padding: 1.5rem 1.5rem 1rem 1.5rem;
+  border-bottom: 1px solid #444;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #3a3a3a; // Darker header background
+  border-radius: 12px 12px 0 0;
+  // Prevent hover effects
+  &:hover {
+    background: #3a3a3a !important; // Darker header background
+    opacity: 1 !important;
+  }
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #ffffff; // White text for dark theme
+  // Prevent hover effects
+  &:hover {
+    color: #ffffff !important;
+    opacity: 1 !important;
+  }
+}
+
+.btn-close {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  color: #cccccc; // Light gray for close button
+  cursor: pointer;
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.2s ease;
+  // Prevent hover effects
+  &:hover {
+    background-color: #444 !important; // Dark hover
+    color: #ffffff !important; // White on hover
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+.modal-body {
+  padding: 1.5rem;
+  color: #ffffff; // White text for dark theme
+  // Prevent hover effects
+  &:hover {
+    background: transparent !important;
+    opacity: 1 !important;
+  }
+}
+
+.alert-info {
+  background-color: #1c3c54; // Dark blue for info alert
+  border-color: #2a5a7a;
+  color: #a0d0f0; // Light blue text
+  border-radius: 8px;
+  border-left: 4px solid #3a8cba;
+  // Prevent hover effects
+  &:hover {
+    background-color: #1c3c54 !important;
+    opacity: 1 !important;
+  }
+}
+
+.inherited-values {
+  margin-top: 1rem;
+  // Prevent hover effects
+  &:hover {
+    opacity: 1 !important;
+  }
+}
+
+.inherited-values h6 {
+  color: #ffffff; // White text for dark theme
+  font-weight: 600;
+  border-bottom: 2px solid #444;
+  padding-bottom: 0.5rem;
+  // Prevent hover effects
+  &:hover {
+    color: #ffffff !important;
+    opacity: 1 !important;
+  }
+}
+
+.card {
+  border-radius: 8px;
+  background: #3a3a3a; // Dark card background
+  border: 1px solid #444;
+  // Remove any hover effects that might cause transparency
+  opacity: 1 !important;
+  transition: none !important;
+  // Prevent all hover effects
+  &:hover {
+    opacity: 1 !important;
+    transform: none !important;
+    box-shadow: none !important;
+    background: #3a3a3a !important; // Dark card background
+    transition: none !important;
+  }
+}
+
+.card:hover {
+  // Remove any hover effects that might cause transparency
+  opacity: 1 !important;
+  transform: none !important;
+  box-shadow: none !important;
+  background: #3a3a3a !important; // Dark card background
+}
+
+.card-body {
+  padding: 1rem;
+  color: #ffffff; // White text for dark theme
+  // Prevent hover effects
+  &:hover {
+    background: #3a3a3a !important; // Dark card background
+    opacity: 1 !important;
+  }
+}
+
+.card-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #cccccc; // Light gray for card titles
+  // Prevent hover effects
+  &:hover {
+    color: #cccccc !important;
+    opacity: 1 !important;
+  }
+}
+
+.display-6 {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #ffffff; // White text for dark theme
+  // Prevent hover effects
+  &:hover {
+    color: #ffffff !important;
+    opacity: 1 !important;
+  }
+}
+
+.modal-footer {
+  padding: 1rem 1.5rem 1.5rem 1.5rem;
+  border-top: 1px solid #444;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  background-color: #3a3a3a; // Dark footer background
+  border-radius: 0 0 12px 12px;
+  // Prevent hover effects
+  &:hover {
+    background-color: #3a3a3a !important; // Dark footer background
+    opacity: 1 !important;
+  }
+}
+
+.btn {
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  font-weight: 500;
+  // Remove any hover effects that might cause transparency
+  opacity: 1 !important;
+  transition: none !important;
+  border: 2px solid transparent;
+  // Prevent all hover effects
+  &:hover {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+.btn:hover {
+  // Remove any hover effects that might cause transparency
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+.btn-outline-secondary {
+  color: #cccccc; // Light gray text
+  border-color: #666666; // Darker border
+  background: transparent;
+  // Prevent hover effects
+  &:hover {
+    background-color: #666666 !important; // Darker background on hover
+    border-color: #888888 !important; // Lighter border on hover
+    color: #ffffff !important; // White text on hover
+    opacity: 1 !important;
+  }
+}
+
+.btn-outline-warning {
+  color: #ffc107; // Yellow text
+  border-color: #ffc107; // Yellow border
+  background: transparent;
+  // Prevent hover effects
+  &:hover {
+    background-color: #ffc107 !important; // Yellow background on hover
+    border-color: #ffc107 !important; // Yellow border on hover
+    color: #212529 !important; // Dark text on hover
+    opacity: 1 !important;
+  }
+}
+
+.btn-success {
+  background-color: #28a745; // Green background
+  border-color: #28a745; // Green border
+  color: white;
+  // Prevent hover effects
+  &:hover {
+    background-color: #218838 !important; // Darker green on hover
+    border-color: #1e7e34 !important; // Darker border on hover
+    opacity: 1 !important;
+  }
+}
+
+.btn-success:hover {
+  background-color: #218838 !important; // Darker green on hover
+  border-color: #1e7e34 !important; // Darker border on hover
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .modal-content {
+    width: 95%;
+    margin: 1rem auto;
+  }
+  
+  .modal-header,
+  .modal-body,
+  .modal-footer {
+    padding: 1rem;
+  }
+  
+  .modal-footer {
+    flex-direction: column;
+  }
+  
+  .btn {
+    width: 100%;
+    margin-bottom: 0.5rem;
+  }
+  
+  .btn:last-child {
+    margin-bottom: 0;
+  }
+}

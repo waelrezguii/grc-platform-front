@@ -1,0 +1,117 @@
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-body">
+      <!-- Logo and Title -->
+      <div class="auth-logo">
+        <span class="logo-grc">GRC</span>
+      </div>
+      <div class="logo-cyber-below">Cyber</div>
+      <h1 class="auth-title">Création de Compte</h1>
+      <p class="auth-subtitle">Rejoignez l’espace GRC Cyber</p>
+      
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+        
+        <!-- Message d'erreur -->
+        <div *ngIf="error" class="alert alert-danger">
+          <i class="bi bi-shield-exclamation me-2"></i>
+          {{ error }}
+        </div>
+
+        <!-- Nom complet -->
+        <div class="form-group">
+          <label for="name" class="form-label">
+            <i class="bi bi-person me-2"></i>Nom Complet
+          </label>
+          <input 
+            type="text" 
+            id="name" 
+            formControlName="name" 
+            class="form-control" 
+            [ngClass]="{ 'is-invalid': registerForm.get('name')?.touched && registerForm.get('name')?.invalid }" 
+            placeholder="Votre nom complet"
+          >
+          <div *ngIf="registerForm.get('name')?.touched && registerForm.get('name')?.invalid" class="invalid-feedback">
+            <div *ngIf="registerForm.get('name')?.errors?.['required']">Le nom est requis</div>
+            <div *ngIf="registerForm.get('name')?.errors?.['minlength']">Le nom doit contenir au moins 2 caractères</div>
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group">
+          <label for="email" class="form-label">
+            <i class="bi bi-envelope me-2"></i>Adresse Email
+          </label>
+          <input 
+            type="email" 
+            id="email" 
+            formControlName="email" 
+            class="form-control" 
+            [ngClass]="{ 'is-invalid': registerForm.get('email')?.touched && registerForm.get('email')?.invalid }" 
+            placeholder="votre.email@entreprise.com"
+          >
+          <div *ngIf="registerForm.get('email')?.touched && registerForm.get('email')?.invalid" class="invalid-feedback">
+            <div *ngIf="registerForm.get('email')?.errors?.['required']">L'adresse email est requise</div>
+            <div *ngIf="registerForm.get('email')?.errors?.['email']">Format d'email invalide</div>
+          </div>
+        </div>
+
+        <!-- Mot de passe -->
+        <div class="form-group">
+          <label for="password" class="form-label">
+            <i class="bi bi-lock me-2"></i>Mot de Passe
+          </label>
+          <input 
+            type="password" 
+            id="password" 
+            formControlName="password" 
+            class="form-control" 
+            [ngClass]="{ 'is-invalid': registerForm.get('password')?.touched && registerForm.get('password')?.invalid }" 
+            placeholder="••••••••"
+          >
+          <div *ngIf="registerForm.get('password')?.touched && registerForm.get('password')?.invalid" class="invalid-feedback">
+            <div *ngIf="registerForm.get('password')?.errors?.['required']">Le mot de passe est requis</div>
+            <div *ngIf="registerForm.get('password')?.errors?.['minlength']">Le mot de passe doit contenir au moins 6 caractères</div>
+          </div>
+          
+          <!-- Password strength indicator -->
+          <div *ngIf="registerForm.get('password')?.value" class="password-strength">
+            <div class="strength-bar">
+              <div class="strength-fill" 
+                   [ngClass]="getPasswordStrengthClass()"></div>
+            </div>
+            <small class="text-muted">{{ getPasswordStrengthText() }}</small>
+          </div>
+        </div>
+
+        <!-- Bouton de soumission -->
+        <div class="form-group">
+          <button type="submit" class="btn-register" [disabled]="registerForm.invalid || loading">
+            <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
+            <i class="bi bi-person-plus me-2" *ngIf="!loading"></i>
+            {{ loading ? 'Création en cours...' : 'Créer le Compte' }}
+          </button>
+        </div>
+
+        <!-- Terms and conditions -->
+        <div class="terms-text">
+          En créant un compte, vous acceptez nos 
+          <a href="#" target="_blank">Conditions d'Utilisation</a> 
+          et notre 
+          <a href="#" target="_blank">Politique de Confidentialité</a>.
+        </div>
+
+        <!-- Security badge -->
+        <div class="security-badge">
+          Données protégées par chiffrement SSL/TLS
+        </div>
+      </form>
+    </div>
+    
+    <div class="auth-footer">
+      <p class="mb-0">
+        Déjà inscrit ? 
+        <a routerLink="/login">Se connecter</a>
+      </p>
+    </div>
+  </div>
+</div>

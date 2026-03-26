@@ -1,0 +1,75 @@
+<!-- Modal Content (backdrop handled by parent) -->
+<div class="modal-content">
+  <!-- Modal Header -->
+  <div class="modal-header">
+    <h5 class="modal-title">
+      <i class="bi bi-info-circle me-2"></i>
+      {{ 'ASSETS.FORM.INHERITANCE_CONFIRMATION' | translate }}
+    </h5>
+    <button type="button" class="btn-close" (click)="onClose(); $event.stopPropagation()" aria-label="Close">
+      <i class="bi bi-x"></i>
+    </button>
+  </div>
+
+  <!-- Modal Body -->
+  <div class="modal-body">
+    <div class="alert alert-info mb-3">
+      <i class="bi bi-lightbulb me-2"></i>
+      {{ message }}
+    </div>
+
+    <!-- Show inherited values if available -->
+    <div *ngIf="inheritedValues && (inheritedValues.confidentiality || inheritedValues.integrity || inheritedValues.availability)" 
+         class="inherited-values">
+      <h6 class="mb-3">
+        <i class="bi bi-arrow-down-circle me-2"></i>
+        {{ 'ASSETS.FORM.INHERITED_VALUES' | translate }}
+      </h6>
+      
+      <div class="row g-3">
+        <div *ngIf="inheritedValues.confidentiality" class="col-md-4">
+          <div class="card border-primary">
+            <div class="card-body text-center">
+              <h6 class="card-title text-primary">{{ getConfidentialityLabel() }}</h6>
+              <div class="display-6 fw-bold text-primary">{{ inheritedValues.confidentiality }}</div>
+            </div>
+          </div>
+        </div>
+        
+        <div *ngIf="inheritedValues.integrity" class="col-md-4">
+          <div class="card border-warning">
+            <div class="card-body text-center">
+              <h6 class="card-title text-warning">{{ getIntegrityLabel() }}</h6>
+              <div class="display-6 fw-bold text-warning">{{ inheritedValues.integrity }}</div>
+            </div>
+          </div>
+        </div>
+        
+        <div *ngIf="inheritedValues.availability" class="col-md-4">
+          <div class="card border-success">
+            <div class="card-body text-center">
+              <h6 class="card-title text-success">{{ getAvailabilityLabel() }}</h6>
+              <div class="display-6 fw-bold text-success">{{ inheritedValues.availability }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Footer -->
+  <div class="modal-footer">
+    <button type="button" class="btn btn-outline-secondary" (click)="onClose(); $event.stopPropagation()">
+      <i class="bi bi-x-circle me-2"></i>
+      {{ getCancelButtonText() }}
+    </button>
+    <button type="button" class="btn btn-outline-warning" (click)="onManual(); $event.stopPropagation()">
+      <i class="bi bi-pencil-square me-2"></i>
+      {{ getManualButtonText() }}
+    </button>
+    <button type="button" class="btn btn-success" (click)="onAccept(); $event.stopPropagation()">
+      <i class="bi bi-check-circle me-2"></i>
+      {{ getAcceptButtonText() }}
+    </button>
+  </div>
+</div>
