@@ -1,33 +1,31 @@
-import { Asset } from './asset.model';
-import { Threat } from './threat.model';
-
-// Définition simple des interfaces si les importations posent problème
-export interface Vulnerability {
-  id?: number;
+export interface RiskScenario {
+  id: string;
   name: string;
-  description: string;
-  status?: string;
-  severity?: string;
-  cveId?: string;
-  lastUpdated?: Date | string;
-  discoveredDate?: Date | string;
-  recommendation?: string;
+  description?: string;
+  assetId: string;
+  threatId: string;
+  vulnerabilityId: string;
+  likelihood: number;
+  impact: number;
+  rawRiskScore: number;
+  residualLikelihood: number;
+  residualImpact: number;
+  residualRiskScore: number;
+  status: string;
+  treatmentPlan?: string;
+  createdAt: string;
+  updatedAt: string;
+  validatedAt?: string;
+  validatedBy?: string;
+  reviewedAt?: string;
+  reviewedBy?: string;
+  createdBy?: string;
 }
 
-export interface RiskScenario {
-  id?: number;
-  name?: string;
-  description?: string;
-  asset: Asset;
-  threat: Threat;
-  vulnerability: Vulnerability;
-  // Optional multi-select support for UI convenience
-  threatIds?: number[];
-  allAssets?: Asset[];
-  vulnerabilityIds?: number[];
-  impact: number;
-  frequency: number;
-  ownerId?: number;
-  riskValue?: number; // Calculé côté serveur (impact * frequency)
-  associatedAssets?: Asset[]; // Additional assets affected by this risk scenario
-} 
+export interface RiskScenarioPage {
+  content: RiskScenario[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
+}

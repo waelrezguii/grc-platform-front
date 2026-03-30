@@ -1,0 +1,758 @@
+<div class="compliance-container">
+
+  <!-- Header -->
+  <div class="page-header d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="mb-0">Conformité</h2>
+      <p class="text-muted mb-0">Frameworks, Évaluations & Plans d'action</p>
+    </div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-primary btn-sm" *ngIf="activeTab === 'frameworks'" (click)="openCreateFramework()">
+        <i class="bi bi-plus-circle me-1"></i>Nouveau framework
+      </button>
+      <button class="btn btn-primary btn-sm" *ngIf="activeTab === 'evaluations'" (click)="openCreateEvaluation()">
+        <i class="bi bi-plus-circle me-1"></i>Nouvelle évaluation
+      </button>
+      <button class="btn btn-primary btn-sm" *ngIf="activeTab === 'action-plans'" (click)="openCreateActionPlan()">
+        <i class="bi bi-plus-circle me-1"></i>Nouveau plan d'action
+      </button>
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  <div *ngIf="successMessage" class="alert alert-success">
+    <i class="bi bi-check-circle me-2"></i>{{ successMessage }}
+  </div>
+  <div *ngIf="error" class="alert alert-danger alert-dismissible">
+    <i class="bi bi-exclamation-triangle me-2"></i>{{ error }}
+    <button type="button" class="btn-close" (click)="error = ''"></button>
+  </div>
+
+  <!-- Tabs -->
+  <ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="activeTab === 'frameworks'" (click)="setTab('frameworks')">
+        <i class="bi bi-grid-3x3-gap me-1"></i>Frameworks
+        <span class="badge bg-secondary ms-1">{{ totalFrameworks }}</span>
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="activeTab === 'evaluations'" (click)="setTab('evaluations')">
+        <i class="bi bi-clipboard-check me-1"></i>Évaluations
+        <span class="badge bg-secondary ms-1">{{ totalEvaluations }}</span>
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="activeTab === 'action-plans'" (click)="setTab('action-plans')">
+        <i class="bi bi-list-task me-1"></i>Plans d'action
+        <span class="badge bg-secondary ms-1">{{ totalActionPlans }}</span>
+      </button>
+    </li>
+  </ul>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="d-flex justify-content-center my-5">
+    <div class="spinner-border text-primary" role="status"></div>
+  </div>
+
+  <!-- ── Tab Frameworks ── -->
+  <div *ngIf="!loading && activeTab === 'frameworks'" class="dashboard-card">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Nom</th>
+            <th>Type</th>
+            <th>Version</th>
+            <th>Émetteur</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let fw of frameworks">
+            <td class="fw-medium">{{ fw.name }}</td>
+            <td><small>{{ fw.frameworkType || '—' }}</small></td>
+            <td><small>{{ fw.version || '—' }}</small></td>
+            <td><small>{{ fw.issuer || '—' }}</small></td>
+            <td>
+              <span class="status-badge" [ngClass]="getFrameworkStatusClass(fw.status || 'DRAFT')">
+                {{ fw.status || 'DRAFT' }}
+              </span>
+            </td>
+            <td>
+              <div class="d-flex gap-1 flex-wrap">
+                <button class="btn btn-sm btn-outline-info"
+                  (click)="openRequirements(fw)" title="Exigences">
+                  <i class="bi bi-list-check"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-warning"
+                  (click)="openEditFramework(fw)" title="Modifier"
+                  *ngIf="fw.status !== 'DEPRECATED'">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-secondary"
+                  (click)="deprecateFramework(fw.id)" title="Déprécier"
+                  *ngIf="fw.status === 'ACTIVE'">
+                  <i class="bi bi-archive"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger"
+                  (click)="deleteFramework(fw.id)" title="Supprimer">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="frameworks.length === 0">
+            <td colspan="6" class="text-center text-muted py-4">
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucun framework trouvé
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Tab Evaluations ── -->
+  <div *ngIf="!loading && activeTab === 'evaluations'" class="dashboard-card">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Titre</th>
+            <th>Framework</th>
+            <th>Périmètre</th>
+            <th>Date début</th>
+            <th>Date fin</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let eval of evaluations">
+            <td class="fw-medium">{{ eval.title }}</td>
+            <td><small>{{ eval.framework?.name || getFrameworkName(eval.frameworkId) }}</small></td>
+            <td><small>{{ eval.scope || '—' }}</small></td>
+            <td><small>{{ eval.startDate ? (eval.startDate | date:'dd/MM/yyyy') : '—' }}</small></td>
+            <td><small>{{ eval.endDate ? (eval.endDate | date:'dd/MM/yyyy') : '—' }}</small></td>
+            <td>
+              <span class="status-badge" [ngClass]="getEvaluationStatusClass(eval.status || 'PLANNED')">
+                {{ eval.status || 'PLANNED' }}
+              </span>
+            </td>
+            <td>
+              <div class="d-flex gap-1 flex-wrap">
+                <button class="btn btn-sm btn-outline-info"
+                  (click)="openItems(eval)" title="Items">
+                  <i class="bi bi-clipboard-data"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-success"
+                  (click)="startEvaluation(eval.id)" title="Démarrer"
+                  *ngIf="eval.status === 'PLANNED' || !eval.status">
+                  <i class="bi bi-play-fill"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-success"
+                  (click)="completeEvaluation(eval.id)" title="Terminer"
+                  *ngIf="eval.status === 'IN_PROGRESS'">
+                  <i class="bi bi-check-circle"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-secondary"
+                  (click)="cancelEvaluation(eval.id)" title="Annuler"
+                  *ngIf="eval.status !== 'COMPLETED' && eval.status !== 'CANCELLED'">
+                  <i class="bi bi-x-circle"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-warning"
+                  (click)="openEditEvaluation(eval)" title="Modifier"
+                  *ngIf="eval.status !== 'COMPLETED' && eval.status !== 'CANCELLED'">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger"
+                  (click)="deleteEvaluation(eval.id)" title="Supprimer">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="evaluations.length === 0">
+            <td colspan="7" class="text-center text-muted py-4">
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucune évaluation trouvée
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Tab Action Plans ── -->
+  <div *ngIf="!loading && activeTab === 'action-plans'" class="dashboard-card">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Titre</th>
+            <th>Évaluation</th>
+            <th>Priorité</th>
+            <th>Assigné à</th>
+            <th>Échéance</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let plan of actionPlans">
+            <td class="fw-medium">{{ plan.title }}</td>
+            <td><small>{{ plan.evaluationId }}</small></td>
+            <td>
+              <span class="risk-badge" [ngClass]="getActionPlanPriorityClass(plan.priority)">
+                {{ plan.priority }}
+              </span>
+            </td>
+            <td><small>{{ plan.assignee ? getUserName(plan.assignee) : getUserById(plan.assigneeId || '') }}</small></td>
+            <td><small>{{ plan.dueDate ? (plan.dueDate | date:'dd/MM/yyyy') : '—' }}</small></td>
+            <td>
+              <span class="status-badge" [ngClass]="getActionPlanStatusClass(plan.status || 'OPEN')">
+                {{ plan.status || 'OPEN' }}
+              </span>
+            </td>
+            <td>
+              <div class="d-flex gap-1 flex-wrap">
+                <button class="btn btn-sm btn-outline-success"
+                  (click)="updateActionPlanStatus(plan.id, 'IN_PROGRESS')" title="Démarrer"
+                  *ngIf="plan.status === 'OPEN' || !plan.status">
+                  <i class="bi bi-play-fill"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-success"
+                  (click)="updateActionPlanStatus(plan.id, 'COMPLETED')" title="Terminer"
+                  *ngIf="plan.status === 'IN_PROGRESS'">
+                  <i class="bi bi-check-circle"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-warning"
+                  (click)="openEditActionPlan(plan)" title="Modifier"
+                  *ngIf="plan.status !== 'COMPLETED' && plan.status !== 'CANCELLED'">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger"
+                  (click)="deleteActionPlan(plan.id)" title="Supprimer">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="actionPlans.length === 0">
+            <td colspan="7" class="text-center text-muted py-4">
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucun plan d'action trouvé
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Modal Créer Framework ── -->
+<div class="modal fade" [class.show]="showCreateFrameworkModal"
+     [style.display]="showCreateFrameworkModal ? 'block' : 'none'" *ngIf="showCreateFrameworkModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-grid-3x3-gap me-2"></i>Nouveau Framework</h5>
+        <button type="button" class="btn-close" (click)="showCreateFrameworkModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="createFrameworkForm">
+          <div class="mb-3">
+            <label class="form-label">Nom *</label>
+            <input type="text" class="form-control" formControlName="name" placeholder="ISO 27001, NIST...">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" formControlName="description" rows="2"></textarea>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-4">
+              <label class="form-label">Type *</label>
+              <select class="form-select" formControlName="frameworkType">
+                <option *ngFor="let t of frameworkTypes" [value]="t">{{ t }}</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Version</label>
+              <input type="text" class="form-control" formControlName="version" placeholder="2022">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Émetteur</label>
+              <input type="text" class="form-control" formControlName="issuer" placeholder="ISO, NIST...">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Date effective</label>
+            <input type="date" class="form-control" formControlName="effectiveDate">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showCreateFrameworkModal = false">Annuler</button>
+        <button type="button" class="btn btn-primary" (click)="submitCreateFramework()"
+          [disabled]="createFrameworkForm.invalid || loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Créer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showCreateFrameworkModal"></div>
+
+<!-- ── Modal Éditer Framework ── -->
+<div class="modal fade" [class.show]="showEditFrameworkModal"
+     [style.display]="showEditFrameworkModal ? 'block' : 'none'" *ngIf="showEditFrameworkModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Modifier — {{ selectedFramework?.name }}</h5>
+        <button type="button" class="btn-close" (click)="showEditFrameworkModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="editFrameworkForm">
+          <div class="mb-3">
+            <label class="form-label">Nom</label>
+            <input type="text" class="form-control" formControlName="name">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" formControlName="description" rows="2"></textarea>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-4">
+              <label class="form-label">Type</label>
+              <select class="form-select" formControlName="frameworkType">
+                <option *ngFor="let t of frameworkTypes" [value]="t">{{ t }}</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Version</label>
+              <input type="text" class="form-control" formControlName="version">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Émetteur</label>
+              <input type="text" class="form-control" formControlName="issuer">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Date effective</label>
+            <input type="date" class="form-control" formControlName="effectiveDate">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showEditFrameworkModal = false">Annuler</button>
+        <button type="button" class="btn btn-warning" (click)="submitEditFramework()" [disabled]="loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Modifier
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showEditFrameworkModal"></div>
+
+<!-- ── Modal Exigences ── -->
+<div class="modal fade" [class.show]="showRequirementsModal"
+     [style.display]="showRequirementsModal ? 'block' : 'none'" *ngIf="showRequirementsModal">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-list-check me-2"></i>Exigences — {{ selectedFramework?.name }}
+        </h5>
+        <button type="button" class="btn-close" (click)="showRequirementsModal = false"></button>
+      </div>
+      <div class="modal-body">
+
+        <!-- Add Requirement Form -->
+        <div class="requirement-form-box mb-4">
+          <h6 class="text-primary mb-3">Ajouter une exigence</h6>
+          <form [formGroup]="createRequirementForm">
+            <input type="hidden" formControlName="frameworkId">
+            <div class="row mb-2">
+              <div class="col-md-2">
+                <input type="text" class="form-control form-control-sm"
+                  formControlName="code" placeholder="Code *">
+              </div>
+              <div class="col-md-4">
+                <input type="text" class="form-control form-control-sm"
+                  formControlName="title" placeholder="Titre *">
+              </div>
+              <div class="col-md-3">
+                <input type="text" class="form-control form-control-sm"
+                  formControlName="category" placeholder="Catégorie">
+              </div>
+              <div class="col-md-2">
+                <select class="form-select form-select-sm" formControlName="mandatory">
+                  <option [value]="true">Obligatoire</option>
+                  <option [value]="false">Optionnel</option>
+                </select>
+              </div>
+              <div class="col-md-1">
+                <button type="button" class="btn btn-sm btn-primary w-100"
+                  (click)="submitCreateRequirement()"
+                  [disabled]="createRequirementForm.invalid">
+                  <i class="bi bi-plus"></i>
+                </button>
+              </div>
+            </div>
+            <div class="mb-2">
+              <textarea class="form-control form-control-sm" formControlName="description"
+                rows="1" placeholder="Description"></textarea>
+            </div>
+          </form>
+        </div>
+
+        <!-- Requirements List -->
+        <div *ngIf="requirements.length === 0" class="text-center text-muted py-3">
+          <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucune exigence
+        </div>
+
+        <table *ngIf="requirements.length > 0" class="table table-sm mb-0">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Titre</th>
+              <th>Catégorie</th>
+              <th>Obligatoire</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let req of requirements">
+              <td><code>{{ req.code }}</code></td>
+              <td>{{ req.title }}</td>
+              <td><small>{{ req.category || '—' }}</small></td>
+              <td>
+                <span class="status-badge" [ngClass]="req.mandatory ? 'badge-high' : 'badge-low'">
+                  {{ req.mandatory ? 'Oui' : 'Non' }}
+                </span>
+              </td>
+              <td>
+                <button class="btn btn-sm btn-outline-danger" (click)="deleteRequirement(req.id)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showRequirementsModal = false">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showRequirementsModal"></div>
+
+<!-- ── Modal Créer Évaluation ── -->
+<div class="modal fade" [class.show]="showCreateEvaluationModal"
+     [style.display]="showCreateEvaluationModal ? 'block' : 'none'" *ngIf="showCreateEvaluationModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-clipboard-check me-2"></i>Nouvelle Évaluation</h5>
+        <button type="button" class="btn-close" (click)="showCreateEvaluationModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="createEvaluationForm">
+          <div class="mb-3">
+            <label class="form-label">Titre *</label>
+            <input type="text" class="form-control" formControlName="title" placeholder="Titre de l'évaluation">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Framework *</label>
+            <select class="form-select" formControlName="frameworkId">
+              <option value="">-- Sélectionner --</option>
+              <option *ngFor="let fw of frameworks" [value]="fw.id">{{ fw.name }}</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" formControlName="description" rows="2"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Périmètre</label>
+            <textarea class="form-control" formControlName="scope" rows="2"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Évaluateur</label>
+            <select class="form-select" formControlName="evaluatorId">
+              <option value="">-- Sélectionner --</option>
+              <option *ngFor="let u of users" [value]="u.id">
+                {{ u.firstname }} {{ u.lastname }}{{ u.id === currentUserId ? ' (moi)' : '' }}
+              </option>
+            </select>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Date début</label>
+              <input type="date" class="form-control" formControlName="startDate">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Date fin</label>
+              <input type="date" class="form-control" formControlName="endDate">
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showCreateEvaluationModal = false">Annuler</button>
+        <button type="button" class="btn btn-primary" (click)="submitCreateEvaluation()"
+          [disabled]="createEvaluationForm.invalid || loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Créer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showCreateEvaluationModal"></div>
+
+<!-- ── Modal Éditer Évaluation ── -->
+<div class="modal fade" [class.show]="showEditEvaluationModal"
+     [style.display]="showEditEvaluationModal ? 'block' : 'none'" *ngIf="showEditEvaluationModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Modifier — {{ selectedEvaluation?.title }}</h5>
+        <button type="button" class="btn-close" (click)="showEditEvaluationModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="editEvaluationForm">
+          <div class="mb-3">
+            <label class="form-label">Titre</label>
+            <input type="text" class="form-control" formControlName="title">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" formControlName="description" rows="2"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Périmètre</label>
+            <textarea class="form-control" formControlName="scope" rows="2"></textarea>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Date début</label>
+              <input type="date" class="form-control" formControlName="startDate">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Date fin</label>
+              <input type="date" class="form-control" formControlName="endDate">
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showEditEvaluationModal = false">Annuler</button>
+        <button type="button" class="btn btn-warning" (click)="submitEditEvaluation()" [disabled]="loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Modifier
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showEditEvaluationModal"></div>
+
+<!-- ── Modal Items Évaluation ── -->
+<div class="modal fade" [class.show]="showItemsModal"
+     [style.display]="showItemsModal ? 'block' : 'none'" *ngIf="showItemsModal">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-clipboard-data me-2"></i>Items — {{ selectedEvaluation?.title }}
+        </h5>
+        <button type="button" class="btn-close" (click)="showItemsModal = false"></button>
+      </div>
+      <div class="modal-body">
+
+        <!-- Add Item Form -->
+        <div class="requirement-form-box mb-4">
+          <h6 class="text-primary mb-3">Ajouter un item</h6>
+          <form [formGroup]="addItemForm">
+            <div class="row mb-2">
+              <div class="col-md-4">
+                <label class="form-label">Exigence *</label>
+                <input type="text" class="form-control form-control-sm"
+                  formControlName="requirementId" placeholder="ID de l'exigence">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Niveau *</label>
+                <select class="form-select form-select-sm" formControlName="complianceLevel">
+                  <option *ngFor="let l of complianceLevels" [value]="l">{{ l }}</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Commentaire</label>
+                <input type="text" class="form-control form-control-sm" formControlName="comment">
+              </div>
+              <div class="col-md-1 d-flex align-items-end">
+                <button type="button" class="btn btn-sm btn-primary w-100"
+                  (click)="submitAddItem()" [disabled]="addItemForm.invalid">
+                  <i class="bi bi-plus"></i>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Items List -->
+        <div *ngIf="evaluationItems.length === 0" class="text-center text-muted py-3">
+          <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucun item
+        </div>
+
+        <table *ngIf="evaluationItems.length > 0" class="table table-sm mb-0">
+          <thead>
+            <tr>
+              <th>Exigence</th>
+              <th>Niveau de conformité</th>
+              <th>Commentaire</th>
+              <th>Preuve</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of evaluationItems">
+              <td><code>{{ item.requirement?.code || item.requirementId }}</code></td>
+              <td>
+                <span class="status-badge" [ngClass]="getComplianceLevelClass(item.complianceLevel)">
+                  {{ item.complianceLevel }}
+                </span>
+              </td>
+              <td><small>{{ item.comment || '—' }}</small></td>
+              <td><small>{{ item.evidence || '—' }}</small></td>
+              <td>
+                <button class="btn btn-sm btn-outline-danger" (click)="deleteItem(item.id)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showItemsModal = false">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showItemsModal"></div>
+
+<!-- ── Modal Créer Plan d'action ── -->
+<div class="modal fade" [class.show]="showCreateActionPlanModal"
+     [style.display]="showCreateActionPlanModal ? 'block' : 'none'" *ngIf="showCreateActionPlanModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-list-task me-2"></i>Nouveau Plan d'Action</h5>
+        <button type="button" class="btn-close" (click)="showCreateActionPlanModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="createActionPlanForm">
+          <div class="mb-3">
+            <label class="form-label">Titre *</label>
+            <input type="text" class="form-control" formControlName="title" placeholder="Titre du plan">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Évaluation liée *</label>
+            <select class="form-select" formControlName="evaluationId">
+              <option value="">-- Sélectionner --</option>
+              <option *ngFor="let e of evaluations" [value]="e.id">{{ e.title }}</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" formControlName="description" rows="2"></textarea>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Priorité *</label>
+              <select class="form-select" formControlName="priority">
+                <option *ngFor="let p of actionPlanPriorities" [value]="p">{{ p }}</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Assigné à</label>
+              <select class="form-select" formControlName="assigneeId">
+                <option value="">-- Sélectionner --</option>
+                <option *ngFor="let u of users" [value]="u.id">
+                  {{ u.firstname }} {{ u.lastname }}{{ u.id === currentUserId ? ' (moi)' : '' }}
+                </option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Échéance</label>
+            <input type="date" class="form-control" formControlName="dueDate">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showCreateActionPlanModal = false">Annuler</button>
+        <button type="button" class="btn btn-primary" (click)="submitCreateActionPlan()"
+          [disabled]="createActionPlanForm.invalid || loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Créer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showCreateActionPlanModal"></div>
+
+<!-- ── Modal Éditer Plan d'action ── -->
+<div class="modal fade" [class.show]="showEditActionPlanModal"
+     [style.display]="showEditActionPlanModal ? 'block' : 'none'" *ngIf="showEditActionPlanModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Modifier — {{ selectedActionPlan?.title }}</h5>
+        <button type="button" class="btn-close" (click)="showEditActionPlanModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="editActionPlanForm">
+          <div class="mb-3">
+            <label class="form-label">Titre</label>
+            <input type="text" class="form-control" formControlName="title">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" formControlName="description" rows="2"></textarea>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Priorité</label>
+              <select class="form-select" formControlName="priority">
+                <option *ngFor="let p of actionPlanPriorities" [value]="p">{{ p }}</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Assigné à</label>
+              <select class="form-select" formControlName="assigneeId">
+                <option value="">-- Sélectionner --</option>
+                <option *ngFor="let u of users" [value]="u.id">
+                  {{ u.firstname }} {{ u.lastname }}
+                </option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Échéance</label>
+            <input type="date" class="form-control" formControlName="dueDate">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showEditActionPlanModal = false">Annuler</button>
+        <button type="button" class="btn btn-warning" (click)="submitEditActionPlan()" [disabled]="loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Modifier
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showEditActionPlanModal"></div>

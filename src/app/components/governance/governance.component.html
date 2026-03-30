@@ -1,0 +1,564 @@
+<div class="governance-container">
+
+  <!-- Header -->
+  <div class="page-header d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="mb-0">Gouvernance</h2>
+      <p class="text-muted mb-0">Politiques, Documents & Responsabilités</p>
+    </div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-primary btn-sm" *ngIf="activeTab === 'policies'" (click)="openCreatePolicy()">
+        <i class="bi bi-plus-circle me-1"></i>Nouvelle politique
+      </button>
+      <button class="btn btn-primary btn-sm" *ngIf="activeTab === 'documents'" (click)="openCreateDocument()">
+        <i class="bi bi-plus-circle me-1"></i>Nouveau document
+      </button>
+      <button class="btn btn-primary btn-sm" *ngIf="activeTab === 'responsibilities'" (click)="openCreateResponsibility()">
+        <i class="bi bi-plus-circle me-1"></i>Nouvelle responsabilité
+      </button>
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  <div *ngIf="successMessage" class="alert alert-success">
+    <i class="bi bi-check-circle me-2"></i>{{ successMessage }}
+  </div>
+  <div *ngIf="error" class="alert alert-danger alert-dismissible">
+    <i class="bi bi-exclamation-triangle me-2"></i>{{ error }}
+    <button type="button" class="btn-close" (click)="error = ''"></button>
+  </div>
+
+  <!-- Tabs -->
+  <ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="activeTab === 'policies'" (click)="setTab('policies')">
+        <i class="bi bi-file-earmark-text me-1"></i>Politiques
+        <span class="badge bg-secondary ms-1">{{ totalPolicies }}</span>
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="activeTab === 'documents'" (click)="setTab('documents')">
+        <i class="bi bi-folder me-1"></i>Documents
+        <span class="badge bg-secondary ms-1">{{ totalDocuments }}</span>
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="activeTab === 'responsibilities'" (click)="setTab('responsibilities')">
+        <i class="bi bi-people me-1"></i>Responsabilités
+        <span class="badge bg-secondary ms-1">{{ totalResponsibilities }}</span>
+      </button>
+    </li>
+  </ul>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="d-flex justify-content-center my-5">
+    <div class="spinner-border text-primary" role="status"></div>
+  </div>
+
+  <!-- ── Tab Policies ── -->
+  <div *ngIf="!loading && activeTab === 'policies'" class="dashboard-card">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Titre</th>
+            <th>Type</th>
+            <th>Version</th>
+            <th>Date effective</th>
+            <th>Expiration</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let policy of policies">
+            <td class="fw-medium">{{ policy.title }}</td>
+            <td><small>{{ policy.policyType?.name || '—' }}</small></td>
+            <td><small>{{ policy.version || '—' }}</small></td>
+            <td><small>{{ policy.effectiveDate ? (policy.effectiveDate | date:'dd/MM/yyyy') : '—' }}</small></td>
+            <td><small>{{ policy.expiryDate ? (policy.expiryDate | date:'dd/MM/yyyy') : '—' }}</small></td>
+            <td>
+              <span class="status-badge" [ngClass]="getPolicyStatusClass(policy.status || 'DRAFT')">
+                {{ policy.status || 'DRAFT' }}
+              </span>
+            </td>
+            <td>
+              <div class="d-flex gap-1 flex-wrap">
+                <button class="btn btn-sm btn-outline-info"
+                  (click)="submitPolicy(policy.id)" title="Soumettre"
+                  *ngIf="policy.status === 'DRAFT' || !policy.status">
+                  <i class="bi bi-send"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-success"
+                  (click)="approvePolicy(policy.id)" title="Approuver"
+                  *ngIf="policy.status === 'UNDER_REVIEW'">
+                  <i class="bi bi-check-lg"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-secondary"
+                  (click)="deprecatePolicy(policy.id)" title="Déprécier"
+                  *ngIf="policy.status === 'APPROVED'">
+                  <i class="bi bi-archive"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-warning"
+                  (click)="openEditPolicy(policy)" title="Modifier"
+                  *ngIf="policy.status !== 'DEPRECATED'">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger"
+                  (click)="deletePolicy(policy.id)" title="Supprimer">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="policies.length === 0">
+            <td colspan="7" class="text-center text-muted py-4">
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucune politique trouvée
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Tab Documents ── -->
+  <div *ngIf="!loading && activeTab === 'documents'" class="dashboard-card">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Titre</th>
+            <th>Type</th>
+            <th>Version</th>
+            <th>URL</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let doc of documents">
+            <td class="fw-medium">{{ doc.title }}</td>
+            <td><small>{{ doc.documentType?.name || '—' }}</small></td>
+            <td><small>{{ doc.version || '—' }}</small></td>
+            <td>
+              <a *ngIf="doc.fileUrl" 
+                [href]="'http://localhost:8080' + doc.fileUrl" 
+                target="_blank"
+                class="btn btn-sm btn-link p-0">
+                <i class="bi bi-file-earmark-pdf"></i>
+            </a>
+              <span *ngIf="!doc.fileUrl" class="text-muted">—</span>
+            </td>
+            <td>
+              <span class="status-badge" [ngClass]="getDocumentStatusClass(doc.status || 'DRAFT')">
+                {{ doc.status || 'DRAFT' }}
+              </span>
+            </td>
+            <td>
+              <div class="d-flex gap-1 flex-wrap">
+                <button class="btn btn-sm btn-outline-success"
+                  (click)="publishDocument(doc.id)" title="Publier"
+                  *ngIf="doc.status === 'DRAFT' || !doc.status">
+                  <i class="bi bi-send"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-secondary"
+                  (click)="archiveDocument(doc.id)" title="Archiver"
+                  *ngIf="doc.status === 'PUBLISHED'">
+                  <i class="bi bi-archive"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-warning"
+                  (click)="openEditDocument(doc)" title="Modifier"
+                  *ngIf="doc.status !== 'OBSOLETE'">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger"
+                  (click)="deleteDocument(doc.id)" title="Supprimer">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="documents.length === 0">
+            <td colspan="6" class="text-center text-muted py-4">
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucun document trouvé
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Tab Responsibilities ── -->
+  <div *ngIf="!loading && activeTab === 'responsibilities'" class="dashboard-card">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Titre</th>
+            <th>Assigné à</th>
+            <th>Périmètre</th>
+            <th>Date début</th>
+            <th>Date fin</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let resp of responsibilities">
+            <td class="fw-medium">{{ resp.title }}</td>
+            <td><small>{{ getUserName(resp.assignee) }}</small></td>
+            <td><small>{{ resp.scope || '—' }}</small></td>
+            <td><small>{{ resp.startDate ? (resp.startDate | date:'dd/MM/yyyy') : '—' }}</small></td>
+            <td><small>{{ resp.endDate ? (resp.endDate | date:'dd/MM/yyyy') : '—' }}</small></td>
+            <td>
+              <span class="status-badge" [ngClass]="getResponsibilityStatusClass(resp.status || 'PENDING')">
+                {{ resp.status || 'PENDING' }}
+              </span>
+            </td>
+            <td>
+              <div class="d-flex gap-1">
+                <button class="btn btn-sm btn-outline-warning"
+                  (click)="openEditResponsibility(resp)" title="Modifier">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger"
+                  (click)="deleteResponsibility(resp.id)" title="Supprimer">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="responsibilities.length === 0">
+            <td colspan="7" class="text-center text-muted py-4">
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucune responsabilité trouvée
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Modal Créer Politique ── -->
+<div class="modal fade" [class.show]="showCreatePolicyModal"
+     [style.display]="showCreatePolicyModal ? 'block' : 'none'" *ngIf="showCreatePolicyModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-file-earmark-text me-2"></i>Nouvelle Politique</h5>
+        <button type="button" class="btn-close" (click)="showCreatePolicyModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="createPolicyForm">
+          <div class="mb-3">
+            <label class="form-label">Titre *</label>
+            <input type="text" class="form-control" formControlName="title" placeholder="Titre de la politique">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" formControlName="description" rows="2"></textarea>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Type</label>
+              <select class="form-select" formControlName="policyTypeId">
+                <option value="">-- Sélectionner --</option>
+                <option *ngFor="let t of policyTypes" [value]="t.id">{{ t.name }}</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Version</label>
+              <input type="text" class="form-control" formControlName="version" placeholder="1.0">
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Date effective</label>
+              <input type="date" class="form-control" formControlName="effectiveDate">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Date d'expiration</label>
+              <input type="date" class="form-control" formControlName="expiryDate">
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showCreatePolicyModal = false">Annuler</button>
+        <button type="button" class="btn btn-primary" (click)="submitCreatePolicy()"
+          [disabled]="createPolicyForm.invalid || loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Créer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showCreatePolicyModal"></div>
+
+<!-- ── Modal Éditer Politique ── -->
+<div class="modal fade" [class.show]="showEditPolicyModal"
+     [style.display]="showEditPolicyModal ? 'block' : 'none'" *ngIf="showEditPolicyModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Modifier — {{ selectedPolicy?.title }}</h5>
+        <button type="button" class="btn-close" (click)="showEditPolicyModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="editPolicyForm">
+          <div class="mb-3">
+            <label class="form-label">Titre</label>
+            <input type="text" class="form-control" formControlName="title">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" formControlName="description" rows="2"></textarea>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Type</label>
+              <select class="form-select" formControlName="policyTypeId">
+                <option value="">-- Sélectionner --</option>
+                <option *ngFor="let t of policyTypes" [value]="t.id">{{ t.name }}</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Version</label>
+              <input type="text" class="form-control" formControlName="version">
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Date effective</label>
+              <input type="date" class="form-control" formControlName="effectiveDate">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Date d'expiration</label>
+              <input type="date" class="form-control" formControlName="expiryDate">
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showEditPolicyModal = false">Annuler</button>
+        <button type="button" class="btn btn-warning" (click)="submitEditPolicy()" [disabled]="loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Modifier
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showEditPolicyModal"></div>
+
+<!-- ── Modal Créer Document ── -->
+<div class="modal fade" [class.show]="showCreateDocumentModal"
+     [style.display]="showCreateDocumentModal ? 'block' : 'none'" *ngIf="showCreateDocumentModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-folder-plus me-2"></i>Nouveau Document</h5>
+        <button type="button" class="btn-close" (click)="showCreateDocumentModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="createDocumentForm">
+          <div class="mb-3">
+            <label class="form-label">Titre *</label>
+            <input type="text" class="form-control" formControlName="title" placeholder="Titre du document">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" formControlName="description" rows="2"></textarea>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Type de document</label>
+              <select class="form-select" formControlName="documentTypeId">
+                <option value="">-- Sélectionner --</option>
+                <option *ngFor="let t of documentTypes" [value]="t.id">{{ t.name }}</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Version</label>
+              <input type="text" class="form-control" formControlName="version" placeholder="1.0">
+            </div>
+          </div>
+         <div class="mb-3">
+  <label class="form-label">Fichier</label>
+  <input type="file" class="form-control" (change)="onFileSelected($event)">
+  <small *ngIf="selectedFile" class="text-muted mt-1 d-block">
+    <i class="bi bi-paperclip me-1"></i>{{ selectedFile.name }}
+    ({{ (selectedFile.size / 1024) | number:'1.0-0' }} KB)
+  </small>
+</div>
+          <div class="mb-3">
+            <label class="form-label">Politique liée</label>
+            <select class="form-select" formControlName="linkedPolicyId">
+              <option value="">-- Sélectionner --</option>
+              <option *ngFor="let p of policies" [value]="p.id">{{ p.title }}</option>
+            </select>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showCreateDocumentModal = false">Annuler</button>
+        <button type="button" class="btn btn-primary" (click)="submitCreateDocument()"
+          [disabled]="createDocumentForm.invalid || loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Créer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showCreateDocumentModal"></div>
+
+<!-- ── Modal Éditer Document ── -->
+<div class="modal fade" [class.show]="showEditDocumentModal"
+     [style.display]="showEditDocumentModal ? 'block' : 'none'" *ngIf="showEditDocumentModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Modifier — {{ selectedDocument?.title }}</h5>
+        <button type="button" class="btn-close" (click)="showEditDocumentModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="editDocumentForm">
+          <div class="mb-3">
+            <label class="form-label">Titre</label>
+            <input type="text" class="form-control" formControlName="title">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" formControlName="description" rows="2"></textarea>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Type de document</label>
+              <select class="form-select" formControlName="documentTypeId">
+                <option value="">-- Sélectionner --</option>
+                <option *ngFor="let t of documentTypes" [value]="t.id">{{ t.name }}</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Version</label>
+              <input type="text" class="form-control" formControlName="version">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">URL du fichier</label>
+            <input type="url" class="form-control" formControlName="fileUrl">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showEditDocumentModal = false">Annuler</button>
+        <button type="button" class="btn btn-warning" (click)="submitEditDocument()" [disabled]="loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Modifier
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showEditDocumentModal"></div>
+
+<!-- ── Modal Créer Responsabilité ── -->
+<div class="modal fade" [class.show]="showCreateResponsibilityModal"
+     [style.display]="showCreateResponsibilityModal ? 'block' : 'none'" *ngIf="showCreateResponsibilityModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-person-check me-2"></i>Nouvelle Responsabilité</h5>
+        <button type="button" class="btn-close" (click)="showCreateResponsibilityModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="createResponsibilityForm">
+          <div class="mb-3">
+            <label class="form-label">Titre *</label>
+            <input type="text" class="form-control" formControlName="title" placeholder="Titre de la responsabilité">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" formControlName="description" rows="2"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Assigné à *</label>
+            <select class="form-select" formControlName="assigneeId">
+              <option value="">-- Sélectionner --</option>
+              <option *ngFor="let u of users; let i = index" [value]="u.id">
+                {{ u.firstname }} {{ u.lastname }}{{ u.id === currentUserId ? ' (moi)' : '' }}
+              </option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Périmètre</label>
+            <textarea class="form-control" formControlName="scope" rows="2"></textarea>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Date de début</label>
+              <input type="date" class="form-control" formControlName="startDate">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Date de fin</label>
+              <input type="date" class="form-control" formControlName="endDate">
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showCreateResponsibilityModal = false">Annuler</button>
+        <button type="button" class="btn btn-primary" (click)="submitCreateResponsibility()"
+          [disabled]="createResponsibilityForm.invalid || loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Créer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showCreateResponsibilityModal"></div>
+
+<!-- ── Modal Éditer Responsabilité ── -->
+<div class="modal fade" [class.show]="showEditResponsibilityModal"
+     [style.display]="showEditResponsibilityModal ? 'block' : 'none'" *ngIf="showEditResponsibilityModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Modifier — {{ selectedResponsibility?.title }}</h5>
+        <button type="button" class="btn-close" (click)="showEditResponsibilityModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="editResponsibilityForm">
+          <div class="mb-3">
+            <label class="form-label">Titre</label>
+            <input type="text" class="form-control" formControlName="title">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" formControlName="description" rows="2"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Périmètre</label>
+            <textarea class="form-control" formControlName="scope" rows="2"></textarea>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Date de début</label>
+              <input type="date" class="form-control" formControlName="startDate">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Date de fin</label>
+              <input type="date" class="form-control" formControlName="endDate">
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showEditResponsibilityModal = false">Annuler</button>
+        <button type="button" class="btn btn-warning" (click)="submitEditResponsibility()" [disabled]="loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Modifier
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showEditResponsibilityModal"></div>

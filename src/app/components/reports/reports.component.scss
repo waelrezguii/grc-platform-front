@@ -1,0 +1,705 @@
+// reports.component.scss — fully self-contained BEM, dark cyber glassmorphism
+
+// ── Color tokens ──────────────────────────────────────────────────────────────
+$c-bg:      #0f1419;
+$c-surface: rgba(255, 255, 255, 0.035);
+$c-border:  rgba(255, 255, 255, 0.08);
+$c-hover:   rgba(255, 255, 255, 0.055);
+$c-text:    #e2e8f0;
+$c-muted:   #94a3b8;
+$c-dim:     #64748b;
+$c-dimmer:  #475569;
+
+$c-green:   #009688;
+$c-green-l: #26b9a9;
+$c-blue:    #3b82f6;
+$c-red:     #ef4444;
+$c-orange:  #f97316;
+$c-purple:  #8b5cf6;
+$c-teal:    #10b981;
+$c-amber:   #f59e0b;
+
+// Type color map (used for accent bars + icons)
+@mixin type-color($color) {
+  background: rgba($color, 0.12);
+  border-color: rgba($color, 0.25);
+  i { color: $color; }
+}
+
+:host { display: block; }
+
+// ── Page ──────────────────────────────────────────────────────────────────────
+.rpt-page {
+  padding: 2rem 2.5rem;
+  max-width: 1100px;
+  margin: 0 auto;
+  min-height: 60vh;
+  position: relative;
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+.rpt-toast {
+  position: fixed;
+  top: 1.5rem; right: 1.5rem;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.2rem;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  animation: toastSlide 0.25s ease;
+
+  &--success { background: rgba($c-green, 0.15); border: 1px solid rgba($c-green, 0.4); color: #4db6ac; }
+  &--danger  { background: rgba($c-red, 0.15);   border: 1px solid rgba($c-red, 0.4);   color: #f87171; }
+}
+
+@keyframes toastSlide {
+  from { opacity: 0; transform: translateX(1.5rem); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+// ── Header ────────────────────────────────────────────────────────────────────
+.rpt-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: $c-text;
+    margin: 0 0 0.25rem;
+    i { color: $c-green; font-size: 1.4rem; }
+  }
+
+  &__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba($c-green, 0.15);
+    border: 1px solid rgba($c-green, 0.3);
+    color: $c-green-l;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 7px;
+  }
+
+  &__sub {
+    color: $c-dim;
+    font-size: 0.85rem;
+    margin: 0;
+  }
+}
+
+.rpt-btn-generate {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1.2rem;
+  border-radius: 10px;
+  border: 1px solid rgba($c-green, 0.5);
+  background: rgba($c-green, 0.14);
+  color: $c-green-l;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+
+  &:hover {
+    background: rgba($c-green, 0.24);
+    border-color: rgba($c-green, 0.7);
+    box-shadow: 0 0 16px rgba($c-green, 0.2);
+  }
+}
+
+// ── Filters ───────────────────────────────────────────────────────────────────
+.rpt-filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  background: $c-surface;
+  border: 1px solid $c-border;
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+}
+
+.rpt-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rpt-filter-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: $c-dim;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.rpt-select {
+  appearance: none;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid $c-border;
+  border-radius: 8px;
+  color: $c-muted;
+  font-size: 0.85rem;
+  padding: 0.4rem 2rem 0.4rem 0.75rem;
+  cursor: pointer;
+  transition: all 0.18s;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2394a3b8' d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  background-size: 10px;
+  min-width: 160px;
+
+  &:focus { outline: none; border-color: rgba($c-green, 0.5); box-shadow: 0 0 0 2px rgba($c-green, 0.1); }
+
+  option { background: #1a2332; color: $c-muted; }
+
+  &--modal { min-width: 100%; }
+}
+
+.rpt-btn-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid rgba($c-red, 0.3);
+  background: rgba($c-red, 0.07);
+  color: #f87171;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.18s;
+  align-self: flex-end;
+
+  &:hover { background: rgba($c-red, 0.15); border-color: rgba($c-red, 0.5); }
+}
+
+// ── Spinner ───────────────────────────────────────────────────────────────────
+.rpt-spinner {
+  width: 28px; height: 28px;
+  border: 3px solid rgba($c-green, 0.2);
+  border-top-color: $c-green;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+
+  &--sm { width: 14px; height: 14px; border-width: 2px; }
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+// ── Loading ───────────────────────────────────────────────────────────────────
+.rpt-loading {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 0.75rem; padding: 4rem 0;
+  color: $c-dim; font-size: 0.875rem;
+}
+
+// ── Empty ─────────────────────────────────────────────────────────────────────
+.rpt-empty {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 0.4rem; padding: 5rem 2rem; text-align: center;
+
+  i { font-size: 3.5rem; color: #2d3f55; display: block; margin-bottom: 0.5rem; }
+  p { font-size: 1rem; font-weight: 600; color: $c-dim; margin: 0; }
+  span { font-size: 0.82rem; color: $c-dimmer; }
+}
+
+// ── Grid ──────────────────────────────────────────────────────────────────────
+.rpt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1rem;
+}
+
+// ── Report Card ───────────────────────────────────────────────────────────────
+.rpt-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  border: 1px solid $c-border;
+  background: $c-surface;
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+    border-color: rgba(255,255,255,0.13);
+  }
+
+  &--generating {
+    border-color: rgba($c-amber, 0.25);
+    background: rgba($c-amber, 0.03);
+  }
+
+  &--ready {
+    border-color: rgba($c-green, 0.2);
+  }
+
+  &--failed {
+    border-color: rgba($c-red, 0.2);
+    background: rgba($c-red, 0.02);
+  }
+
+  // Accent top bar
+  &__accent {
+    height: 3px;
+    width: 100%;
+
+    &--assessment { background: linear-gradient(90deg, $c-blue, rgba($c-blue, 0.3)); }
+    &--risk       { background: linear-gradient(90deg, $c-red, rgba($c-red, 0.3)); }
+    &--treatment  { background: linear-gradient(90deg, $c-green, rgba($c-green, 0.3)); }
+    &--control    { background: linear-gradient(90deg, $c-teal, rgba($c-teal, 0.3)); }
+    &--vuln       { background: linear-gradient(90deg, $c-orange, rgba($c-orange, 0.3)); }
+    &--exec       { background: linear-gradient(90deg, $c-purple, rgba($c-purple, 0.3)); }
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.1rem 0.5rem;
+  }
+
+  // Icon bubble
+  &__icon {
+    width: 42px; height: 42px;
+    border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid rgba($c-green, 0.25);
+    background: rgba($c-green, 0.12);
+    i { font-size: 1.2rem; color: $c-green; }
+
+    &--assessment { @include type-color($c-blue); }
+    &--risk       { @include type-color($c-red); }
+    &--treatment  { @include type-color($c-green); }
+    &--control    { @include type-color($c-teal); }
+    &--vuln       { @include type-color($c-orange); }
+    &--exec       { @include type-color($c-purple); }
+  }
+
+  &__status-wrap { display: flex; align-items: center; }
+
+  &__body {
+    padding: 0.5rem 1.1rem 0.75rem;
+    flex: 1;
+  }
+
+  &__type {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: $c-dimmer;
+    margin: 0 0 0.3rem;
+  }
+
+  &__title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: $c-text;
+    margin: 0 0 0.5rem;
+    line-height: 1.4;
+  }
+
+  &__date, &__by {
+    font-size: 0.75rem;
+    color: $c-dim;
+    margin: 0 0 0.2rem;
+    display: flex;
+    align-items: center;
+  }
+
+  &__error {
+    font-size: 0.75rem;
+    color: #f87171;
+    margin: 0.4rem 0 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    line-height: 1.4;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.7rem 1.1rem;
+    border-top: 1px solid $c-border;
+  }
+
+  // Generating overlay at the bottom
+  &__generating-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba($c-bg, 0.6);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    font-size: 0.8rem;
+    color: $c-amber;
+    border-radius: 16px;
+    pointer-events: none;
+  }
+}
+
+// ── Status badge ──────────────────────────────────────────────────────────────
+.rpt-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-radius: 6px;
+  padding: 3px 8px;
+  border: 1px solid;
+
+  &--generating {
+    background: rgba($c-amber, 0.12);
+    border-color: rgba($c-amber, 0.3);
+    color: $c-amber;
+  }
+  &--ready {
+    background: rgba($c-green, 0.12);
+    border-color: rgba($c-green, 0.3);
+    color: $c-green-l;
+  }
+  &--failed {
+    background: rgba($c-red, 0.12);
+    border-color: rgba($c-red, 0.3);
+    color: #f87171;
+  }
+}
+
+// Pulsing dot for GENERATING
+.rpt-pulse {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: $c-amber;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.4; transform: scale(0.7); }
+}
+
+// ── Card action buttons ───────────────────────────────────────────────────────
+.rpt-btn-dl {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 1;
+  justify-content: center;
+  padding: 0.35rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid rgba($c-green, 0.4);
+  background: rgba($c-green, 0.1);
+  color: $c-green-l;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s;
+
+  &:hover {
+    background: rgba($c-green, 0.2);
+    border-color: rgba($c-green, 0.65);
+    box-shadow: 0 0 10px rgba($c-green, 0.15);
+  }
+}
+
+@mixin icon-btn($color) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px; height: 30px;
+  border-radius: 7px;
+  border: 1px solid rgba($color, 0.28);
+  background: rgba($color, 0.07);
+  color: rgba($color, 0.9);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.18s;
+
+  &:hover {
+    background: rgba($color, 0.18);
+    border-color: rgba($color, 0.55);
+  }
+}
+
+.rpt-btn-detail { @include icon-btn(#94a3b8); }
+.rpt-btn-regen  { @include icon-btn($c-blue); }
+.rpt-btn-del    { @include icon-btn($c-red); color: #f87171; }
+
+// ── Pagination ────────────────────────────────────────────────────────────────
+.rpt-pagination {
+  display: flex; justify-content: center; align-items: center;
+  gap: 0.35rem; margin-top: 2rem;
+}
+
+.rpt-page-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 34px; height: 34px;
+  border-radius: 8px;
+  border: 1px solid $c-border;
+  background: rgba(255,255,255,0.03);
+  color: $c-dim;
+  font-size: 0.82rem; font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s;
+
+  &:hover:not(:disabled) {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.14);
+    color: $c-muted;
+  }
+
+  &--active {
+    background: rgba($c-green, 0.18);
+    border-color: rgba($c-green, 0.45);
+    color: $c-green-l;
+    font-weight: 700;
+  }
+
+  &:disabled { opacity: 0.3; cursor: not-allowed; }
+}
+
+// ── Modal shared ──────────────────────────────────────────────────────────────
+.rpt-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.72);
+  backdrop-filter: blur(6px);
+  z-index: 1050;
+}
+
+.rpt-modal {
+  position: fixed; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1055; padding: 1rem;
+
+  &__box {
+    background: #111c2d;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 18px;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+    width: 100%; max-width: 480px;
+    overflow: hidden;
+    animation: modalPop 0.22s ease;
+
+    &--wide { max-width: 620px; }
+  }
+
+  &__header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.1rem 1.4rem 0.9rem;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    font-size: 0.95rem; font-weight: 600; color: $c-text;
+    i { color: $c-green; margin-right: 0.4rem; }
+  }
+
+  &__close {
+    background: none; border: none;
+    color: $c-dim; font-size: 0.9rem;
+    cursor: pointer; padding: 4px; border-radius: 6px;
+    transition: color 0.18s;
+    &:hover { color: $c-muted; }
+  }
+
+  &__body {
+    padding: 1.25rem 1.4rem;
+    max-height: 60vh;
+    overflow-y: auto;
+
+    &::-webkit-scrollbar { width: 5px; }
+    &::-webkit-scrollbar-track { background: transparent; }
+    &::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+  }
+
+  &__footer {
+    display: flex; justify-content: flex-end; gap: 0.5rem;
+    padding: 0.9rem 1.4rem 1.1rem;
+    border-top: 1px solid rgba(255,255,255,0.07);
+  }
+
+  &__confirm-text {
+    font-size: 0.875rem;
+    color: $c-muted;
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  &__cancel {
+    padding: 0.42rem 1rem;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: $c-muted; font-size: 0.84rem;
+    cursor: pointer; transition: all 0.18s;
+    &:hover { background: rgba(255,255,255,0.1); color: $c-text; }
+  }
+
+  &__submit {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.42rem 1rem;
+    border-radius: 8px;
+    border: 1px solid rgba($c-green, 0.5);
+    background: rgba($c-green, 0.15);
+    color: $c-green-l; font-size: 0.84rem; font-weight: 500;
+    cursor: pointer; transition: all 0.18s;
+
+    &:hover:not(:disabled) {
+      background: rgba($c-green, 0.28);
+      border-color: rgba($c-green, 0.7);
+    }
+
+    &:disabled { opacity: 0.45; cursor: not-allowed; }
+  }
+
+  &__delete {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.42rem 1rem;
+    border-radius: 8px;
+    border: 1px solid rgba($c-red, 0.5);
+    background: rgba($c-red, 0.14);
+    color: #f87171; font-size: 0.84rem; font-weight: 500;
+    cursor: pointer; transition: all 0.18s;
+
+    &:hover:not(:disabled) {
+      background: rgba($c-red, 0.26);
+      border-color: rgba($c-red, 0.7);
+      color: #fca5a5;
+    }
+
+    &:disabled { opacity: 0.45; cursor: not-allowed; }
+  }
+}
+
+@keyframes modalPop {
+  from { opacity: 0; transform: scale(0.95) translateY(8px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+// ── Form fields ───────────────────────────────────────────────────────────────
+.rpt-field {
+  margin-bottom: 1.1rem;
+
+  &__hint {
+    margin: 0.35rem 0 0;
+    font-size: 0.75rem;
+    color: $c-dim;
+    line-height: 1.5;
+  }
+}
+
+.rpt-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: $c-muted;
+  margin-bottom: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.rpt-required { color: $c-red; margin-left: 2px; }
+.rpt-optional { color: $c-dimmer; font-weight: 400; text-transform: none; font-size: 0.72rem; }
+
+.rpt-input {
+  width: 100%;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid $c-border;
+  border-radius: 8px;
+  color: $c-text;
+  font-size: 0.875rem;
+  padding: 0.5rem 0.85rem;
+  transition: all 0.18s;
+
+  &::placeholder { color: $c-dimmer; }
+  &:focus {
+    outline: none;
+    border-color: rgba($c-green, 0.5);
+    box-shadow: 0 0 0 2px rgba($c-green, 0.1);
+  }
+}
+
+// ── Detail grid ───────────────────────────────────────────────────────────────
+.rpt-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem 1.5rem;
+}
+
+.rpt-detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  &--full { grid-column: 1 / -1; }
+}
+
+.rpt-detail-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: $c-dimmer;
+}
+
+.rpt-detail-value {
+  font-size: 0.875rem;
+  color: $c-text;
+
+  &--mono { font-family: 'Courier New', monospace; font-size: 0.78rem; color: $c-muted; word-break: break-all; }
+  &--error { color: #f87171; }
+}
+
+.rpt-detail-email {
+  font-size: 0.78rem;
+  color: $c-dim;
+  margin-left: 4px;
+}
+
+.rpt-payload-pre {
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 8px;
+  padding: 0.75rem;
+  font-size: 0.75rem;
+  color: $c-muted;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+  margin: 0;
+  max-height: 200px;
+  overflow-y: auto;
+
+  &::-webkit-scrollbar { width: 4px; height: 4px; }
+  &::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+}

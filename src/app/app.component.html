@@ -26,12 +26,73 @@
           <i class="bi bi-hdd-network me-1"></i>
           <span>Assets</span>
         </a>
-
+        <a class="nav-link ms-2" routerLink="/vulnerabilities" routerLinkActive="active">
+          <i class="bi bi-bug me-1"></i>
+          <span>Vulnerabilities</span>
+        </a>
+        <a class="nav-link ms-2" routerLink="/threats" routerLinkActive="active">
+          <i class="bi bi-exclamation-triangle me-1"></i>
+          <span>Threats</span>
+        </a>
+        <a class="nav-link ms-2" routerLink="/risk-scenarios" routerLinkActive="active">
+          <i class="bi bi-clipboard-data me-1"></i>
+          <span>Risk Scenarios</span>
+        </a>
+        <a class="nav-link ms-2" routerLink="/risk-register" routerLinkActive="active">
+          <i class="bi bi-graph-up me-1"></i>
+          <span>Risk Register</span>
+        </a>
+        <a class="nav-link ms-2" routerLink="/assessments" routerLinkActive="active">
+          <i class="bi bi-clipboard-check me-1"></i>
+          <span>Assessments</span>
+        </a>
+        <a class="nav-link ms-2" routerLink="/treatment-plans" routerLinkActive="active">
+          <i class="bi bi-bandaid me-1"></i>
+          <span>Treatment Plans</span>
+        </a>
+        <a class="nav-link ms-2" routerLink="/controls" routerLinkActive="active">
+          <i class="bi bi-shield-check me-1"></i>
+          <span>Controls</span>
+        </a>
+        <a class="nav-link ms-2" routerLink="/kri" routerLinkActive="active">
+          <i class="bi bi-speedometer2 me-1"></i>
+          <span>KRI</span>
+        </a>
+        <a class="nav-link ms-2" routerLink="/governance" routerLinkActive="active">
+          <i class="bi bi-building me-1"></i>
+          <span>Governance</span>
+        </a>
+        <a class="nav-link ms-2" routerLink="/compliance" routerLinkActive="active">
+          <i class="bi bi-check-circle me-1"></i>
+          <span>Compliance</span>
+        </a>
+        <a class="nav-link ms-2" routerLink="/audit" routerLinkActive="active">
+          <i class="bi bi-clipboard-check me-1"></i>
+          <span>Audit</span>
+        </a>
+        <a class="nav-link ms-2" routerLink="/reports" routerLinkActive="active">
+          <i class="bi bi-file-earmark-bar-graph me-1"></i>
+          <span>Reports</span>
+        </a>
       </div>
 
       <!-- Right side -->
-      <div class="ms-auto d-flex align-items-center">
-        <app-language-switcher class="me-2"></app-language-switcher>
+      <div class="ms-auto d-flex align-items-center gap-2">
+
+        <app-language-switcher class="me-1"></app-language-switcher>
+
+        <!-- ── Notification Bell ── -->
+        <a routerLink="/notifications"
+           class="nav-bell"
+           routerLinkActive="nav-bell-active"
+           title="Notifications">
+          <i class="bi bi-bell"></i>
+          <span *ngIf="notifUnreadCount > 0" class="bell-badge">
+            {{ notifUnreadCount > 99 ? '99+' : notifUnreadCount }}
+          </span>
+        </a>
+
+        <!-- User menu -->
         <div class="dropdown" [ngClass]="{'show': openDropdown === 'userMenu'}">
           <span class="btn btn-sm btn-light rounded-circle d-flex align-items-center justify-content-center"
                 style="width: 32px; height: 32px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2);"
@@ -46,6 +107,7 @@
             </li>
           </ul>
         </div>
+
       </div>
 
     </div>

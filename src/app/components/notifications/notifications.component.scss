@@ -1,0 +1,291 @@
+// notifications.component.scss
+// Inherits global glassmorphism theme from styles.scss
+
+.notifications-page {
+  padding: 1.5rem;
+  max-width: 900px;
+  margin: 0 auto;
+  position: relative;
+}
+
+// ── Alert Toast ──────────────────────────────────────────────────────────────
+.alert-toast {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 9999;
+  padding: 0.75rem 1.25rem;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  animation: slideInRight 0.3s ease;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+
+  &.alert-toast-success {
+    background: rgba(0, 150, 136, 0.15);
+    border: 1px solid rgba(0, 150, 136, 0.4);
+    color: #4db6ac;
+  }
+
+  &.alert-toast-danger {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #f87171;
+  }
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(2rem); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+// ── Page Header ──────────────────────────────────────────────────────────────
+.page-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  display: flex;
+  align-items: center;
+}
+
+.page-subtitle {
+  color: #64748b;
+  font-size: 0.875rem;
+}
+
+.unread-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cyber-green-primary);
+  color: #fff;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  vertical-align: middle;
+}
+
+// ── Tabs ─────────────────────────────────────────────────────────────────────
+.notif-tabs {
+  display: flex;
+  gap: 0.3rem;
+  background: rgba(255, 255, 255, 0.02); // lighter subtle
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 0.35rem;
+  width: fit-content;
+}
+
+.notif-tab {
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  appearance: none; // 🔥 important (removes default button style)
+
+  color: #94a3b8;
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding: 0.45rem 1.1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  &:hover {
+    color: #e2e8f0;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  &.active {
+    background: linear-gradient(
+      135deg,
+      rgba(0, 150, 136, 0.25),
+      rgba(0, 150, 136, 0.1)
+    );
+    color: #26b9a9;
+    border: 1px solid rgba(0, 150, 136, 0.4);
+    box-shadow: 0 0 10px rgba(0, 150, 136, 0.3);
+  }
+}
+
+.tab-badge {
+  background: #ef4444;
+  color: #fff;
+  border-radius: 999px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  min-width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+}
+
+// ── Empty State ───────────────────────────────────────────────────────────────
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  color: #475569;
+
+  i {
+    font-size: 3.5rem;
+    display: block;
+    margin-bottom: 1rem;
+    color: #334155;
+  }
+
+  p {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #64748b;
+    margin-bottom: 0.25rem;
+  }
+
+  span {
+    font-size: 0.875rem;
+    color: #475569;
+  }
+}
+
+// ── Notification List ─────────────────────────────────────────────────────────
+.notif-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.notif-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  }
+
+  &.notif-unread {
+    border-left: 3px solid var(--cyber-green-primary) !important;
+    background: rgba(0, 150, 136, 0.04);
+  }
+}
+
+.unread-stripe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--cyber-green-primary);
+  border-radius: 3px 0 0 3px;
+}
+
+.notif-icon-wrap {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  i {
+    font-size: 1.25rem;
+  }
+}
+
+.notif-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.notif-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  display: flex;
+  align-items: center;
+}
+
+.notif-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--cyber-green-primary);
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.notif-message {
+  font-size: 0.825rem;
+  color: #94a3b8;
+  line-height: 1.5;
+}
+
+.notif-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.notif-time {
+  font-size: 0.75rem;
+  color: #475569;
+  white-space: nowrap;
+}
+
+.notif-type-badge {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  border: 1px solid;
+  border-radius: 4px;
+  padding: 1px 6px;
+  margin-top: 4px;
+  white-space: nowrap;
+}
+
+.notif-actions {
+  display: flex;
+  align-items: center;
+}
+
+.read-label {
+  font-size: 0.75rem;
+  color: #475569;
+  display: flex;
+  align-items: center;
+}
+
+// ── Cyber button variant ──────────────────────────────────────────────────────
+.btn-cyber {
+  background: linear-gradient(135deg, var(--cyber-green-primary), #00796b);
+  border: none;
+  color: #fff;
+  font-weight: 600;
+}
+
+// ── Modal backdrop ────────────────────────────────────────────────────────────
+.modal-backdrop-custom {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  z-index: 1050;
+}

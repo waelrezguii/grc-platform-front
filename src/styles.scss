@@ -5,7 +5,7 @@
 
 /* Import Google Fonts */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
-
+@import 'bootstrap-icons/font/bootstrap-icons.css';
 /* =============================================== */
 /* FUTURISTIC DARK CYBER THEME - GLOBAL STYLES */
 /* Complete Redesign to Match Login Page */
@@ -74,26 +74,6 @@ body::before {
   50% { opacity: 1; }
 }
 
-/* Animated Grid Background - REMOVED */
-/* body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(0, 150, 136, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 150, 136, 0.05) 1px, transparent 1px);
-  background-size: 50px 50px;
-  animation: grid-move 20s linear infinite;
-  opacity: 0.4;
-  z-index: 0;
-  pointer-events: none;
-}
-
-@keyframes grid-move {
-  0% { background-position: 0 0; }
-  100% { background-position: 50px 50px; }
-} */
-
 /* All content above animated background */
 app-root, .app-container, router-outlet {
   position: relative;
@@ -104,7 +84,6 @@ app-root, .app-container, router-outlet {
 /* DARK TEXT COLORS - FORCE WHITE/GRAY TEXT */
 /* =============================================== */
 
-/* Override all dark text to white/gray */
 h1, h2, h3, h4, h5, h6, p, span, div, a, label, td, th, li, button:not(.btn-primary) {
   color: var(--text-secondary) !important;
 }
@@ -121,7 +100,6 @@ h1, h2 {
   color: var(--text-muted) !important;
 }
 
-/* Icons color */
 i, .bi, .fa, .icon {
   color: var(--text-secondary) !important;
 }
@@ -200,11 +178,11 @@ i, .bi, .fa, .icon {
     }
     
     .mat-form-field-underline {
-      display: none !important; // Remove underline
+      display: none !important;
     }
     
     .mat-form-field-ripple {
-      display: none !important; // Remove ripple effect
+      display: none !important;
     }
     
     input, textarea {
@@ -229,7 +207,6 @@ i, .bi, .fa, .icon {
     }
   }
   
-  // Force all mat-cards to be dark
   .mat-card, mat-card {
     background: var(--glass-bg-light) !important;
     backdrop-filter: blur(30px) !important;
@@ -237,7 +214,6 @@ i, .bi, .fa, .icon {
     color: var(--text-secondary) !important;
   }
   
-  // Force all Angular Material tables to be dark
   .mat-table, mat-table {
     background: transparent !important;
     color: var(--text-secondary) !important;
@@ -512,6 +488,52 @@ i, .bi, .fa, .icon {
   }
 }
 
+.btn-outline-warning {
+  background: transparent !important;
+  border: 1px solid rgba(242, 200, 15, 0.5) !important;
+  color: #f2c80f !important;
+  
+  &:hover {
+    background: rgba(242, 200, 15, 0.1) !important;
+  }
+}
+
+.btn-outline-danger {
+  background: transparent !important;
+  border: 1px solid rgba(253, 98, 94, 0.5) !important;
+  color: #fd625e !important;
+  
+  &:hover {
+    background: rgba(253, 98, 94, 0.1) !important;
+  }
+}
+
+.btn-outline-success {
+  background: transparent !important;
+  border: 1px solid rgba(1, 184, 170, 0.5) !important;
+  color: #01b8aa !important;
+  
+  &:hover {
+    background: rgba(1, 184, 170, 0.1) !important;
+  }
+}
+
+.btn-outline-info {
+  background: transparent !important;
+  border: 1px solid rgba(53, 153, 184, 0.5) !important;
+  color: #3599b8 !important;
+  
+  &:hover {
+    background: rgba(53, 153, 184, 0.1) !important;
+  }
+}
+
+/* Small buttons */
+.btn-sm {
+  padding: 0.35rem 0.75rem !important;
+  font-size: 0.8rem !important;
+}
+
 /* =============================================== */
 /* DARK THEME FORMS */
 /* =============================================== */
@@ -535,7 +557,6 @@ i, .bi, .fa, .icon {
     outline: none !important;
   }
   
-  // Force dropdown/select options to be visible
   option {
     background: #1a2332 !important;
     color: #ffffff !important;
@@ -583,7 +604,7 @@ label, .form-label {
 }
 
 /* =============================================== */
-/* DARK THEME BADGES - VULNERABILITY PAGE COLORS */
+/* DARK THEME BADGES */
 /* =============================================== */
 
 .badge {
@@ -593,7 +614,6 @@ label, .form-label {
   font-size: 0.75rem !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
   
-  // Vulnerability severity badges
   &.severity-critical {
     background-color: rgba(244, 67, 54, 0.15) !important;
     color: #d32f2f !important;
@@ -618,7 +638,6 @@ label, .form-label {
     border: 1px solid rgba(76, 175, 80, 0.3) !important;
   }
   
-  // Vulnerability status badges
   &.status-open {
     background-color: rgba(33, 150, 243, 0.15) !important;
     color: #1976d2 !important;
@@ -637,7 +656,6 @@ label, .form-label {
     border: 1px solid rgba(76, 175, 80, 0.3) !important;
   }
   
-  // Default badges
   &.bg-primary {
     background: linear-gradient(135deg, var(--cyber-green-primary), var(--cyber-green-dark)) !important;
     color: white !important;
@@ -703,7 +721,6 @@ body {
   color: #ffffff !important;
 }
 
-/* Headings with futuristic font */
 h1, h2, h3, h4, h5, h6 {
   font-family: 'Space Grotesk', 'Inter', sans-serif;
   letter-spacing: -0.02em;
@@ -774,11 +791,7 @@ p, span, div {
   }
 }
 
-/* =============================================== */
-/* DISABLE CARD HOVER EFFECTS ON FORM PAGES */
-/* =============================================== */
-
-// Disable hover effects for cards inside form containers
+/* Disable hover effects for cards inside form containers */
 .asset-form, .control-form, .vulnerability-form, [class*="-form"], form .card {
   .card, mat-card, .card-grc {
     &:hover {
@@ -790,7 +803,6 @@ p, span, div {
   }
 }
 
-// Specifically target form pages by container class
 .container-fluid:has(form), .form-container, .modal-body {
   .card, mat-card, .card-grc {
     &:hover {
@@ -802,13 +814,15 @@ p, span, div {
   }
 }
 
-/* Ensure Bootstrap navbar and components work properly */
+/* =============================================== */
+/* NAVBAR */
+/* =============================================== */
+
 .navbar-nav {
   display: flex !important;
   flex-direction: row !important;
 }
 
-/* Only apply white color to navbar links, not all nav-links */
 .navbar .nav-link {
   display: block !important;
   padding: 0.5rem 1rem !important;
@@ -817,7 +831,6 @@ p, span, div {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
-/* Default nav-link style for non-navbar contexts */
 .nav-link {
   display: block !important;
   padding: 0.5rem 1rem !important;
@@ -825,31 +838,21 @@ p, span, div {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
-/* Essential Bootstrap utilities that might be affected by Tailwind */
+/* =============================================== */
+/* BOOTSTRAP UTILITIES */
+/* =============================================== */
+
 .d-flex { display: flex !important; }
 .flex-column { flex-direction: column !important; }
 .align-items-center { align-items: center !important; }
 .justify-content-center { justify-content: center !important; }
 .justify-content-between { justify-content: space-between !important; }
 
-/* Custom styles */
-.fw-medium {
-  font-weight: 500 !important;
-}
+.fw-medium { font-weight: 500 !important; }
+.fw-semibold { font-weight: 600 !important; }
+.text-primary { color: var(--cyber-green-primary) !important; }
+.bg-primary { background: linear-gradient(135deg, var(--cyber-green-primary) 0%, var(--cyber-green-dark) 100%) !important; }
 
-.fw-semibold {
-  font-weight: 600 !important;
-}
-
-.text-primary {
-  color: var(--cyber-green-primary) !important;
-}
-
-.bg-primary {
-  background: linear-gradient(135deg, var(--cyber-green-primary) 0%, var(--cyber-green-dark) 100%) !important;
-}
-
-/* Custom classification badge classes */
 .bg-danger-light {
   background: linear-gradient(135deg, #ffc7c7 0%, #ffb3b3 100%) !important;
   color: #6b1a1a !important;
@@ -860,12 +863,10 @@ p, span, div {
   box-shadow: 0 0 0 0.25rem rgba(0, 150, 136, 0.25);
 }
 
-/* Improved focus styles for accessibility */
 .nav-link:focus {
   box-shadow: 0 0 0 0.25rem rgba(0, 150, 136, 0.25);
 }
 
-/* Disable glow/focus ring specifically inside tables (risk lists, evaluations, scenarios) */
 .table {
   button:focus,
   .btn:focus,
@@ -875,21 +876,13 @@ p, span, div {
   }
 }
 
-/* Utility classes */
-.letter-spacing-1 {
-  letter-spacing: 0.5px;
-}
+.letter-spacing-1 { letter-spacing: 0.5px; }
+.shadow-navbar { box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); }
 
-.shadow-navbar {
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-}
-
-/* Fix for navbar toggler icon in dark mode */
 .navbar-dark .navbar-toggler-icon {
   background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.9%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
 }
 
-/* Animation for navbar elements */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(-10px); }
   to { opacity: 1; transform: translateY(0); }
@@ -906,7 +899,6 @@ p, span, div {
   opacity: 0;
 }
 
-/* Set default animation index for items if not overridden */
 .navbar .nav-item:nth-child(1) { --animation-index: 1; }
 .navbar .nav-item:nth-child(2) { --animation-index: 2; }
 .navbar .nav-item:nth-child(3) { --animation-index: 3; }
@@ -914,39 +906,19 @@ p, span, div {
 .navbar .nav-item:nth-child(5) { --animation-index: 5; }
 .navbar .nav-item:nth-child(6) { --animation-index: 6; }
 
-html, body { 
-  height: 100%; 
-}
+html, body { height: 100%; }
 
 body { 
   margin: 0; 
   font-family: 'Inter', Roboto, "Helvetica Neue", sans-serif; 
 }
 
-/* Global container */
 .container {
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 1rem;
 }
 
-/* Futuristic Card Styles */
-.card {
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(0, 150, 136, 0.1);
-  border-radius: 16px;
-  box-shadow: var(--shadow-glass);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-cyber-lg);
-  border-color: rgba(0, 150, 136, 0.3);
-}
-
-/* Glassmorphism effect */
 .glass-effect {
   background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(20px);
@@ -954,7 +926,6 @@ body {
   box-shadow: var(--shadow-glass);
 }
 
-/* Cyber glow effect */
 .cyber-glow {
   position: relative;
 }
@@ -979,10 +950,6 @@ body {
   animation: glow 2s infinite;
 }
 
-/* =============================================== */
-/* DARK NAVBAR & NAVIGATION */
-/* =============================================== */
-
 nav, .navbar, .nav, .navigation, header {
   background: rgba(0, 0, 0, 0.4) !important;
   backdrop-filter: blur(20px) !important;
@@ -999,15 +966,6 @@ nav, .navbar, .nav, .navigation, header {
   }
 }
 
-.navbar-toggler {
-  border-color: var(--glass-border) !important;
-  
-  .navbar-toggler-icon {
-    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.7%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") !important;
-  }
-}
-
-/* Sidebar Dark Theme */
 .sidebar, aside, .sidenav {
   background: rgba(0, 0, 0, 0.3) !important;
   backdrop-filter: blur(20px) !important;
@@ -1015,27 +973,12 @@ nav, .navbar, .nav, .navigation, header {
   color: var(--text-primary) !important;
 }
 
-.sidebar a, aside a, .sidenav a {
-  color: var(--text-secondary) !important;
-  
-  &:hover, &.active {
-    background: rgba(0, 150, 136, 0.1) !important;
-    color: var(--cyber-green-light) !important;
-    border-left: 3px solid var(--cyber-green-primary);
-  }
-}
-
-/* =============================================== */
-/* PAGE WRAPPERS & CONTAINERS - FORCE TRANSPARENT */
-/* =============================================== */
-
 .page-wrapper, .main-content, .content-wrapper, .page-content,
 main, section, article, .app-content {
   background: transparent !important;
   color: var(--text-primary) !important;
 }
 
-/* Override all white backgrounds */
 [style*="background: white"], 
 [style*="background: #fff"],
 [style*="background: #ffffff"],
@@ -1049,65 +992,15 @@ main, section, article, .app-content {
   background: transparent !important;
 }
 
-/* =============================================== */
-/* GLOBAL TABLE & CARD HARMONIOUS STYLING */
-/* Applied to ALL components including inside cards */
-/* =============================================== */
-
-// Global card styling - DARK GLASSMORPHISM
-.card {
-  background: var(--glass-bg-light) !important;
-  backdrop-filter: blur(30px) !important;
-  border: 1px solid var(--glass-border) !important;
-  border-radius: 24px !important;
-  box-shadow: 
-    0 20px 60px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
-  margin-bottom: 28px !important;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-  position: relative;
-  overflow: visible !important;
-
-  &:hover {
-    transform: translateY(-6px) !important;
-    box-shadow: 
-      0 30px 80px rgba(0, 150, 136, 0.3),
-      0 0 40px rgba(0, 150, 136, 0.2),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
-  }
-}
-
-.card-header {
-  background: rgba(0, 0, 0, 0.2) !important;
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--glass-border) !important;
-  padding: 20px 24px !important;
-  border-radius: 24px 24px 0 0 !important;
-  
-  h1, h2, h3, h4, h5, h6 {
-    color: var(--text-primary) !important;
-    margin: 0;
-  }
-}
-
-.card-body {
-  padding: 24px !important;
-  color: var(--text-secondary);
-  
-  &.p-0 {
-    padding: 0 !important;
-  }
-}
-
-// Global table styling - DARK THEME - WORKS EVERYWHERE INCLUDING INSIDE CARDS
+// Global table styling
 .table, table {
   width: 100%;
   margin-bottom: 0 !important;
   border-collapse: separate !important;
   border-spacing: 0 !important;
   color: var(--text-secondary) !important;
-  background: transparent !important; // Force transparent
-  background-color: transparent !important; // Force transparent
+  background: transparent !important;
+  background-color: transparent !important;
   
   thead {
     background: rgba(0, 150, 136, 0.1) !important;
@@ -1136,9 +1029,8 @@ main, section, article, .app-content {
       border-bottom: 1px solid rgba(0, 150, 136, 0.1) !important;
       background: transparent !important;
 
-      // Disable global hover glow/translation for table rows
       &:hover {
-        background: transparent !important;
+        background: rgba(0, 150, 136, 0.05) !important;
         transform: none !important;
       }
       
@@ -1156,55 +1048,42 @@ main, section, article, .app-content {
     }
   }
   
-  // Special handling for striped tables (keep very subtle stripe only)
   &.table-striped tbody tr:nth-of-type(odd) {
     background: rgba(255, 255, 255, 0.01) !important;
   }
 }
 
-// Table inside card - ensure proper spacing and harmony
 .card .table-responsive {
   border-radius: 0 0 16px 16px !important;
   overflow: auto;
   margin: 0 !important;
-  background: transparent !important; // Force transparent
+  background: transparent !important;
   
   .table {
     margin: 0 !important;
-    background: transparent !important; // Force transparent
-    background-color: transparent !important; // Force transparent
+    background: transparent !important;
+    background-color: transparent !important;
     
     thead th {
-      &:first-child {
-        padding-left: 24px !important;
-      }
-      &:last-child {
-        padding-right: 24px !important;
-      }
+      &:first-child { padding-left: 24px !important; }
+      &:last-child { padding-right: 24px !important; }
     }
     
     tbody {
       background: transparent !important;
       
-      tr {
-        background: transparent !important;
-      }
+      tr { background: transparent !important; }
       
       td {
         background: transparent !important;
         
-        &:first-child {
-          padding-left: 24px !important;
-        }
-        &:last-child {
-          padding-right: 24px !important;
-        }
+        &:first-child { padding-left: 24px !important; }
+        &:last-child { padding-right: 24px !important; }
       }
     }
   }
 }
 
-// Force all tables in cards to be transparent
 .card table,
 .card .table,
 .dashboard-card table,
@@ -1225,29 +1104,12 @@ main, section, article, .app-content {
   }
 }
 
-/* Override for sticky REF column in risk register: must NOT be transparent */
 .table thead th.sticky-column,
 .table tbody td.sticky-column {
   background: var(--glass-bg-light) !important;
   background-color: var(--glass-bg-light) !important;
 }
 
-// Card body with table (no padding)
-.card-body.p-0 {
-  .table {
-    border-radius: 0 0 16px 16px !important;
-    
-    thead th:first-child {
-      border-radius: 0 !important;
-    }
-    
-    thead th:last-child {
-      border-radius: 0 !important;
-    }
-  }
-}
-
-// Material table styling
 mat-table, .mat-table {
   width: 100%;
   background: transparent !important;
@@ -1282,13 +1144,10 @@ mat-table, .mat-table {
 }
 
 /* =============================================== */
-/* CUSTOM SCROLLBAR - DARK CYBER THEME */
+/* CUSTOM SCROLLBAR */
 /* =============================================== */
 
-::-webkit-scrollbar {
-  width: 12px;
-  height: 12px;
-}
+::-webkit-scrollbar { width: 12px; height: 12px; }
 
 ::-webkit-scrollbar-track {
   background: rgba(0, 0, 0, 0.2);
@@ -1306,18 +1165,15 @@ mat-table, .mat-table {
   }
 }
 
-::-webkit-scrollbar-corner {
-  background: rgba(0, 0, 0, 0.2);
-}
+::-webkit-scrollbar-corner { background: rgba(0, 0, 0, 0.2); }
 
-/* Firefox scrollbar */
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--cyber-green-primary) rgba(0, 0, 0, 0.2);
 }
 
 /* =============================================== */
-/* ADDITIONAL UTILITY CLASSES */
+/* UTILITY CLASSES */
 /* =============================================== */
 
 .glass-panel {
@@ -1328,33 +1184,17 @@ mat-table, .mat-table {
   padding: 20px;
 }
 
-.glow-text {
-  text-shadow: 0 0 10px rgba(0, 150, 136, 0.5) !important;
-}
+.glow-text { text-shadow: 0 0 10px rgba(0, 150, 136, 0.5) !important; }
 
 .cyber-border {
   border: 1px solid var(--cyber-green-primary) !important;
   box-shadow: 0 0 10px rgba(0, 150, 136, 0.3) !important;
 }
 
-/* Force dark theme on all Bootstrap/custom components */
-.bg-primary {
-  background: linear-gradient(135deg, var(--cyber-green-primary) 0%, var(--cyber-green-dark) 100%) !important;
-}
+.bg-primary { background: linear-gradient(135deg, var(--cyber-green-primary) 0%, var(--cyber-green-dark) 100%) !important; }
+.border-primary { border-color: var(--cyber-green-primary) !important; }
+.text-primary { color: var(--cyber-green-light) !important; }
 
-.border-primary {
-  border-color: var(--cyber-green-primary) !important;
-}
-
-.text-primary {
-  color: var(--cyber-green-light) !important;
-}
-
-/* =============================================== */
-/* NUCLEAR OPTION - FORCE EVERYTHING DARK */
-/* =============================================== */
-
-// Force ALL divs with white/light backgrounds to be dark
 ::ng-deep {
   div, section, article, aside, main, header, footer {
     &[style*="background: white"],
@@ -1369,7 +1209,6 @@ mat-table, .mat-table {
     }
   }
   
-  // Force ALL cards everywhere to be dark
   .card, .mat-card, mat-card, [class*="card"] {
     background: var(--glass-bg-light) !important;
     backdrop-filter: blur(30px) !important;
@@ -1377,7 +1216,6 @@ mat-table, .mat-table {
     color: var(--text-secondary) !important;
   }
   
-  // Force ALL tables everywhere to be dark
   .table, table, .mat-table, mat-table, [class*="table"] {
     background: transparent !important;
     color: var(--text-secondary) !important;
@@ -1407,14 +1245,12 @@ mat-table, .mat-table {
     }
   }
   
-  // Force dashboard components to be dark
   .dashboard, .dashboard-card, .stat-card, .chart-card, [class*="dashboard"] {
     background: var(--glass-bg-light) !important;
     backdrop-filter: blur(30px) !important;
     border: 1px solid var(--glass-border) !important;
   }
   
-  // Force any white panels to be dark
   .panel, .panel-default, .panel-body, .panel-heading {
     background: var(--glass-bg-light) !important;
     backdrop-filter: blur(30px) !important;
@@ -1422,13 +1258,11 @@ mat-table, .mat-table {
     color: var(--text-secondary) !important;
   }
   
-  // Override any remaining white backgrounds
   .bg-white, .bg-light, .white-bg, .light-bg {
     background: transparent !important;
     background-color: transparent !important;
   }
   
-  // Vulnerability form specific overrides
   .vulnerability-form {
     .severity-badge, .status-badge {
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
@@ -1460,4 +1294,208 @@ mat-table, .mat-table {
       }
     }
   }
+}
+
+/* =============================================== */
+/* DASHBOARD CARDS & KPI CARDS - GLOBAL */
+/* =============================================== */
+
+.dashboard-card {
+  background: var(--glass-bg-light) !important;
+  backdrop-filter: blur(30px) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4) !important;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.kpi-card {
+  background: var(--glass-bg-light) !important;
+  backdrop-filter: blur(30px) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 16px !important;
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  transition: all 0.3s ease;
+  height: 100%;
+
+  &:hover {
+    transform: translateY(-4px);
+    border-color: var(--cyber-green-primary) !important;
+    box-shadow: var(--shadow-cyber) !important;
+  }
+}
+
+.kpi-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+
+  &.bg-primary-light { background: rgba(0, 150, 136, 0.15); i { color: #01b8aa !important; } }
+  &.bg-danger-light   { background: rgba(253, 98, 94, 0.15); i { color: #fd625e !important; } }
+  &.bg-warning-light  { background: rgba(242, 200, 15, 0.15); i { color: #f2c80f !important; } }
+  &.bg-success-light  { background: rgba(1, 184, 170, 0.15); i { color: #01b8aa !important; } }
+  &.bg-info-light     { background: rgba(53, 153, 184, 0.15); i { color: #3599b8 !important; } }
+}
+
+.kpi-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.kpi-value {
+  font-size: 1.75rem !important;
+  font-weight: 700 !important;
+  margin: 0 !important;
+  line-height: 1 !important;
+  color: var(--text-primary) !important;
+  -webkit-text-fill-color: var(--text-primary) !important;
+  background: none !important;
+  -webkit-background-clip: unset !important;
+  background-clip: unset !important;
+}
+
+.kpi-label {
+  font-size: 0.75rem !important;
+  color: var(--text-muted) !important;
+  margin: 4px 0 0 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* =============================================== */
+/* RISK & STATUS BADGES - GLOBAL */
+/* =============================================== */
+
+.risk-badge {
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  display: inline-block;
+  -webkit-text-fill-color: unset !important;
+  background-clip: unset !important;
+  -webkit-background-clip: unset !important;
+
+  &.badge-critical { background: rgba(211, 47, 47, 0.2) !important; color: #ff5252 !important; }
+  &.badge-high     { background: rgba(253, 98, 94, 0.2) !important; color: #fd625e !important; }
+  &.badge-medium   { background: rgba(242, 200, 15, 0.2) !important; color: #f2c80f !important; }
+  &.badge-low      { background: rgba(1, 184, 170, 0.2) !important; color: #01b8aa !important; }
+  &.badge-default  { background: rgba(95, 107, 109, 0.2) !important; color: #5f6b6d !important; }
+}
+
+.status-badge {
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  display: inline-block;
+  -webkit-text-fill-color: unset !important;
+  background-clip: unset !important;
+  -webkit-background-clip: unset !important;
+
+  &.badge-open      { background: rgba(253, 98, 94, 0.2) !important; color: #fd625e !important; }
+  &.badge-progress  { background: rgba(242, 200, 15, 0.2) !important; color: #f2c80f !important; }
+  &.badge-resolved  { background: rgba(1, 184, 170, 0.2) !important; color: #01b8aa !important; }
+  &.badge-accepted  { background: rgba(53, 153, 184, 0.2) !important; color: #3599b8 !important; }
+  &.badge-active    { background: rgba(1, 184, 170, 0.2) !important; color: #01b8aa !important; }
+  &.badge-maintenance { background: rgba(242, 200, 15, 0.2) !important; color: #f2c80f !important; }
+  &.badge-retired   { background: rgba(95, 107, 109, 0.2) !important; color: #5f6b6d !important; }
+  &.badge-default   { background: rgba(95, 107, 109, 0.2) !important; color: #5f6b6d !important; }
+}
+
+/* =============================================== */
+/* PAGE HEADER - GLOBAL */
+/* =============================================== */
+
+.page-header {
+  margin-bottom: 1.5rem;
+  padding: 1.5rem 1.5rem 0;
+
+  h2 {
+    font-size: 1.5rem !important;
+    font-weight: 700 !important;
+    margin-bottom: 0.25rem !important;
+  }
+
+  p {
+    font-size: 0.875rem;
+    color: var(--text-muted) !important;
+  }
+}
+
+/* Container padding for all pages */
+.assets-container,
+.vuln-container,
+.threats-container,
+.scenarios-container,
+.risk-register-container {
+  padding: 1.5rem;
+}
+/* ===============================
+   GLOBAL DARK BUTTON OVERRIDE
+   =============================== */
+
+button.btn,
+.btn {
+  border-radius: 8px;
+  font-weight: 500;
+  backdrop-filter: blur(10px);
+  transition: all 0.25s ease;
+}
+
+/* SUCCESS (Mark as read) */
+.btn-outline-success {
+  background: rgba(0, 150, 136, 0.12) !important;
+  color: #26b9a9 !important;
+  border: 1px solid rgba(0, 150, 136, 0.4) !important;
+}
+
+.btn-outline-success:hover {
+  background: rgba(0, 150, 136, 0.25) !important;
+  box-shadow: 0 0 12px rgba(0, 150, 136, 0.4);
+}
+
+/* DANGER (Delete) */
+.btn-outline-danger {
+  background: rgba(239, 68, 68, 0.12) !important;
+  color: #f87171 !important;
+  border: 1px solid rgba(239, 68, 68, 0.35) !important;
+}
+
+.btn-outline-danger:hover {
+  background: rgba(239, 68, 68, 0.25) !important;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.4);
+}
+
+/* SECONDARY (Pagination + Cancel) */
+.btn-outline-secondary {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #94a3b8 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+.btn-outline-secondary:hover {
+  background: rgba(0, 150, 136, 0.15) !important;
+  color: #26b9a9 !important;
+  border-color: rgba(0, 150, 136, 0.4) !important;
+}
+
+/* HARD FIX: remove white Bootstrap styles */
+.btn-light {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: white !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+.btn-light:hover {
+  background: rgba(255, 255, 255, 0.15) !important;
 }

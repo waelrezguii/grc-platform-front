@@ -1,0 +1,231 @@
+<div class="threats-container">
+
+  <!-- Header -->
+  <div class="page-header d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="mb-0">Menaces</h2>
+      <p class="text-muted mb-0">{{ totalElements }} menace(s) enregistrée(s)</p>
+    </div>
+    <button class="btn btn-primary" (click)="openCreate()">
+      <i class="bi bi-plus-circle me-2"></i>Nouvelle menace
+    </button>
+  </div>
+
+  <!-- Alerts -->
+  <div *ngIf="successMessage" class="alert alert-success">
+    <i class="bi bi-check-circle me-2"></i>{{ successMessage }}
+  </div>
+  <div *ngIf="error" class="alert alert-danger alert-dismissible">
+    <i class="bi bi-exclamation-triangle me-2"></i>{{ error }}
+    <button type="button" class="btn-close" (click)="error = ''"></button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="d-flex justify-content-center my-5">
+    <div class="spinner-border text-primary" role="status"></div>
+  </div>
+
+  <!-- Table -->
+  <div *ngIf="!loading" class="dashboard-card">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Nom</th>
+            <th>Type</th>
+            <th>Origine</th>
+            <th>Fréquence</th>
+            <th>Sévérité</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let threat of threats">
+            <td class="fw-medium">{{ threat.name }}</td>
+            <td><small>{{ threat.type || '—' }}</small></td>
+            <td><small>{{ threat.origin }}</small></td>
+            <td>
+              <span class="risk-badge" [ngClass]="getFrequencyClass(threat.frequency)">
+                {{ threat.frequency }}
+              </span>
+            </td>
+            <td>
+              <span class="risk-badge" [ngClass]="getSeverityClass(threat.severity)">
+                {{ threat.severity }}
+              </span>
+            </td>
+            <td>
+              <span class="status-badge" [ngClass]="getStatusClass(threat.status)">
+                {{ threat.status }}
+              </span>
+            </td>
+            <td>
+              <div class="d-flex gap-1">
+                <button class="btn btn-sm btn-outline-success" (click)="validate(threat.id)"
+                  title="Valider" *ngIf="threat.status !== 'VALIDATED'">
+                  <i class="bi bi-check-lg"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-warning" (click)="openEdit(threat)" title="Modifier">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger" (click)="deleteThreat(threat.id)" title="Supprimer">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="threats.length === 0">
+            <td colspan="7" class="text-center text-muted py-4">
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+              Aucune menace trouvée
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Modal Créer ──────────────────────────────────── -->
+<div class="modal fade" [class.show]="showCreateModal"
+     [style.display]="showCreateModal ? 'block' : 'none'" *ngIf="showCreateModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-exclamation-triangle me-2"></i>Nouvelle Menace
+        </h5>
+        <button type="button" class="btn-close" (click)="showCreateModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="createForm">
+          <div class="mb-3">
+            <label class="form-label">Nom *</label>
+            <input type="text" class="form-control" formControlName="name" placeholder="Nom de la menace">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" formControlName="description" rows="2"></textarea>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-4">
+              <label class="form-label">Type</label>
+              <select class="form-select" formControlName="type">
+                <option value="">-- Sélectionner --</option>
+                <option *ngFor="let t of types" [value]="t">{{ t }}</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Origine *</label>
+              <select class="form-select" formControlName="origin">
+                <option *ngFor="let o of origins" [value]="o">{{ o }}</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Fréquence *</label>
+              <select class="form-select" formControlName="frequency">
+                <option *ngFor="let f of frequencies" [value]="f">{{ f }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Sévérité *</label>
+            <select class="form-select" formControlName="severity">
+              <option *ngFor="let s of severities" [value]="s">{{ s }}</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Vecteurs</label>
+            <textarea class="form-control" formControlName="vectors" rows="2"
+              placeholder="Vecteurs d'attaque..."></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Facteurs aggravants</label>
+            <textarea class="form-control" formControlName="aggravatingFactors" rows="2"></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showCreateModal = false">Annuler</button>
+        <button type="button" class="btn btn-primary" (click)="submitCreate()"
+          [disabled]="createForm.invalid || loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
+          Créer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showCreateModal"></div>
+
+<!-- ── Modal Éditer ──────────────────────────────────── -->
+<div class="modal fade" [class.show]="showEditModal"
+     [style.display]="showEditModal ? 'block' : 'none'" *ngIf="showEditModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-pencil me-2"></i>Modifier — {{ selectedThreat?.name }}
+        </h5>
+        <button type="button" class="btn-close" (click)="showEditModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="editForm">
+          <div class="mb-3">
+            <label class="form-label">Nom</label>
+            <input type="text" class="form-control" formControlName="name">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" formControlName="description" rows="2"></textarea>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-4">
+              <label class="form-label">Type</label>
+              <select class="form-select" formControlName="type">
+                <option value="">-- Sélectionner --</option>
+                <option *ngFor="let t of types" [value]="t">{{ t }}</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Origine</label>
+              <select class="form-select" formControlName="origin">
+                <option *ngFor="let o of origins" [value]="o">{{ o }}</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Fréquence</label>
+              <select class="form-select" formControlName="frequency">
+                <option *ngFor="let f of frequencies" [value]="f">{{ f }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Sévérité</label>
+            <select class="form-select" formControlName="severity">
+              <option *ngFor="let s of severities" [value]="s">{{ s }}</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Vecteurs</label>
+            <textarea class="form-control" formControlName="vectors" rows="2"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Facteurs aggravants</label>
+            <textarea class="form-control" formControlName="aggravatingFactors" rows="2"></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showEditModal = false">Annuler</button>
+        <button type="button" class="btn btn-warning" (click)="submitEdit()" [disabled]="loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
+          Modifier
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showEditModal"></div>

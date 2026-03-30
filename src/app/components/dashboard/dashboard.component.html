@@ -1,115 +1,102 @@
-<!-- Power BI-like Dashboard Container -->
 <div class="dashboard-container">
-  <!-- Header with filter options -->
+
+  <!-- ── Header ──────────────────────────────────────────────────────────── -->
   <div class="dashboard-header">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="dash-header-row">
       <div>
-        <h2 class="mb-0">Tableau de bord</h2>
-        <p class="text-muted mb-0">Vue d'ensemble de la gestion des risques</p>
+        <h2 class="dash-title">Tableau de bord</h2>
+        <p class="dash-sub">Vue d'ensemble de la gestion des risques</p>
       </div>
-      <div class="d-flex gap-2">
-        <div class="form-group">
-          <select class="form-select form-select-sm">
-            <option>Tous les départements</option>
-            <option>IT</option>
-            <option>Finance</option>
-            <option>Opérations</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <select class="form-select form-select-sm">
-            <option>Cette année</option>
-            <option>Ce trimestre</option>
-            <option>Ce mois</option>
-            <option>Personnalisé</option>
-          </select>
-        </div>
-        <button class="btn btn-sm btn-outline-primary" (click)="loadData()">
+      <div class="dash-header-actions">
+        <select class="dash-select">
+          <option>Tous les départements</option>
+          <option>IT</option>
+          <option>Finance</option>
+          <option>Opérations</option>
+        </select>
+        <select class="dash-select">
+          <option>Cette année</option>
+          <option>Ce trimestre</option>
+          <option>Ce mois</option>
+        </select>
+        <button class="dash-btn" (click)="loadData()">
           <i class="bi bi-arrow-repeat"></i> Actualiser
         </button>
-        <a routerLink="/prediction-logic" class="btn btn-sm btn-outline-info">
-          <i class="bi bi-calculator"></i> Logique de prédiction
-        </a>
       </div>
     </div>
   </div>
 
-  <!-- Dashboard Content -->
-  <div *ngIf="riskSummary" class="dashboard-content">
+  <!-- ── Loading ──────────────────────────────────────────────────────────── -->
+  <div *ngIf="loading" class="dash-loading">
+    <div class="dash-spinner"></div>
+    <span>Chargement des données...</span>
+  </div>
+
+  <!-- ── Error ──────────────────────────────────────────────────────────── -->
+  <div *ngIf="error" class="dash-error">
+    <i class="bi bi-exclamation-triangle-fill"></i> {{ error }}
+  </div>
+
+  <!-- ── Content ──────────────────────────────────────────────────────────── -->
+  <ng-container *ngIf="riskSummary && !loading">
+
     <!-- KPI Cards -->
-    <div class="row g-3 mb-4">
-      <div class="col-md-2">
-        <div class="kpi-card">
-          <div class="kpi-icon bg-primary-light">
-            <i class="bi bi-shield-fill"></i>
-          </div>
-          <div class="kpi-content">
-            <h2 class="kpi-value">{{ riskSummary.totalRisks }}</h2>
-            <p class="kpi-label">Total des risques</p>
-          </div>
+    <div class="dash-kpi-grid">
+
+      <div class="kpi-card">
+        <div class="kpi-icon kpi-icon--blue"><i class="bi bi-shield-fill"></i></div>
+        <div class="kpi-content">
+          <span class="kpi-value">{{ riskSummary.totalRisks }}</span>
+          <span class="kpi-label">Total des risques</span>
         </div>
       </div>
-      <div class="col-md-2">
-        <div class="kpi-card">
-          <div class="kpi-icon bg-danger-light">
-            <i class="bi bi-exclamation-triangle-fill"></i>
-          </div>
-          <div class="kpi-content">
-            <h2 class="kpi-value text-danger">{{ riskSummary.openRisks }}</h2>
-            <p class="kpi-label">Risques ouverts</p>
-          </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon kpi-icon--red"><i class="bi bi-exclamation-triangle-fill"></i></div>
+        <div class="kpi-content">
+          <span class="kpi-value" style="color:#ef4444">{{ riskSummary.openRisks }}</span>
+          <span class="kpi-label">Risques ouverts</span>
         </div>
       </div>
-      <div class="col-md-2">
-        <div class="kpi-card">
-          <div class="kpi-icon bg-success-light">
-            <i class="bi bi-check-circle-fill"></i>
-          </div>
-          <div class="kpi-content">
-            <h2 class="kpi-value text-success">{{ riskSummary.treatedRisks }}</h2>
-            <p class="kpi-label">Risques traités</p>
-          </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon kpi-icon--green"><i class="bi bi-check-circle-fill"></i></div>
+        <div class="kpi-content">
+          <span class="kpi-value" style="color:#22c55e">{{ riskSummary.treatedRisks }}</span>
+          <span class="kpi-label">Risques traités</span>
         </div>
       </div>
-      <div class="col-md-2">
-        <div class="kpi-card">
-          <div class="kpi-icon bg-info-light">
-            <i class="bi bi-info-circle-fill"></i>
-          </div>
-          <div class="kpi-content">
-            <h2 class="kpi-value text-info">{{ riskSummary.acceptedRisks }}</h2>
-            <p class="kpi-label">Risques acceptés</p>
-          </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon kpi-icon--cyan"><i class="bi bi-info-circle-fill"></i></div>
+        <div class="kpi-content">
+          <span class="kpi-value" style="color:#06b6d4">{{ riskSummary.acceptedRisks }}</span>
+          <span class="kpi-label">Risques acceptés</span>
         </div>
       </div>
-      <div class="col-md-2">
-        <div class="kpi-card">
-          <div class="kpi-icon bg-warning-light">
-            <i class="bi bi-lightning-fill"></i>
-          </div>
-          <div class="kpi-content">
-            <h2 class="kpi-value text-warning">{{ riskSummary.beingTreatedRisks }}</h2>
-            <p class="kpi-label">En traitement</p>
-          </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon kpi-icon--amber"><i class="bi bi-lightning-fill"></i></div>
+        <div class="kpi-content">
+          <span class="kpi-value" style="color:#f59e0b">{{ riskSummary.beingTreatedRisks }}</span>
+          <span class="kpi-label">En traitement</span>
         </div>
       </div>
-      <div class="col-md-2">
-        <div class="kpi-card">
-          <div class="kpi-icon bg-danger-light">
-            <i class="bi bi-fire"></i>
-          </div>
-          <div class="kpi-content">
-            <h2 class="kpi-value text-danger">{{ riskSummary.averageRawRiskScore | number:'1.1-1' }}</h2>
-            <p class="kpi-label">Score moyen</p>
-          </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon kpi-icon--orange"><i class="bi bi-fire"></i></div>
+        <div class="kpi-content">
+          <span class="kpi-value" style="color:#f97316">{{ riskSummary.averageRawRiskScore | number:'1.1-1' }}</span>
+          <span class="kpi-label">Score moyen brut</span>
         </div>
       </div>
+
     </div>
 
-    <!-- Main Charts Grid -->
-    <div class="row g-3">
-      <!-- Treatment Strategy Chart (Wider) -->
-      <div class="col-md-8">
+    <!-- Row 1: Treatment Strategy bar + Status donut -->
+    <div class="dash-row">
+
+      <div class="dash-col dash-col--8">
         <div class="dashboard-card">
           <div class="dashboard-card-header">
             <h3 class="dashboard-card-title">Stratégies de traitement</h3>
@@ -122,117 +109,178 @@
         </div>
       </div>
 
-      <!-- Status Distribution -->
-      <div class="col-md-4">
+      <div class="dash-col dash-col--4">
         <div class="dashboard-card">
           <div class="dashboard-card-header">
             <h3 class="dashboard-card-title">Risques par statut</h3>
           </div>
           <div class="dashboard-card-body">
-            <div class="chart-wrapper">
+            <div class="chart-wrapper chart-wrapper--donut">
               <canvas id="statusChart"></canvas>
             </div>
           </div>
           <div class="dashboard-card-footer p-0">
-            <div class="status-legend">
-              <div *ngFor="let entry of riskSummary.byScenarioStatus | keyvalue" class="status-legend-item">
-                <span class="status-legend-color" [ngStyle]="{'background-color': getStatusColor(entry.key)}"></span>
-                <span class="status-legend-label">{{ entry.key }}</span>
-                <span class="status-legend-value">{{ entry.value }}</span>
+            <div class="dash-legend">
+              <div *ngFor="let entry of riskSummary.byScenarioStatus | keyvalue" class="dash-legend-item">
+                <span class="dash-legend-dot" [style.background]="getStatusColor(entry.key)"></span>
+                <span class="dash-legend-label">{{ entry.key }}</span>
+                <span class="dash-legend-val">{{ entry.value }}</span>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Second Row -->
-      <div class="col-md-4">
-        <!-- Risk Level Distribution -->
+    </div>
+
+    <!-- Row 2: Risk level pie + Top assets table -->
+    <div class="dash-row">
+
+      <div class="dash-col dash-col--4">
         <div class="dashboard-card">
           <div class="dashboard-card-header">
             <h3 class="dashboard-card-title">Risques par niveau</h3>
           </div>
           <div class="dashboard-card-body">
-            <div class="chart-wrapper">
+            <div class="chart-wrapper chart-wrapper--donut">
               <canvas id="categoryChart"></canvas>
             </div>
           </div>
           <div class="dashboard-card-footer p-0">
-            <div class="category-legend">
-              <div *ngFor="let entry of riskSummary.byRawRiskLevel | keyvalue" class="category-legend-item">
-                <span class="category-legend-color" [style.background-color]="getCategoryColor(entry.key)"></span>
-                <span class="category-legend-label">{{ entry.key }}</span>
-                <span class="category-legend-value">{{ entry.value }}</span>
+            <div class="dash-legend">
+              <div *ngFor="let entry of riskSummary.byRawRiskLevel | keyvalue" class="dash-legend-item">
+                <span class="dash-legend-dot" [style.background]="getCategoryColor(entry.key)"></span>
+                <span class="dash-legend-label">{{ entry.key }}</span>
+                <span class="dash-legend-val">{{ entry.value }}</span>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Top Risky Assets -->
-      <div class="col-md-8">
+      <div class="dash-col dash-col--8">
         <div class="dashboard-card">
           <div class="dashboard-card-header">
             <h3 class="dashboard-card-title">Actifs les plus risqués</h3>
-            <div class="dashboard-card-toolbar">
-              <button class="btn btn-sm btn-outline-secondary">
-                <i class="bi bi-download"></i> Exporter
-              </button>
-            </div>
+            <button class="dash-btn dash-btn--sm">
+              <i class="bi bi-download"></i> Exporter
+            </button>
           </div>
-          <div class="dashboard-card-body table-card-body p-0">
-            <div class="table-responsive">
-              <table class="table table-hover mb-0">
-                <thead>
-                  <tr>
-                    <th>ID</th>
-                    <th>Nom</th>
-                    <th>Niveau</th>
-                    <th>Statut</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr *ngFor="let asset of riskSummary.topRiskyAssets">
-                    <td class="fw-medium">{{ asset.id }}</td>
-                    <td>{{ asset.name }}</td>
-                    <td>
-                      <div class="risk-level-badge" [ngStyle]="{'background-color': getRiskLevelColor(asset.riskLevel)}">
-                        {{ asset.riskLevel }}
-                      </div>
-                    </td>
-                    <td>
-                      <span class="status-badge" [ngStyle]="{'background-color': getStatusColor(asset.status)}">
-                        {{ asset.status }}
-                      </span>
-                    </td>
-                    <td>
-                      <a [routerLink]="['/assets', asset.id]" class="btn btn-sm btn-link p-0">
-                        <i class="bi bi-eye"></i>
-                      </a>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+          <div class="dashboard-card-body dashboard-card-body--table">
+            <table class="dash-table">
+              <thead>
+                <tr>
+                  <th>Nom</th>
+                  <th>Niveau de risque</th>
+                  <th>Statut</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let asset of riskSummary.topRiskyAssets">
+                  <td class="dash-table__name">{{ asset.name }}</td>
+                  <td>
+                    <span class="dash-risk-badge"
+                          [style.color]="getRiskLevelColor(asset.riskLevel)"
+                          [style.background]="getRiskLevelBg(asset.riskLevel)"
+                          [style.border-color]="getRiskLevelColor(asset.riskLevel) + '55'">
+                      {{ asset.riskLevel }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="dash-status-badge"
+                          [style.color]="getStatusColor(asset.status)"
+                          [style.background]="getStatusBg(asset.status)"
+                          [style.border-color]="getStatusColor(asset.status) + '55'">
+                      {{ asset.status }}
+                    </span>
+                  </td>
+                  <td>
+                    <a [routerLink]="['/assets', asset.id]" class="dash-table__action">
+                      <i class="bi bi-eye"></i>
+                    </a>
+                  </td>
+                </tr>
+                <tr *ngIf="!riskSummary.topRiskyAssets?.length">
+                  <td colspan="4" class="dash-table__empty">Aucun actif à risque</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-          <div class="dashboard-card-footer text-center">
-            <a routerLink="/risks" class="btn btn-link">Voir tous les risques</a>
+          <div class="dashboard-card-footer" style="text-align:center">
+            <a routerLink="/assets" class="dash-link">Voir tous les actifs →</a>
           </div>
         </div>
       </div>
-    </div>
-  </div>
 
-  <!-- Message d'erreur -->
-  <div *ngIf="error" class="alert alert-danger mt-4">
-    {{ error }}
-  </div>
-
-  <!-- Indicateur de chargement -->
-  <div *ngIf="loading" class="d-flex justify-content-center my-5">
-    <div class="spinner-border text-primary" role="status">
-      <span class="visually-hidden">Chargement...</span>
     </div>
-  </div>
+
+    <!-- Row 3: Risk Matrix (full width) -->
+    <div class="dash-row">
+      <div class="dash-col dash-col--12">
+        <div class="dashboard-card">
+
+          <div class="dashboard-card-header">
+            <h3 class="dashboard-card-title">
+              <i class="bi bi-grid-3x3 me-2" style="color:#009688"></i>
+              Matrice des risques — Vraisemblance × Impact
+            </h3>
+            <div class="dash-matrix-legend-wrap">
+              <span class="dash-matrix-key dash-matrix-key--low">Faible</span>
+              <span class="dash-matrix-key dash-matrix-key--medium">Moyen</span>
+              <span class="dash-matrix-key dash-matrix-key--high">Élevé</span>
+              <span class="dash-matrix-key dash-matrix-key--critical">Critique</span>
+            </div>
+          </div>
+
+          <div class="dashboard-card-body dashboard-card-body--matrix">
+            <div class="dash-matrix">
+
+              <!-- Y-axis label -->
+              <div class="dash-matrix__y-label">Vraisemblance</div>
+
+              <div class="dash-matrix__grid">
+
+                <!-- Impact column headers -->
+                <div class="dash-matrix__header-row">
+                  <div class="dash-matrix__corner"></div>
+                  <div class="dash-matrix__col-label" *ngFor="let i of [1,2,3,4]">Impact {{ i }}</div>
+                </div>
+
+                <!-- Data rows — iterate over pre-computed array property (no method call) -->
+                <div class="dash-matrix__row" *ngFor="let row of matrixRows">
+
+                  <div class="dash-matrix__row-label">L{{ row.likelihood }}</div>
+
+                  <!-- Cells use pre-computed bg/border/scoreColor set at build time -->
+                  <div class="dash-matrix__cell"
+                       *ngFor="let cell of row.cells"
+                       [style.background]="cell.bg"
+                       [style.border-color]="cell.border">
+
+                    <span class="dash-matrix__score" [style.color]="cell.scoreColor">{{ cell.score }}</span>
+
+                    <div class="dash-matrix__items" *ngIf="cell.items.length > 0">
+                      <span class="dash-matrix__item"
+                            *ngFor="let item of cell.items.slice(0,3)"
+                            [title]="item.name">{{ item.name }}</span>
+                      <span class="dash-matrix__more" *ngIf="cell.items.length > 3">
+                        +{{ cell.items.length - 3 }} autres
+                      </span>
+                    </div>
+
+                    <div class="dash-matrix__empty-cell" *ngIf="cell.items.length === 0">—</div>
+
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </ng-container>
 </div>

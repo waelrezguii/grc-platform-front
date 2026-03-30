@@ -442,3 +442,71 @@ span.nav-link.dropdown-toggle {
   letter-spacing: 0.5px;
   padding: 0.5rem 1.25rem;
 }
+.nav-bell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: none;
+  transition: all 0.25s ease;
+  flex-shrink: 0;
+ 
+  i {
+    font-size: 1.1rem;
+    transition: transform 0.3s ease;
+  }
+ 
+  &:hover {
+    background: rgba(0, 150, 136, 0.15);
+    color: #26b9a9;
+ 
+    i {
+      // subtle ring animation on hover
+      animation: bell-ring 0.4s ease;
+    }
+  }
+ 
+  &.nav-bell-active {
+    background: rgba(0, 150, 136, 0.2);
+    color: var(--cyber-green-primary);
+    box-shadow: 0 0 12px rgba(0, 150, 136, 0.3);
+  }
+}
+ 
+.bell-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  background: #ef4444;
+  color: #fff;
+  border-radius: 999px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  min-width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+  border: 1.5px solid #0f1419;
+  line-height: 1;
+  animation: badge-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+ 
+@keyframes bell-ring {
+  0%   { transform: rotate(0deg); }
+  20%  { transform: rotate(-15deg); }
+  40%  { transform: rotate(15deg); }
+  60%  { transform: rotate(-10deg); }
+  80%  { transform: rotate(8deg); }
+  100% { transform: rotate(0deg); }
+}
+ 
+@keyframes badge-pop {
+  from { transform: scale(0); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}

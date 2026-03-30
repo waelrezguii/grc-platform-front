@@ -1,0 +1,403 @@
+<div class="treatment-plans-container">
+
+  <!-- Header -->
+  <div class="page-header d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="mb-0">Plans de Traitement</h2>
+      <p class="text-muted mb-0">{{ totalElements }} plan(s) enregistré(s)</p>
+    </div>
+    <button class="btn btn-primary" (click)="openCreate()">
+      <i class="bi bi-plus-circle me-2"></i>Nouveau plan
+    </button>
+  </div>
+
+  <!-- Alerts -->
+  <div *ngIf="successMessage" class="alert alert-success">
+    <i class="bi bi-check-circle me-2"></i>{{ successMessage }}
+  </div>
+  <div *ngIf="error" class="alert alert-danger alert-dismissible">
+    <i class="bi bi-exclamation-triangle me-2"></i>{{ error }}
+    <button type="button" class="btn-close" (click)="error = ''"></button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="d-flex justify-content-center my-5">
+    <div class="spinner-border text-primary" role="status"></div>
+  </div>
+
+  <!-- Table -->
+  <div *ngIf="!loading" class="dashboard-card">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Titre</th>
+            <th>Scénario</th>
+            <th>Stratégie</th>
+            <th>Progression</th>
+            <th>Budget estimé</th>
+            <th>Échéance</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let plan of plans">
+            <td class="fw-medium">{{ plan.title }}</td>
+            <td><small>{{ getScenarioName(plan.scenarioId) }}</small></td>
+            <td>
+              <span class="risk-badge" [ngClass]="getStrategyClass(plan.treatmentStrategy)">
+                {{ plan.treatmentStrategy }}
+              </span>
+            </td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="progress flex-grow-1" style="height: 6px;">
+                  <div class="progress-bar"
+                    [style.width.%]="plan.progressPct || 0"
+                    [style.background-color]="(plan.progressPct || 0) >= 100 ? '#01b8aa' : '#009688'">
+                  </div>
+                </div>
+                <small class="text-muted">{{ plan.progressPct || 0 }}%</small>
+              </div>
+            </td>
+            <td>
+              <small *ngIf="plan.estimatedBudget">
+                {{ plan.estimatedBudget | number:'1.0-0' }} €
+              </small>
+              <small *ngIf="!plan.estimatedBudget" class="text-muted">—</small>
+            </td>
+            <td>
+              <small>{{ plan.dueDate ? (plan.dueDate | date:'dd/MM/yyyy') : '—' }}</small>
+            </td>
+            <td>
+              <span class="status-badge" [ngClass]="getStatusClass(plan.status || 'DRAFT')">
+                {{ plan.status || 'DRAFT' }}
+              </span>
+            </td>
+            <td>
+              <div class="d-flex gap-1 flex-wrap">
+
+                <!-- DRAFT → Approuver -->
+                <button class="btn btn-sm btn-outline-success"
+                  (click)="approvePlan(plan.id)"
+                  title="Approuver"
+                  *ngIf="plan.status === 'DRAFT' || !plan.status">
+                  <i class="bi bi-check-lg"></i>
+                </button>
+
+                <!-- APPROVED → Démarrer -->
+                <button class="btn btn-sm btn-outline-primary"
+                  (click)="startPlan(plan.id)"
+                  title="Démarrer"
+                  *ngIf="plan.status === 'APPROVED'">
+                  <i class="bi bi-play-fill"></i>
+                </button>
+
+                <!-- IN_PROGRESS → Terminer -->
+                <button class="btn btn-sm btn-outline-success"
+                  (click)="completePlan(plan.id)"
+                  title="Terminer"
+                  *ngIf="plan.status === 'IN_PROGRESS'">
+                  <i class="bi bi-check-circle"></i>
+                </button>
+
+                <!-- Annuler (sauf COMPLETED et CANCELLED) -->
+                <button class="btn btn-sm btn-outline-secondary"
+                  (click)="cancelPlan(plan.id)"
+                  title="Annuler"
+                  *ngIf="plan.status !== 'COMPLETED' && plan.status !== 'CANCELLED'">
+                  <i class="bi bi-x-circle"></i>
+                </button>
+
+                <!-- Actions (toujours visible) -->
+                <button class="btn btn-sm btn-outline-info"
+                  (click)="openActions(plan)"
+                  title="Voir les actions">
+                  <i class="bi bi-list-task"></i>
+                </button>
+
+                <!-- Modifier (DRAFT seulement) -->
+                <button class="btn btn-sm btn-outline-warning"
+                  (click)="openEdit(plan)"
+                  title="Modifier"
+                  *ngIf="plan.status === 'DRAFT' || !plan.status">
+                  <i class="bi bi-pencil"></i>
+                </button>
+
+                <!-- Supprimer (DRAFT ou CANCELLED) -->
+                <button class="btn btn-sm btn-outline-danger"
+                  (click)="deletePlan(plan.id)"
+                  title="Supprimer"
+                  *ngIf="plan.status === 'DRAFT' || plan.status === 'CANCELLED' || !plan.status">
+                  <i class="bi bi-trash"></i>
+                </button>
+
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="plans.length === 0">
+            <td colspan="8" class="text-center text-muted py-4">
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+              Aucun plan de traitement trouvé
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Modal Créer ──────────────────────────────────── -->
+<div class="modal fade" [class.show]="showCreateModal"
+     [style.display]="showCreateModal ? 'block' : 'none'" *ngIf="showCreateModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-bandaid me-2"></i>Nouveau Plan de Traitement
+        </h5>
+        <button type="button" class="btn-close" (click)="showCreateModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="createForm">
+          <div class="mb-3">
+            <label class="form-label">Titre *</label>
+            <input type="text" class="form-control" formControlName="title"
+              placeholder="Titre du plan">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" formControlName="description" rows="2"></textarea>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Scénario *</label>
+              <select class="form-select" formControlName="scenarioId">
+                <option value="">-- Sélectionner --</option>
+                <option *ngFor="let s of scenarios" [value]="s.id">{{ s.name }}</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Stratégie *</label>
+              <select class="form-select" formControlName="treatmentStrategy">
+                <option *ngFor="let s of treatmentStrategies" [value]="s">{{ s }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Échéance</label>
+              <input type="date" class="form-control" formControlName="dueDate">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Budget estimé (€)</label>
+              <input type="number" class="form-control" formControlName="estimatedBudget"
+                min="0" placeholder="0">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Progression (0-100%)</label>
+            <input type="number" class="form-control" formControlName="progressPct"
+              min="0" max="100" placeholder="0">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showCreateModal = false">Annuler</button>
+        <button type="button" class="btn btn-primary" (click)="submitCreate()"
+          [disabled]="createForm.invalid || loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
+          Créer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showCreateModal"></div>
+
+<!-- ── Modal Éditer ──────────────────────────────────── -->
+<div class="modal fade" [class.show]="showEditModal"
+     [style.display]="showEditModal ? 'block' : 'none'" *ngIf="showEditModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-pencil me-2"></i>Modifier — {{ selectedPlan?.title }}
+        </h5>
+        <button type="button" class="btn-close" (click)="showEditModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="editForm">
+          <div class="mb-3">
+            <label class="form-label">Titre</label>
+            <input type="text" class="form-control" formControlName="title">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" formControlName="description" rows="2"></textarea>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Stratégie</label>
+              <select class="form-select" formControlName="treatmentStrategy">
+                <option *ngFor="let s of treatmentStrategies" [value]="s">{{ s }}</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Échéance</label>
+              <input type="date" class="form-control" formControlName="dueDate">
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Budget estimé (€)</label>
+              <input type="number" class="form-control" formControlName="estimatedBudget" min="0">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Progression (0-100%)</label>
+              <input type="number" class="form-control" formControlName="progressPct"
+                min="0" max="100">
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showEditModal = false">Annuler</button>
+        <button type="button" class="btn btn-warning" (click)="submitEdit()" [disabled]="loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
+          Modifier
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showEditModal"></div>
+
+<!-- ── Modal Actions ──────────────────────────────────── -->
+<div class="modal fade" [class.show]="showActionsModal"
+     [style.display]="showActionsModal ? 'block' : 'none'" *ngIf="showActionsModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-list-task me-2"></i>Actions — {{ selectedPlan?.title }}
+        </h5>
+        <button type="button" class="btn-close" (click)="showActionsModal = false"></button>
+      </div>
+      <div class="modal-body">
+
+        <!-- Add Action Button -->
+        <div class="d-flex justify-content-end mb-3">
+          <button class="btn btn-sm btn-primary" (click)="showAddActionModal = true">
+            <i class="bi bi-plus-circle me-1"></i>Ajouter une action
+          </button>
+        </div>
+
+        <!-- Add Action Form -->
+        <div *ngIf="showAddActionModal" class="action-form-inline mb-3">
+          <form [formGroup]="actionForm">
+            <div class="mb-2">
+              <input type="text" class="form-control form-control-sm"
+                formControlName="title" placeholder="Titre de l'action *">
+            </div>
+            <div class="mb-2">
+              <textarea class="form-control form-control-sm"
+                formControlName="description" rows="2"
+                placeholder="Description"></textarea>
+            </div>
+            <div class="row mb-2">
+              <div class="col-md-4">
+                <select class="form-select form-select-sm" formControlName="priority">
+                  <option value="">-- Priorité --</option>
+                  <option *ngFor="let p of priorities" [value]="p">{{ p }}</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <input type="date" class="form-control form-control-sm" formControlName="dueDate">
+              </div>
+              <div class="col-md-4">
+                <input type="text" class="form-control form-control-sm"
+                  formControlName="assigneeId" placeholder="ID Assigné">
+              </div>
+            </div>
+            <div class="mb-2">
+              <textarea class="form-control form-control-sm"
+                formControlName="notes" rows="1"
+                placeholder="Notes"></textarea>
+            </div>
+            <div class="d-flex gap-2 justify-content-end">
+              <button type="button" class="btn btn-sm btn-secondary"
+                (click)="showAddActionModal = false">Annuler</button>
+              <button type="button" class="btn btn-sm btn-primary"
+                (click)="submitAction()" [disabled]="actionForm.invalid">
+                Ajouter
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Actions List -->
+        <div *ngIf="actions.length === 0 && !showAddActionModal"
+          class="text-center text-muted py-4">
+          <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+          Aucune action pour ce plan
+        </div>
+
+        <div *ngFor="let action of actions" class="action-item mb-2">
+          <div class="d-flex justify-content-between align-items-start">
+            <div class="flex-grow-1">
+              <div class="fw-medium">{{ action.title }}</div>
+              <small class="text-muted" *ngIf="action.description">
+                {{ action.description }}
+              </small>
+              <div class="mt-1 d-flex gap-2 flex-wrap align-items-center">
+                <span *ngIf="action.priority"
+                  class="risk-badge" [ngClass]="getPriorityClass(action.priority)">
+                  {{ action.priority }}
+                </span>
+                <span *ngIf="action.status"
+                  class="status-badge" [ngClass]="getStatusClass(action.status)">
+                  {{ action.status }}
+                </span>
+                <small *ngIf="action.dueDate" class="text-muted">
+                  <i class="bi bi-calendar3 me-1"></i>
+                  {{ action.dueDate | date:'dd/MM/yyyy' }}
+                </small>
+              </div>
+            </div>
+            <div class="d-flex gap-1 ms-2">
+              <!-- Terminer l'action -->
+              <button class="btn btn-sm btn-outline-success"
+                (click)="completeAction(action.id)"
+                title="Terminer"
+                *ngIf="action.status !== 'COMPLETED' && action.status !== 'CANCELLED'">
+                <i class="bi bi-check-lg"></i>
+              </button>
+              <!-- Annuler l'action -->
+              <button class="btn btn-sm btn-outline-secondary"
+                (click)="cancelAction(action.id)"
+                title="Annuler"
+                *ngIf="action.status !== 'COMPLETED' && action.status !== 'CANCELLED'">
+                <i class="bi bi-x-circle"></i>
+              </button>
+              <!-- Supprimer l'action -->
+              <button class="btn btn-sm btn-outline-danger"
+                (click)="deleteAction(action.id)"
+                title="Supprimer">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary"
+          (click)="showActionsModal = false">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showActionsModal"></div>

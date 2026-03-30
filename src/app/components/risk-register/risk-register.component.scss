@@ -1,0 +1,63 @@
+.risk-register-container {
+  padding: 1.5rem;
+}
+
+.page-header h2 {
+  color: #ffffff;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.heatmap-cell {
+  width: 70px;
+  height: 55px;
+  font-size: 11px;
+  cursor: default;
+  transition: transform 0.1s;
+
+  &:hover { transform: scale(1.05); }
+}
+
+.nav-tabs {
+  border-bottom: 1px solid rgba(1, 184, 170, 0.3);
+
+  .nav-link {
+    color: #adb5bd;
+    border: none;
+    padding: 0.5rem 1rem;
+
+    &:hover { color: #01b8aa; }
+
+    &.active {
+      background: transparent;
+      color: #01b8aa;
+      border-bottom: 2px solid #01b8aa;
+    }
+  }
+}
+
+.risk-badge {
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  &.badge-critical { background: rgba(211, 47, 47, 0.2); color: #ff5252; }
+  &.badge-high     { background: rgba(253, 98, 94, 0.2); color: #fd625e; }
+  &.badge-medium   { background: rgba(242, 200, 15, 0.2); color: #f2c80f; }
+  &.badge-low      { background: rgba(1, 184, 170, 0.2); color: #01b8aa; }
+  &.badge-default  { background: rgba(95, 107, 109, 0.2); color: #5f6b6d; }
+}
+
+.status-badge {
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  &.badge-open     { background: rgba(253, 98, 94, 0.2); color: #fd625e; }
+  &.badge-progress { background: rgba(242, 200, 15, 0.2); color: #f2c80f; }
+  &.badge-resolved { background: rgba(1, 184, 170, 0.2); color: #01b8aa; }
+  &.badge-accepted { background: rgba(53, 153, 184, 0.2); color: #3599b8; }
+  &.badge-default  { background: rgba(95, 107, 109, 0.2); color: #5f6b6d; }
+}

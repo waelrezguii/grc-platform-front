@@ -1,0 +1,205 @@
+import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { VulnerabilityService } from '../../core/services/vulnerability.service';
+import { AssetService } from '../../core/services/asset.service';
+import { Vulnerability } from '../../core/models/vulnerability.model';
+import { Asset } from '../../core/models/asset.model';
+
+@Component({
+  selector: 'app-vulnerabilities',
+  templateUrl: './vulnerabilities.component.html',
+  styleUrls: ['./vulnerabilities.component.scss']
+})
+export class VulnerabilitiesComponent implements OnInit {
+
+  vulnerabilities: Vulnerability[] = [];
+  assets: Asset[] = [];
+
+  loading = false;
+  error = '';
+  successMessage = '';
+
+  showCreateModal = false;
+  showEditModal = false;
+  selectedVuln: Vulnerability | null = null;
+
+  totalElements = 0;
+  currentPage = 0;
+  pageSize = 20;
+
+  createForm!: FormGroup;
+  editForm!: FormGroup;
+
+  criticalities = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
+  sources = ['MANUAL', 'CVE', 'SCAN', 'PENTEST'];
+  statuses = ['OPEN', 'IN_PROGRESS', 'RESOLVED', 'ACCEPTED'];
+
+  constructor(
+    private vulnService: VulnerabilityService,
+    private assetService: AssetService,
+    private fb: FormBuilder
+  ) {}
+
+  ngOnInit(): void {
+    this.initForms();
+    this.loadVulnerabilities();
+    this.loadAssets();
+  }
+
+  initForms(): void {
+    this.createForm = this.fb.group({
+      title:       ['', Validators.required],
+      description: [''],
+      cveId:       [''],
+      cvssScore:   [null, [Validators.min(0), Validators.max(10)]],
+      criticality: ['HIGH', Validators.required],
+      source:      ['MANUAL', Validators.required],
+      assetId:     ['', Validators.required]
+    });
+
+    this.editForm = this.fb.group({
+      title:       [''],
+      description: [''],
+      cveId:       [''],
+      cvssScore:   [null, [Validators.min(0), Validators.max(10)]],
+      criticality: [''],
+      status:      ['']
+    });
+  }
+
+  loadVulnerabilities(): void {
+    this.loading = true;
+    this.vulnService.getAll(this.currentPage, this.pageSize).subscribe({
+      next: (data) => {
+        this.vulnerabilities = data.content;
+        this.totalElements = data.totalElements;
+        this.loading = false;
+      },
+      error: () => {
+        this.error = 'Erreur lors du chargement des vulnérabilités.';
+        this.loading = false;
+      }
+    });
+  }
+
+  loadAssets(): void {
+    this.assetService.getAll(0, 100).subscribe({
+      next: (data) => this.assets = data.content,
+      error: () => {}
+    });
+  }
+
+  openCreate(): void {
+    this.createForm.reset({
+      criticality: 'HIGH',
+      source: 'MANUAL',
+      assetId: ''
+    });
+    this.showCreateModal = true;
+  }
+
+  openEdit(vuln: Vulnerability): void {
+    this.selectedVuln = vuln;
+    this.editForm.patchValue({
+      title:       vuln.title,
+      description: vuln.description,
+      cveId:       vuln.cveId,
+      cvssScore:   vuln.cvssScore,
+      criticality: vuln.criticality,
+      status:      vuln.status
+    });
+    this.showEditModal = true;
+  }
+
+  submitCreate(): void {
+    if (this.createForm.invalid) return;
+    this.loading = true;
+    this.vulnService.create(this.createForm.value).subscribe({
+      next: () => {
+        this.successMessage = 'Vulnérabilité créée avec succès.';
+        this.showCreateModal = false;
+        this.loading = false;
+        this.loadVulnerabilities();
+        setTimeout(() => this.successMessage = '', 3000);
+      },
+      error: () => {
+        this.error = 'Erreur lors de la création.';
+        this.loading = false;
+      }
+    });
+  }
+
+  submitEdit(): void {
+    if (!this.selectedVuln) return;
+    this.loading = true;
+    this.vulnService.update(this.selectedVuln.id, this.editForm.value).subscribe({
+      next: () => {
+        this.successMessage = 'Vulnérabilité modifiée.';
+        this.showEditModal = false;
+        this.loading = false;
+        this.loadVulnerabilities();
+        setTimeout(() => this.successMessage = '', 3000);
+      },
+      error: () => {
+        this.error = 'Erreur modification.';
+        this.loading = false;
+      }
+    });
+  }
+
+  validate(id: string): void {
+    if (!confirm('Valider cette vulnérabilité ?')) return;
+    this.vulnService.validate(id).subscribe({
+      next: () => {
+        this.successMessage = 'Vulnérabilité validée.';
+        this.loadVulnerabilities();
+        setTimeout(() => this.successMessage = '', 3000);
+      },
+      error: () => this.error = 'Erreur validation.'
+    });
+  }
+
+  deleteVuln(id: string): void {
+    if (!confirm('Supprimer cette vulnérabilité ?')) return;
+    this.vulnService.delete(id).subscribe({
+      next: () => {
+        this.successMessage = 'Vulnérabilité supprimée.';
+        this.loadVulnerabilities();
+        setTimeout(() => this.successMessage = '', 3000);
+      },
+      error: () => this.error = 'Erreur suppression.'
+    });
+  }
+
+  getAssetName(assetId: string): string {
+    const asset = this.assets.find(a => a.id === assetId);
+    return asset ? asset.name : assetId;
+  }
+
+  getCriticalityClass(criticality: string): string {
+    switch (criticality) {
+      case 'CRITICAL': return 'badge-critical';
+      case 'HIGH':     return 'badge-high';
+      case 'MEDIUM':   return 'badge-medium';
+      case 'LOW':      return 'badge-low';
+      default:         return 'badge-default';
+    }
+  }
+
+  getStatusClass(status: string): string {
+    switch (status) {
+      case 'OPEN':        return 'badge-open';
+      case 'IN_PROGRESS': return 'badge-progress';
+      case 'RESOLVED':    return 'badge-resolved';
+      case 'ACCEPTED':    return 'badge-accepted';
+      default:            return 'badge-default';
+    }
+  }
+
+  getCvssClass(score: number): string {
+    if (score >= 9)  return 'text-danger fw-bold';
+    if (score >= 7)  return 'text-warning fw-bold';
+    if (score >= 4)  return 'text-info';
+    return 'text-success';
+  }
+}

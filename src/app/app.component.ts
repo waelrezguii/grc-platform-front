@@ -3,10 +3,11 @@ import { Router, NavigationEnd } from '@angular/router';
 import { AuthService } from './core/services/auth.service';
 import { TranslateService } from '@ngx-translate/core';
 import { HttpClient } from '@angular/common/http';
-import { forkJoin, of, Subject } from 'rxjs';
-import { catchError, takeUntil } from 'rxjs/operators';
+import { forkJoin, of, Subject, interval } from 'rxjs';
+import { catchError, takeUntil, filter, switchMap, startWith } from 'rxjs/operators';
 import { TranslateHelperService } from './core/services/translate-helper.service';  
 import { InheritanceModalService } from './core/services/inheritance-modal.service';
+import { NotificationService } from './core/services/notifications.service';
 declare var bootstrap: any;
 
 @Component({
@@ -22,6 +23,10 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
 
   openDropdown: string | null = null;
 
+  // ── Notifications ──────────────────────────────────────────────────────────
+  notifUnreadCount = 0;
+  private readonly POLL_INTERVAL_MS = 60_000; // refresh every 60 seconds
+
   showGlobalInheritanceModal = false;
   globalInheritanceMessage = '';
   globalInheritedValues: { confidentiality?: number, integrity?: number, availability?: number } = {};
@@ -36,6 +41,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     private http: HttpClient,
     private translateHelper: TranslateHelperService,
     private inheritanceModalService: InheritanceModalService,
+    private notificationService: NotificationService,
     private elementRef: ElementRef
   ) {
     this.translate.addLangs(['en', 'fr']);
@@ -75,6 +81,23 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     this.inheritanceModalService.hideModal$.pipe(takeUntil(this.destroy$)).subscribe(() => {
       this.showGlobalInheritanceModal = false;
     });
+
+    // ── Poll unread notification count (only when logged in, skip auth routes) ──
+    this.router.events.pipe(
+      filter(e => e instanceof NavigationEnd),
+      startWith(null),
+      takeUntil(this.destroy$)
+    ).subscribe(() => {
+      if (this.authService.isLoggedIn() && !this.isAuthRoute) {
+        this.fetchUnreadCount();
+      }
+    });
+
+    // Poll every 60 seconds while logged in
+    interval(this.POLL_INTERVAL_MS).pipe(
+      takeUntil(this.destroy$),
+      filter(() => this.authService.isLoggedIn() && !this.isAuthRoute)
+    ).subscribe(() => this.fetchUnreadCount());
   }
 
   ngAfterViewInit(): void {}
@@ -82,6 +105,14 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  private fetchUnreadCount(): void {
+    this.notificationService.getUnreadCount().pipe(
+      catchError(() => of({ unreadCount: 0 }))
+    ).subscribe(res => {
+      this.notifUnreadCount = res.unreadCount;
+    });
   }
 
   toggleDropdown(dropdownId: string, event: MouseEvent): void {
@@ -107,6 +138,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
 
   logout(): void {
     this.authService.logout();
+    this.notifUnreadCount = 0;
     this.router.navigate(['/login']);
   }
 

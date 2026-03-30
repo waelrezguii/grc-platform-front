@@ -1,0 +1,766 @@
+<div class="audit-container">
+
+  <!-- Header -->
+  <div class="page-header d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="mb-0">Audit</h2>
+      <p class="text-muted mb-0">Campagnes, Constats & Recommandations</p>
+    </div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-primary btn-sm" *ngIf="activeTab === 'campaigns'" (click)="openCreateCampaign()">
+        <i class="bi bi-plus-circle me-1"></i>Nouvelle campagne
+      </button>
+      <button class="btn btn-primary btn-sm" *ngIf="activeTab === 'findings'" (click)="openCreateFinding()">
+        <i class="bi bi-plus-circle me-1"></i>Nouveau constat
+      </button>
+      <button class="btn btn-primary btn-sm" *ngIf="activeTab === 'recommendations'" (click)="openCreateRecommendation()">
+        <i class="bi bi-plus-circle me-1"></i>Nouvelle recommandation
+      </button>
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  <div *ngIf="successMessage" class="alert alert-success">
+    <i class="bi bi-check-circle me-2"></i>{{ successMessage }}
+  </div>
+  <div *ngIf="error" class="alert alert-danger alert-dismissible">
+    <i class="bi bi-exclamation-triangle me-2"></i>{{ error }}
+    <button type="button" class="btn-close" (click)="error = ''"></button>
+  </div>
+
+  <!-- Tabs -->
+  <ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="activeTab === 'campaigns'" (click)="setTab('campaigns')">
+        <i class="bi bi-clipboard-check me-1"></i>Campagnes
+        <span class="badge bg-secondary ms-1">{{ totalCampaigns }}</span>
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="activeTab === 'findings'" (click)="setTab('findings')">
+        <i class="bi bi-exclamation-triangle me-1"></i>Constats
+        <span class="badge bg-secondary ms-1">{{ totalFindings }}</span>
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="activeTab === 'recommendations'" (click)="setTab('recommendations')">
+        <i class="bi bi-lightbulb me-1"></i>Recommandations
+        <span class="badge bg-secondary ms-1">{{ totalRecommendations }}</span>
+      </button>
+    </li>
+    <!-- <li class="nav-item">
+      <button class="nav-link" [class.active]="activeTab === 'logs'" (click)="setTab('logs')">
+        <i class="bi bi-journal-text me-1"></i>Audit Logs
+        <span class="badge bg-secondary ms-1">{{ totalLogs }}</span>
+      </button>
+    </li> -->
+  </ul>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="d-flex justify-content-center my-5">
+    <div class="spinner-border text-primary" role="status"></div>
+  </div>
+
+  <!-- ── Tab Campaigns ── -->
+  <div *ngIf="!loading && activeTab === 'campaigns'" class="dashboard-card">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Titre</th>
+            <th>Type</th>
+            <th>Auditeur</th>
+            <th>Audité</th>
+            <th>Début prévu</th>
+            <th>Fin prévue</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let c of campaigns">
+            <td class="fw-medium">{{ c.title }}</td>
+            <td><small>{{ c.auditType?.name || '—' }}</small></td>
+            <td><small>{{ c.auditor ? getUserName(c.auditor) : getUserById(c.auditorId || '') }}</small></td>
+            <td><small>{{ c.auditee ? getUserName(c.auditee) : getUserById(c.auditeeId || '') }}</small></td>
+            <td><small>{{ c.plannedStartDate ? (c.plannedStartDate | date:'dd/MM/yyyy') : '—' }}</small></td>
+            <td><small>{{ c.plannedEndDate ? (c.plannedEndDate | date:'dd/MM/yyyy') : '—' }}</small></td>
+            <td>
+              <span class="status-badge" [ngClass]="getCampaignStatusClass(c.status || 'PLANNED')">
+                {{ c.status || 'PLANNED' }}
+              </span>
+            </td>
+            <td>
+              <div class="d-flex gap-1 flex-wrap">
+                <button class="btn btn-sm btn-outline-info"
+                  (click)="openChecklist(c)" title="Checklist">
+                  <i class="bi bi-list-check"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-success"
+                  (click)="startCampaign(c.id)" title="Démarrer"
+                  *ngIf="c.status === 'PLANNED' || !c.status">
+                  <i class="bi bi-play-fill"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-primary"
+                  (click)="submitCampaign(c.id)" title="Soumettre"
+                  *ngIf="c.status === 'IN_PROGRESS'">
+                  <i class="bi bi-send"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-success"
+                  (click)="completeCampaign(c.id)" title="Terminer"
+                  *ngIf="c.status === 'UNDER_REVIEW'">
+                  <i class="bi bi-check-circle"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-secondary"
+                  (click)="cancelCampaign(c.id)" title="Annuler"
+                  *ngIf="c.status !== 'COMPLETED' && c.status !== 'CANCELLED'">
+                  <i class="bi bi-x-circle"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-warning"
+                  (click)="openEditCampaign(c)" title="Modifier"
+                  *ngIf="c.status !== 'COMPLETED' && c.status !== 'CANCELLED'">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger"
+                  (click)="deleteCampaign(c.id)" title="Supprimer">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="campaigns.length === 0">
+            <td colspan="8" class="text-center text-muted py-4">
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucune campagne trouvée
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Tab Findings ── -->
+  <div *ngIf="!loading && activeTab === 'findings'" class="dashboard-card">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Titre</th>
+            <th>Campagne</th>
+            <th>Type</th>
+            <th>Sévérité</th>
+            <th>Catégorie</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let f of findings">
+            <td class="fw-medium">{{ f.title }}</td>
+            <td><small>{{ getCampaignTitle(f.campaignId) }}</small></td>
+            <td><small>{{ f.findingType }}</small></td>
+            <td>
+              <span class="risk-badge" [ngClass]="getFindingSeverityClass(f.severity)">
+                {{ f.severity }}
+              </span>
+            </td>
+            <td><small>{{ f.category || '—' }}</small></td>
+            <td>
+              <span class="status-badge" [ngClass]="getFindingStatusClass(f.status || 'OPEN')">
+                {{ f.status || 'OPEN' }}
+              </span>
+            </td>
+            <td>
+              <div class="d-flex gap-1 flex-wrap">
+                <button class="btn btn-sm btn-outline-success"
+                  (click)="updateFindingStatus(f.id, 'RESOLVED')" title="Résoudre"
+                  *ngIf="f.status === 'IN_PROGRESS'">
+                  <i class="bi bi-check-circle"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-primary"
+                  (click)="updateFindingStatus(f.id, 'IN_PROGRESS')" title="En cours"
+                  *ngIf="f.status === 'OPEN' || !f.status">
+                  <i class="bi bi-play-fill"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-warning"
+                  (click)="openEditFinding(f)" title="Modifier"
+                  *ngIf="f.status !== 'RESOLVED'">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger"
+                  (click)="deleteFinding(f.id)" title="Supprimer">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="findings.length === 0">
+            <td colspan="7" class="text-center text-muted py-4">
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucun constat trouvé
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Tab Recommendations ── -->
+  <div *ngIf="!loading && activeTab === 'recommendations'" class="dashboard-card">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Titre</th>
+            <th>Campagne</th>
+            <th>Priorité</th>
+            <th>Assigné à</th>
+            <th>Échéance</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of recommendations">
+            <td class="fw-medium">{{ r.title }}</td>
+            <td><small>{{ getCampaignTitle(r.campaignId) }}</small></td>
+            <td>
+              <span class="risk-badge" [ngClass]="getRecommendationPriorityClass(r.priority)">
+                {{ r.priority }}
+              </span>
+            </td>
+            <td><small>{{ r.assignee ? getUserName(r.assignee) : getUserById(r.assigneeId || '') }}</small></td>
+            <td><small>{{ r.dueDate ? (r.dueDate | date:'dd/MM/yyyy') : '—' }}</small></td>
+            <td>
+              <span class="status-badge" [ngClass]="getRecommendationStatusClass(r.status || 'OPEN')">
+                {{ r.status || 'OPEN' }}
+              </span>
+            </td>
+            <td>
+              <div class="d-flex gap-1 flex-wrap">
+                <button class="btn btn-sm btn-outline-success"
+                  (click)="updateRecommendationStatus(r.id, 'IMPLEMENTED')" title="Implémenter"
+                  *ngIf="r.status === 'IN_PROGRESS'">
+                  <i class="bi bi-check-circle"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-primary"
+                  (click)="updateRecommendationStatus(r.id, 'IN_PROGRESS')" title="Démarrer"
+                  *ngIf="r.status === 'OPEN' || !r.status">
+                  <i class="bi bi-play-fill"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-warning"
+                  (click)="openEditRecommendation(r)" title="Modifier"
+                  *ngIf="r.status !== 'IMPLEMENTED' && r.status !== 'CANCELLED'">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger"
+                  (click)="deleteRecommendation(r.id)" title="Supprimer">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="recommendations.length === 0">
+            <td colspan="7" class="text-center text-muted py-4">
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucune recommandation trouvée
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Tab Audit Logs ── -->
+  <div *ngIf="!loading && activeTab === 'logs'" class="dashboard-card">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Action</th>
+            <th>Type d'entité</th>
+            <th>ID Entité</th>
+            <th>Succès</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let log of auditLogs">
+            <td><small>{{ log.createdAt | date:'dd/MM/yyyy HH:mm' }}</small></td>
+            <td><small>{{ log.action }}</small></td>
+            <td><small>{{ log.entityType }}</small></td>
+            <td><code>{{ log.entityId?.substring(0, 8) }}...</code></td>
+            <td>
+              <span class="status-badge" [ngClass]="log.success ? 'badge-resolved' : 'badge-critical'">
+                {{ log.success ? 'OK' : 'ERREUR' }}
+              </span>
+            </td>
+          </tr>
+          <tr *ngIf="auditLogs.length === 0">
+            <td colspan="5" class="text-center text-muted py-4">
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucun log trouvé
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Modal Créer Campagne ── -->
+<div class="modal fade" [class.show]="showCreateCampaignModal"
+     [style.display]="showCreateCampaignModal ? 'block' : 'none'" *ngIf="showCreateCampaignModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-clipboard-check me-2"></i>Nouvelle Campagne d'Audit</h5>
+        <button type="button" class="btn-close" (click)="showCreateCampaignModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="createCampaignForm">
+          <div class="mb-3">
+            <label class="form-label">Titre *</label>
+            <input type="text" class="form-control" formControlName="title" placeholder="Titre de la campagne">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" formControlName="description" rows="2"></textarea>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Type d'audit</label>
+              <select class="form-select" formControlName="auditTypeId">
+                <option value="">-- Sélectionner --</option>
+                <option *ngFor="let t of auditTypes" [value]="t.id">{{ t.name }}</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Périmètre</label>
+              <input type="text" class="form-control" formControlName="scope">
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Auditeur</label>
+              <select class="form-select" formControlName="auditorId">
+                <option value="">-- Sélectionner --</option>
+                <option *ngFor="let u of users" [value]="u.id">
+                  {{ u.firstname }} {{ u.lastname }}{{ u.id === currentUserId ? ' (moi)' : '' }}
+                </option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Audité</label>
+              <select class="form-select" formControlName="auditeeId">
+                <option value="">-- Sélectionner --</option>
+                <option *ngFor="let u of users" [value]="u.id">
+                  {{ u.firstname }} {{ u.lastname }}
+                </option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Début prévu</label>
+              <input type="date" class="form-control" formControlName="plannedStartDate">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Fin prévue</label>
+              <input type="date" class="form-control" formControlName="plannedEndDate">
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showCreateCampaignModal = false">Annuler</button>
+        <button type="button" class="btn btn-primary" (click)="submitCreateCampaign()"
+          [disabled]="createCampaignForm.invalid || loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Créer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showCreateCampaignModal"></div>
+
+<!-- ── Modal Éditer Campagne ── -->
+<div class="modal fade" [class.show]="showEditCampaignModal"
+     [style.display]="showEditCampaignModal ? 'block' : 'none'" *ngIf="showEditCampaignModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Modifier — {{ selectedCampaign?.title }}</h5>
+        <button type="button" class="btn-close" (click)="showEditCampaignModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="editCampaignForm">
+          <div class="mb-3">
+            <label class="form-label">Titre</label>
+            <input type="text" class="form-control" formControlName="title">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" formControlName="description" rows="2"></textarea>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Type d'audit</label>
+              <select class="form-select" formControlName="auditTypeId">
+                <option value="">-- Sélectionner --</option>
+                <option *ngFor="let t of auditTypes" [value]="t.id">{{ t.name }}</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Périmètre</label>
+              <input type="text" class="form-control" formControlName="scope">
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Début prévu</label>
+              <input type="date" class="form-control" formControlName="plannedStartDate">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Fin prévue</label>
+              <input type="date" class="form-control" formControlName="plannedEndDate">
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showEditCampaignModal = false">Annuler</button>
+        <button type="button" class="btn btn-warning" (click)="submitEditCampaign()" [disabled]="loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Modifier
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showEditCampaignModal"></div>
+
+<!-- ── Modal Checklist ── -->
+<div class="modal fade" [class.show]="showChecklistModal"
+     [style.display]="showChecklistModal ? 'block' : 'none'" *ngIf="showChecklistModal">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-list-check me-2"></i>Checklist — {{ selectedCampaign?.title }}
+        </h5>
+        <button type="button" class="btn-close" (click)="showChecklistModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <!-- Add Item Form -->
+        <div class="requirement-form-box mb-4">
+          <h6 class="text-primary mb-3">Ajouter un item</h6>
+          <form [formGroup]="addChecklistItemForm">
+            <div class="row mb-2">
+              <div class="col-md-2">
+                <input type="text" class="form-control form-control-sm"
+                  formControlName="category" placeholder="Catégorie">
+              </div>
+              <div class="col-md-5">
+                <input type="text" class="form-control form-control-sm"
+                  formControlName="question" placeholder="Question *">
+              </div>
+              <div class="col-md-3">
+                <input type="text" class="form-control form-control-sm"
+                  formControlName="expectedEvidence" placeholder="Preuve attendue">
+              </div>
+              <div class="col-md-2">
+                <button type="button" class="btn btn-sm btn-primary w-100"
+                  (click)="submitAddChecklistItem()"
+                  [disabled]="addChecklistItemForm.invalid">
+                  <i class="bi bi-plus"></i> Ajouter
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Checklist -->
+        <div *ngIf="checklist.length === 0" class="text-center text-muted py-3">
+          <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucun item
+        </div>
+        <table *ngIf="checklist.length > 0" class="table table-sm mb-0">
+          <thead>
+            <tr>
+              <th>Catégorie</th>
+              <th>Question</th>
+              <th>Résultat</th>
+              <th>Commentaire</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of checklist">
+              <td><small>{{ item.category || '—' }}</small></td>
+              <td>{{ item.question }}</td>
+              <td>
+                <span *ngIf="item.result"
+                  class="status-badge" [ngClass]="getChecklistResultClass(item.result)">
+                  {{ item.result }}
+                </span>
+                <span *ngIf="!item.result" class="text-muted">—</span>
+              </td>
+              <td><small>{{ item.comment || '—' }}</small></td>
+              <td>
+                <button class="btn btn-sm btn-outline-danger"
+                  (click)="deleteChecklistItem(item.id)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showChecklistModal = false">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showChecklistModal"></div>
+
+<!-- ── Modal Créer Constat ── -->
+<div class="modal fade" [class.show]="showCreateFindingModal"
+     [style.display]="showCreateFindingModal ? 'block' : 'none'" *ngIf="showCreateFindingModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-exclamation-triangle me-2"></i>Nouveau Constat</h5>
+        <button type="button" class="btn-close" (click)="showCreateFindingModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="createFindingForm">
+          <div class="mb-3">
+            <label class="form-label">Campagne *</label>
+            <select class="form-select" formControlName="campaignId">
+              <option value="">-- Sélectionner --</option>
+              <option *ngFor="let c of campaigns" [value]="c.id">{{ c.title }}</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Titre *</label>
+            <input type="text" class="form-control" formControlName="title" placeholder="Titre du constat">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" formControlName="description" rows="2"></textarea>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-4">
+              <label class="form-label">Type *</label>
+              <select class="form-select" formControlName="findingType">
+                <option *ngFor="let t of findingTypes" [value]="t">{{ t }}</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Sévérité *</label>
+              <select class="form-select" formControlName="severity">
+                <option *ngFor="let s of findingSeverities" [value]="s">{{ s }}</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Catégorie</label>
+              <input type="text" class="form-control" formControlName="category">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Preuve</label>
+            <textarea class="form-control" formControlName="evidence" rows="2"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Recommandation</label>
+            <textarea class="form-control" formControlName="recommendation" rows="2"></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showCreateFindingModal = false">Annuler</button>
+        <button type="button" class="btn btn-primary" (click)="submitCreateFinding()"
+          [disabled]="createFindingForm.invalid || loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Créer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showCreateFindingModal"></div>
+
+<!-- ── Modal Éditer Constat ── -->
+<div class="modal fade" [class.show]="showEditFindingModal"
+     [style.display]="showEditFindingModal ? 'block' : 'none'" *ngIf="showEditFindingModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Modifier — {{ selectedFinding?.title }}</h5>
+        <button type="button" class="btn-close" (click)="showEditFindingModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="editFindingForm">
+          <div class="mb-3">
+            <label class="form-label">Titre</label>
+            <input type="text" class="form-control" formControlName="title">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" formControlName="description" rows="2"></textarea>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-4">
+              <label class="form-label">Type</label>
+              <select class="form-select" formControlName="findingType">
+                <option *ngFor="let t of findingTypes" [value]="t">{{ t }}</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Sévérité</label>
+              <select class="form-select" formControlName="severity">
+                <option *ngFor="let s of findingSeverities" [value]="s">{{ s }}</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Catégorie</label>
+              <input type="text" class="form-control" formControlName="category">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Preuve</label>
+            <textarea class="form-control" formControlName="evidence" rows="2"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Recommandation</label>
+            <textarea class="form-control" formControlName="recommendation" rows="2"></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showEditFindingModal = false">Annuler</button>
+        <button type="button" class="btn btn-warning" (click)="submitEditFinding()" [disabled]="loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Modifier
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showEditFindingModal"></div>
+
+<!-- ── Modal Créer Recommandation ── -->
+<div class="modal fade" [class.show]="showCreateRecommendationModal"
+     [style.display]="showCreateRecommendationModal ? 'block' : 'none'" *ngIf="showCreateRecommendationModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-lightbulb me-2"></i>Nouvelle Recommandation</h5>
+        <button type="button" class="btn-close" (click)="showCreateRecommendationModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="createRecommendationForm">
+          <div class="mb-3">
+            <label class="form-label">Campagne *</label>
+            <select class="form-select" formControlName="campaignId">
+              <option value="">-- Sélectionner --</option>
+              <option *ngFor="let c of campaigns" [value]="c.id">{{ c.title }}</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Constat lié</label>
+            <select class="form-select" formControlName="findingId">
+              <option value="">-- Sélectionner --</option>
+              <option *ngFor="let f of findings" [value]="f.id">{{ f.title }}</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Titre *</label>
+            <input type="text" class="form-control" formControlName="title" placeholder="Titre de la recommandation">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" formControlName="description" rows="2"></textarea>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Priorité *</label>
+              <select class="form-select" formControlName="priority">
+                <option *ngFor="let p of recommendationPriorities" [value]="p">{{ p }}</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Assigné à</label>
+              <select class="form-select" formControlName="assigneeId">
+                <option value="">-- Sélectionner --</option>
+                <option *ngFor="let u of users" [value]="u.id">
+                  {{ u.firstname }} {{ u.lastname }}{{ u.id === currentUserId ? ' (moi)' : '' }}
+                </option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Échéance</label>
+            <input type="date" class="form-control" formControlName="dueDate">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showCreateRecommendationModal = false">Annuler</button>
+        <button type="button" class="btn btn-primary" (click)="submitCreateRecommendation()"
+          [disabled]="createRecommendationForm.invalid || loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Créer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showCreateRecommendationModal"></div>
+
+<!-- ── Modal Éditer Recommandation ── -->
+<div class="modal fade" [class.show]="showEditRecommendationModal"
+     [style.display]="showEditRecommendationModal ? 'block' : 'none'" *ngIf="showEditRecommendationModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Modifier — {{ selectedRecommendation?.title }}</h5>
+        <button type="button" class="btn-close" (click)="showEditRecommendationModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="editRecommendationForm">
+          <div class="mb-3">
+            <label class="form-label">Titre</label>
+            <input type="text" class="form-control" formControlName="title">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" formControlName="description" rows="2"></textarea>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Priorité</label>
+              <select class="form-select" formControlName="priority">
+                <option *ngFor="let p of recommendationPriorities" [value]="p">{{ p }}</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Assigné à</label>
+              <select class="form-select" formControlName="assigneeId">
+                <option value="">-- Sélectionner --</option>
+                <option *ngFor="let u of users" [value]="u.id">
+                  {{ u.firstname }} {{ u.lastname }}
+                </option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Échéance</label>
+            <input type="date" class="form-control" formControlName="dueDate">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showEditRecommendationModal = false">Annuler</button>
+        <button type="button" class="btn btn-warning" (click)="submitEditRecommendation()" [disabled]="loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Modifier
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showEditRecommendationModal"></div>

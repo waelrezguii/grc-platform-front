@@ -1,0 +1,439 @@
+<div class="kri-container">
+
+  <!-- Header -->
+  <div class="page-header d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="mb-0">Indicateurs Clés de Risque (KRI)</h2>
+      <p class="text-muted mb-0">{{ totalElements }} indicateur(s) enregistré(s)</p>
+    </div>
+    <button class="btn btn-primary" (click)="openCreate()">
+      <i class="bi bi-plus-circle me-2"></i>Nouveau KRI
+    </button>
+  </div>
+
+  <!-- Alerts -->
+  <div *ngIf="successMessage" class="alert alert-success">
+    <i class="bi bi-check-circle me-2"></i>{{ successMessage }}
+  </div>
+  <div *ngIf="error" class="alert alert-danger alert-dismissible">
+    <i class="bi bi-exclamation-triangle me-2"></i>{{ error }}
+    <button type="button" class="btn-close" (click)="error = ''"></button>
+  </div>
+
+  <!-- Summary KPIs -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="kpi-card">
+        <div class="kpi-icon bg-success-light">
+          <i class="bi bi-check-circle-fill"></i>
+        </div>
+        <div class="kpi-content">
+          <h2 class="kpi-value text-success">{{ summary.NORMAL || 0 }}</h2>
+          <p class="kpi-label">Normal</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="kpi-card">
+        <div class="kpi-icon bg-warning-light">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+        </div>
+        <div class="kpi-content">
+          <h2 class="kpi-value text-warning">{{ summary.WARNING || 0 }}</h2>
+          <p class="kpi-label">Avertissement</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="kpi-card">
+        <div class="kpi-icon bg-danger-light">
+          <i class="bi bi-fire"></i>
+        </div>
+        <div class="kpi-content">
+          <h2 class="kpi-value text-danger">{{ summary.BREACH || 0 }}</h2>
+          <p class="kpi-label">Seuil dépassé</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="activeTab === 'all'" (click)="setTab('all')">
+        <i class="bi bi-list-ul me-1"></i>Tous les KRIs
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="activeTab === 'breached'" (click)="setTab('breached')">
+        <i class="bi bi-exclamation-octagon me-1"></i>
+        En breach
+        <span *ngIf="breached.length > 0" class="badge bg-danger ms-1">{{ breached.length }}</span>
+      </button>
+    </li>
+  </ul>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="d-flex justify-content-center my-5">
+    <div class="spinner-border text-primary" role="status"></div>
+  </div>
+
+  <!-- Tab: Tous -->
+  <div *ngIf="!loading && activeTab === 'all'" class="dashboard-card">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Nom</th>
+            <th>Catégorie</th>
+            <th>Valeur actuelle</th>
+            <th>Seuil Warning</th>
+            <th>Seuil Breach</th>
+            <th>Direction</th>
+            <th>Progression</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let kri of kris">
+            <td class="fw-medium">{{ kri.name }}</td>
+            <td><small>{{ kri.category?.name || '—' }}</small></td>
+            <td>
+              <strong>{{ kri.currentValue ?? '—' }}</strong>
+              <small *ngIf="kri.unit" class="text-muted ms-1">{{ kri.unit }}</small>
+            </td>
+            <td><small class="text-warning">{{ kri.warningThreshold }}</small></td>
+            <td><small class="text-danger">{{ kri.breachThreshold }}</small></td>
+            <td><small>{{ kri.thresholdDirection }}</small></td>
+            <td style="min-width: 120px;">
+              <div class="d-flex align-items-center gap-2">
+                <div class="progress flex-grow-1" style="height: 6px;">
+                  <div class="progress-bar"
+                    [style.width.%]="getProgressPct(kri)"
+                    [style.background-color]="getProgressColor(kri)">
+                  </div>
+                </div>
+                <small class="text-muted">{{ getProgressPct(kri) }}%</small>
+              </div>
+            </td>
+            <td>
+              <span class="status-badge" [ngClass]="getStatusClass(kri.status || 'NORMAL')">
+                {{ kri.status || 'NORMAL' }}
+              </span>
+            </td>
+            <td>
+              <div class="d-flex gap-1 flex-wrap">
+                <button class="btn btn-sm btn-outline-primary"
+                  (click)="openUpdateValue(kri)" title="Mettre à jour la valeur">
+                  <i class="bi bi-graph-up-arrow"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-secondary"
+                  (click)="openHistory(kri)" title="Historique">
+                  <i class="bi bi-clock-history"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-warning"
+                  (click)="openEdit(kri)" title="Modifier">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger"
+                  (click)="deleteKri(kri.id)" title="Supprimer">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="kris.length === 0">
+            <td colspan="9" class="text-center text-muted py-4">
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+              Aucun KRI trouvé
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Tab: Breached -->
+  <div *ngIf="!loading && activeTab === 'breached'" class="dashboard-card">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Nom</th>
+            <th>Catégorie</th>
+            <th>Valeur actuelle</th>
+            <th>Seuil Breach</th>
+            <th>Unité</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let kri of breached" class="breach-row">
+            <td class="fw-medium">
+              <i class="bi bi-exclamation-octagon text-danger me-2"></i>
+              {{ kri.name }}
+            </td>
+            <td><small>{{ kri.category?.name || '—' }}</small></td>
+            <td>
+              <strong class="text-danger">{{ kri.currentValue ?? '—' }}</strong>
+            </td>
+            <td><small>{{ kri.breachThreshold }}</small></td>
+            <td><small>{{ kri.unit || '—' }}</small></td>
+            <td>
+              <button class="btn btn-sm btn-outline-primary"
+                (click)="openUpdateValue(kri)" title="Mettre à jour">
+                <i class="bi bi-graph-up-arrow"></i>
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="breached.length === 0">
+            <td colspan="6" class="text-center text-muted py-4">
+              <i class="bi bi-check-circle fs-3 d-block mb-2 text-success"></i>
+              Aucun KRI en breach
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Modal Créer ──────────────────────────────────── -->
+<div class="modal fade" [class.show]="showCreateModal"
+     [style.display]="showCreateModal ? 'block' : 'none'" *ngIf="showCreateModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-speedometer2 me-2"></i>Nouveau KRI
+        </h5>
+        <button type="button" class="btn-close" (click)="showCreateModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="createForm">
+          <div class="mb-3">
+            <label class="form-label">Nom *</label>
+            <input type="text" class="form-control" formControlName="name"
+              placeholder="Nom du KRI">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" formControlName="description" rows="2"></textarea>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Catégorie</label>
+              <select class="form-select" formControlName="categoryId">
+                <option value="">-- Sélectionner --</option>
+                <option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Unité</label>
+              <input type="text" class="form-control" formControlName="unit"
+                placeholder="%, ms, nombre...">
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-4">
+              <label class="form-label">Seuil Warning *</label>
+              <input type="number" class="form-control" formControlName="warningThreshold"
+                placeholder="ex: 70">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Seuil Breach *</label>
+              <input type="number" class="form-control" formControlName="breachThreshold"
+                placeholder="ex: 90">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Direction *</label>
+              <select class="form-select" formControlName="thresholdDirection">
+                <option *ngFor="let d of thresholdDirections" [value]="d">{{ d }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Type d'entité liée</label>
+              <select class="form-select" formControlName="linkedEntityType">
+                <option value="">-- Sélectionner --</option>
+                <option *ngFor="let t of linkedEntityTypes" [value]="t">{{ t }}</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">ID entité liée</label>
+              <input type="text" class="form-control" formControlName="linkedEntityId"
+                placeholder="UUID de l'entité">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Valeur initiale</label>
+            <input type="number" class="form-control" formControlName="currentValue"
+              placeholder="Valeur actuelle">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showCreateModal = false">Annuler</button>
+        <button type="button" class="btn btn-primary" (click)="submitCreate()"
+          [disabled]="createForm.invalid || loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
+          Créer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showCreateModal"></div>
+
+<!-- ── Modal Éditer ──────────────────────────────────── -->
+<div class="modal fade" [class.show]="showEditModal"
+     [style.display]="showEditModal ? 'block' : 'none'" *ngIf="showEditModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-pencil me-2"></i>Modifier — {{ selectedKri?.name }}
+        </h5>
+        <button type="button" class="btn-close" (click)="showEditModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="editForm">
+          <div class="mb-3">
+            <label class="form-label">Nom</label>
+            <input type="text" class="form-control" formControlName="name">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" formControlName="description" rows="2"></textarea>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Catégorie</label>
+              <select class="form-select" formControlName="categoryId">
+                <option value="">-- Sélectionner --</option>
+                <option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Unité</label>
+              <input type="text" class="form-control" formControlName="unit">
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-4">
+              <label class="form-label">Seuil Warning</label>
+              <input type="number" class="form-control" formControlName="warningThreshold">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Seuil Breach</label>
+              <input type="number" class="form-control" formControlName="breachThreshold">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Direction</label>
+              <select class="form-select" formControlName="thresholdDirection">
+                <option *ngFor="let d of thresholdDirections" [value]="d">{{ d }}</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showEditModal = false">Annuler</button>
+        <button type="button" class="btn btn-warning" (click)="submitEdit()" [disabled]="loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
+          Modifier
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showEditModal"></div>
+
+<!-- ── Modal Mettre à jour valeur ──────────────────────────────────── -->
+<div class="modal fade" [class.show]="showUpdateValueModal"
+     [style.display]="showUpdateValueModal ? 'block' : 'none'" *ngIf="showUpdateValueModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-graph-up-arrow me-2"></i>Mettre à jour — {{ selectedKri?.name }}
+        </h5>
+        <button type="button" class="btn-close" (click)="showUpdateValueModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <div class="kri-info-box mb-3">
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted">Valeur actuelle</span>
+            <strong>{{ selectedKri?.currentValue ?? '—' }} {{ selectedKri?.unit }}</strong>
+          </div>
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted">Seuil Warning</span>
+            <strong class="text-warning">{{ selectedKri?.warningThreshold }}</strong>
+          </div>
+          <div class="d-flex justify-content-between">
+            <span class="text-muted">Seuil Breach</span>
+            <strong class="text-danger">{{ selectedKri?.breachThreshold }}</strong>
+          </div>
+        </div>
+        <form [formGroup]="valueForm">
+          <div class="mb-3">
+            <label class="form-label">Nouvelle valeur *</label>
+            <input type="number" class="form-control" formControlName="value"
+              placeholder="Entrer la nouvelle valeur">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showUpdateValueModal = false">Annuler</button>
+        <button type="button" class="btn btn-primary" (click)="submitUpdateValue()"
+          [disabled]="valueForm.invalid || loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
+          Mettre à jour
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showUpdateValueModal"></div>
+
+<!-- ── Modal Historique ──────────────────────────────────── -->
+<div class="modal fade" [class.show]="showHistoryModal"
+     [style.display]="showHistoryModal ? 'block' : 'none'" *ngIf="showHistoryModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-clock-history me-2"></i>Historique — {{ selectedKri?.name }}
+        </h5>
+        <button type="button" class="btn-close" (click)="showHistoryModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <div *ngIf="history.length === 0" class="text-center text-muted py-4">
+          <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+          Aucun historique disponible
+        </div>
+        <table *ngIf="history.length > 0" class="table table-sm">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Résumé</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let h of history">
+              <td><small>{{ h.createdAt | date:'dd/MM/yyyy HH:mm' }}</small></td>
+              <td><small>{{ h.changeSummary }}</small></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showHistoryModal = false">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showHistoryModal"></div>

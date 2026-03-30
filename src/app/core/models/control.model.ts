@@ -1,51 +1,40 @@
-import { Risk } from './risk.model';
-import { Control } from './shared-interfaces';
-
-export enum EffectivenessLevel {
-  EFFECTIVE = 'EFFECTIVE',
-  INSUFFICIENT = 'INSUFFICIENT',
-  NON_EXISTENT = 'NON_EXISTENT'
+export interface ControlCategory {
+  id: string;
+  name: string;
+  description?: string;
 }
 
-export enum ControlTiming {
-  PREVENTIVE = 'PREVENTIVE',
-  DETECTIVE = 'DETECTIVE',
-  CORRECTIVE = 'CORRECTIVE'
+export interface ControlType {
+  id: string;
+  name: string;
+  description?: string;
 }
 
-export enum ControlType {
-  MANUAL = 'MANUAL',
-  SEMI_AUTOMATIC = 'SEMI_AUTOMATIC',
-  AUTOMATIC = 'AUTOMATIC'
+export interface Control {
+  id: string;
+  isoReference?: string;
+  title: string;
+  description?: string;
+  category?: ControlCategory;
+  categoryId?: string;
+  type?: ControlType;
+  typeId?: string;
+  effectiveness?: string;
+  status?: string;
+  assetId?: string;
+  scenarioId?: string;
+  nextReviewDate?: string;
+  lastReviewDate?: string;
+  implementationNotes?: string;
+  evidenceUrl?: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
-export enum PerformanceLevel {
-  PERFORMING = 'PERFORMING',
-  PARTIALLY_PERFORMING = 'PARTIALLY_PERFORMING',
-  NON_PERFORMING = 'NON_PERFORMING'
+export interface ControlPage {
+  content: Control[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
 }
-
-/**
- * Control interface
- */
-export type { Control } from './shared-interfaces';
-
-export interface ControlTestResult {
-  testedBy: string;
-  testResult: string;
-  nextTestDate?: string;
-}
-
-export interface ControlStatistics {
-  effective: number;
-  insufficient: number;
-  nonExistent: number;
-  total: number;
-}
-
-export interface ControlTypeStatistics {
-  manual: number;
-  semiAutomatic: number;
-  automatic: number;
-  total: number;
-} 

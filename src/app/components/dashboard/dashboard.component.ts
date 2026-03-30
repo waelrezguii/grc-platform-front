@@ -4,10 +4,15 @@ import { TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../../core/services/auth.service';
 import { DashboardService } from '../../core/services/dashboard.service';
 import { RiskSummary } from '../../core/models/dashboard.model';
-import { Chart, ChartConfiguration, ChartData, ChartType, registerables } from 'chart.js';
+import { Chart, registerables } from 'chart.js';
 
-// Register Chart.js components
 Chart.register(...registerables);
+
+// Pre-computed matrix row type — built once, never recalculated
+interface MatrixRow {
+  likelihood: number;
+  cells: { key: string; score: number; items: any[]; bg: string; border: string; scoreColor: string }[];
+}
 
 @Component({
   selector: 'app-dashboard',
@@ -18,44 +23,40 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
   loading = false;
   riskSummary: RiskSummary | null = null;
   error = '';
-  
-  // Chart objects
-  categoryChart: any = null;
-  statusChart: any = null;
-  trendChart: any = null;
+
+  categoryChart: Chart | null = null;
+  statusChart: Chart | null = null;
+  trendChart: Chart | null = null;
   chartsInitialized = false;
-  
-  // Power BI theme colors
-  powerBIColors = [
-    '#01B8AA', // Teal
-    '#374649', // Dark Gray
-    '#FD625E', // Red
-    '#F2C80F', // Yellow
-    '#5F6B6D', // Medium Gray
-    '#8AD4EB', // Light Blue
-    '#FE9666', // Orange
-    '#A66999', // Purple
-    '#3599B8', // Blue
-    '#DFBFBF'  // Light Brown
-  ];
-  
-  // Category colors using Power BI theme
-  categoryColors: { [key: string]: string } = {
-    'STRATEGIC': this.powerBIColors[0],
-    'OPERATIONAL': this.powerBIColors[2],
-    'FINANCIAL': this.powerBIColors[3],
-    'COMPLIANCE': this.powerBIColors[6],
-    'TECHNOLOGICAL': this.powerBIColors[7],
-    'UNKNOWN': this.powerBIColors[4]
+
+  // ── Pre-computed matrix (set once after data loads, never in template) ────
+  matrixRows: MatrixRow[] = [];
+
+  // ── Color maps ────────────────────────────────────────────────────────────
+  readonly riskLevelColors: Record<string, string> = {
+    CRITICAL: '#ef4444',
+    HIGH:     '#f97316',
+    MEDIUM:   '#f59e0b',
+    LOW:      '#22c55e',
+    UNKNOWN:  '#64748b',
   };
-  
-  // Status colors using Power BI theme
-  statusColors: { [key: string]: string } = {
-    'OPEN': this.powerBIColors[2],         // Red
-    'IN_TREATMENT': this.powerBIColors[3], // Yellow
-    'MITIGATED': this.powerBIColors[0],    // Teal
-    'ACCEPTED': this.powerBIColors[8],     // Blue
-    'CLOSED': this.powerBIColors[4]        // Gray
+
+  readonly statusColorMap: Record<string, string> = {
+    OPEN:        '#ef4444',
+    VALIDATED:   '#009688',
+    IN_PROGRESS: '#f59e0b',
+    MITIGATED:   '#22c55e',
+    ACCEPTED:    '#3b82f6',
+    CLOSED:      '#64748b',
+    TRANSFERRED: '#8b5cf6',
+  };
+
+  readonly strategyColorMap: Record<string, string> = {
+    REDUCE:    '#009688',
+    ACCEPT:    '#3b82f6',
+    TRANSFER:  '#8b5cf6',
+    AVOID:     '#ef4444',
+    MITIGATE:  '#22c55e',
   };
 
   constructor(
@@ -63,154 +64,140 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
     public authService: AuthService,
     private router: Router,
     private translate: TranslateService
-  ) {
-    console.log('Dashboard component initialized');
-  }
+  ) {}
 
-  ngOnInit(): void {
-    console.log('Dashboard component ngOnInit');
-    this.loadData();
-  }
-  
+  ngOnInit(): void { this.loadData(); }
+
   ngAfterViewInit(): void {
-    console.log('Dashboard component ngAfterViewInit');
-    // If data was loaded before view was initialized, create charts now
     if (this.riskSummary && !this.chartsInitialized) {
-      setTimeout(() => this.initCharts(), 500);
+      setTimeout(() => this.initCharts(), 300);
     }
-  }
-  
-  ngOnDestroy(): void {
-    // Clean up charts when component is destroyed
-    this.destroyCharts();
-  }
-  
-  destroyCharts(): void {
-    if (this.categoryChart) {
-      this.categoryChart.destroy();
-      this.categoryChart = null;
-    }
-    
-    if (this.statusChart) {
-      this.statusChart.destroy();
-      this.statusChart = null;
-    }
-    
-    if (this.trendChart) {
-      this.trendChart.destroy();
-      this.trendChart = null;
-    }
-    
-    this.chartsInitialized = false;
   }
 
+  ngOnDestroy(): void { this.destroyCharts(); }
+
+  // ── Load ──────────────────────────────────────────────────────────────────
   loadData(): void {
-    console.log('Loading dashboard data');
     this.loading = true;
     this.error = '';
-
     this.dashboardService.getSummary().subscribe({
       next: (summary) => {
         this.riskSummary = summary;
         this.loading = false;
-        setTimeout(() => {
-          if (document.getElementById('categoryChart')) {
-            this.initCharts();
-          }
-        }, 500);
+        this.buildMatrix();           // runs once
+        setTimeout(() => this.initCharts(), 300);
       },
-      error: (err) => {
-        console.error('Error loading dashboard data', err);
-        this.error = 'Failed to load dashboard data';
+      error: () => {
+        this.error = 'Failed to load dashboard data.';
         this.loading = false;
       }
     });
   }
 
-  // Initialize charts
-  initCharts(): void {
-    console.log('Initializing charts');
-    if (!this.riskSummary) {
-      console.error('Cannot initialize charts: No risk summary data available');
-      return;
+  // ── Matrix — computed once, stored as a plain array ───────────────────────
+  private buildMatrix(): void {
+    const riskMatrix = (this.riskSummary as any)?.riskMatrix ?? {};
+    const rows: MatrixRow[] = [];
+
+    for (let l = 4; l >= 1; l--) {
+      const cells = [1, 2, 3, 4].map(i => {
+        const key = `${l}x${i}`;
+        const score = l * i;
+        const items: any[] = riskMatrix[key] ?? [];
+        return {
+          key,
+          score,
+          items,
+          bg:         this.scoreBg(score),
+          border:     this.scoreBorder(score),
+          scoreColor: this.scoreColor(score),
+        };
+      });
+      rows.push({ likelihood: l, cells });
     }
-    
-    // First destroy any existing charts
+
+    this.matrixRows = rows;
+  }
+
+  private scoreBg(score: number): string {
+    if (score >= 12) return 'rgba(239,68,68,0.22)';
+    if (score >= 8)  return 'rgba(249,115,22,0.2)';
+    if (score >= 4)  return 'rgba(245,158,11,0.18)';
+    return 'rgba(34,197,94,0.13)';
+  }
+
+  private scoreBorder(score: number): string {
+    if (score >= 12) return 'rgba(239,68,68,0.45)';
+    if (score >= 8)  return 'rgba(249,115,22,0.4)';
+    if (score >= 4)  return 'rgba(245,158,11,0.38)';
+    return 'rgba(34,197,94,0.32)';
+  }
+
+  private scoreColor(score: number): string {
+    if (score >= 12) return '#ef4444';
+    if (score >= 8)  return '#f97316';
+    if (score >= 4)  return '#f59e0b';
+    return '#22c55e';
+  }
+
+  // ── Charts ────────────────────────────────────────────────────────────────
+  destroyCharts(): void {
+    [this.categoryChart, this.statusChart, this.trendChart].forEach(c => c?.destroy());
+    this.categoryChart = this.statusChart = this.trendChart = null;
+    this.chartsInitialized = false;
+  }
+
+  initCharts(): void {
+    if (!this.riskSummary) return;
     this.destroyCharts();
-    
     try {
-      // Set up chart configurations
       this.setupCategoryChart();
       this.setupStatusChart();
       this.setupTrendChart();
-      
       this.chartsInitialized = true;
-      console.log('Charts initialized successfully');
-    } catch (error) {
-      console.error('Error initializing charts:', error);
-      this.error = 'Failed to initialize charts';
+    } catch (e) {
+      console.error('Chart init error', e);
     }
   }
-  
+
+  private tooltipDefaults() {
+    return {
+      backgroundColor: 'rgba(15,20,30,0.95)',
+      titleColor: '#e2e8f0',
+      bodyColor: '#94a3b8',
+      borderColor: 'rgba(0,150,136,0.4)',
+      borderWidth: 1,
+      padding: 12,
+      boxPadding: 5,
+    };
+  }
+
   setupCategoryChart(): void {
-    console.log('Setting up category chart');
-    const categoryCtx = document.getElementById('categoryChart') as HTMLCanvasElement;
-    if (!categoryCtx) {
-      console.error('Category chart element not found');
-      return;
-    }
-    
-    // Get category colors and prepare chart data from byRawRiskLevel
-    const riskLevelEntries = Object.entries(this.riskSummary?.byRawRiskLevel || {});
-    const labels = riskLevelEntries.map(([label]) => label);
-    const data = riskLevelEntries.map(([, count]) => count);
-    const colors = labels.map((label: string) => this.getCategoryColor(label));
-    
-    // Create pie chart with Power BI styling
-    this.categoryChart = new Chart(categoryCtx, {
+    const ctx = document.getElementById('categoryChart') as HTMLCanvasElement;
+    if (!ctx) return;
+    const entries = Object.entries(this.riskSummary!.byRawRiskLevel ?? {});
+    const labels = entries.map(([k]) => k);
+    const data   = entries.map(([, v]) => v as number);
+    const colors = labels.map(l => this.riskLevelColors[l] ?? '#64748b');
+
+    this.categoryChart = new Chart(ctx, {
       type: 'pie',
       data: {
-        labels: labels,
-        datasets: [{
-          data: data,
-          backgroundColor: colors,
-          borderColor: '#ffffff',
-          borderWidth: 1,
-          hoverOffset: 8
-        }]
+        labels,
+        datasets: [{ data, backgroundColor: colors, borderColor: 'rgba(15,20,30,0.8)', borderWidth: 2, hoverOffset: 10 }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        layout: {
-          padding: 10
-        },
         plugins: {
-          legend: {
-            display: false
-          },
+          legend: { display: false },
           tooltip: {
-            backgroundColor: 'rgba(0, 0, 0, 0.8)',  // Dark background
-            titleColor: '#ffffff',  // White text
-            bodyColor: '#ffffff',   // White text
-            titleFont: {
-              size: 13,
-              weight: 'bold'
-            },
-            bodyFont: {
-              size: 12
-            },
-            padding: 10,
-            borderColor: 'rgba(0, 150, 136, 0.5)',  // Cyber green border
-            borderWidth: 1,
-            boxPadding: 5,
+            ...this.tooltipDefaults(),
             callbacks: {
-              label: function(context) {
-                const label = context.label || '';
-                const value = context.raw as number;
-                const total = context.dataset.data.reduce((a: number, b: number) => a + b, 0) as number;
-                const percentage = Math.round((value / total) * 100);
-                return `${label}: ${value} (${percentage}%)`;
+              label: (ctx) => {
+                const total = (ctx.dataset.data as number[]).reduce((a, b) => a + b, 0);
+                const pct = total ? Math.round((ctx.raw as number) / total * 100) : 0;
+                return ` ${ctx.label}: ${ctx.raw} (${pct}%)`;
               }
             }
           }
@@ -218,69 +205,34 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
       }
     });
   }
-  
+
   setupStatusChart(): void {
-    console.log('Setting up status chart');
-    const statusCtx = document.getElementById('statusChart') as HTMLCanvasElement;
-    if (!statusCtx) {
-      console.error('Status chart element not found');
-      return;
-    }
-    
-    // Prepare status chart data from byScenarioStatus
-    const statusEntries = Object.entries(this.riskSummary?.byScenarioStatus || {});
-    const labels = statusEntries.map(([label]) => label);
-    const data = statusEntries.map(([, count]) => count);
-    const colors = labels.map((status: string) => this.getStatusColor(status));
-    
-    // Create doughnut chart with Power BI styling
-    this.statusChart = new Chart(statusCtx, {
+    const ctx = document.getElementById('statusChart') as HTMLCanvasElement;
+    if (!ctx) return;
+    const entries = Object.entries(this.riskSummary!.byScenarioStatus ?? {});
+    const labels = entries.map(([k]) => k);
+    const data   = entries.map(([, v]) => v as number);
+    const colors = labels.map(l => this.statusColorMap[l] ?? '#64748b');
+
+    this.statusChart = new Chart(ctx, {
       type: 'doughnut',
       data: {
-        labels: labels,
-        datasets: [{
-          data: data,
-          backgroundColor: colors,
-          borderColor: '#ffffff',
-          borderWidth: 1,
-          hoverOffset: 8,
-          borderRadius: 2,
-          spacing: 1
-        }]
+        labels,
+        datasets: [{ data, backgroundColor: colors, borderColor: 'rgba(15,20,30,0.8)', borderWidth: 2, hoverOffset: 8, spacing: 2 }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        cutout: '65%',
-        layout: {
-          padding: 10
-        },
+        cutout: '68%',
         plugins: {
-          legend: {
-            display: false
-          },
+          legend: { display: false },
           tooltip: {
-            backgroundColor: 'rgba(0, 0, 0, 0.8)',  // Dark background
-            titleColor: '#ffffff',  // White text
-            bodyColor: '#ffffff',   // White text
-            titleFont: {
-              size: 13,
-              weight: 'bold'
-            },
-            bodyFont: {
-              size: 12
-            },
-            padding: 10,
-            borderColor: 'rgba(0, 150, 136, 0.5)',  // Cyber green border
-            borderWidth: 1,
-            boxPadding: 5,
+            ...this.tooltipDefaults(),
             callbacks: {
-              label: function(context) {
-                const label = context.label || '';
-                const value = context.raw as number;
-                const total = context.dataset.data.reduce((a: number, b: number) => a + b, 0) as number;
-                const percentage = Math.round((value / total) * 100);
-                return `${label}: ${value} (${percentage}%)`;
+              label: (ctx) => {
+                const total = (ctx.dataset.data as number[]).reduce((a, b) => a + b, 0);
+                const pct = total ? Math.round((ctx.raw as number) / total * 100) : 0;
+                return ` ${ctx.label}: ${ctx.raw} (${pct}%)`;
               }
             }
           }
@@ -288,130 +240,62 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
       }
     });
   }
-  
+
   setupTrendChart(): void {
-    console.log('Setting up trend chart');
-    const trendCtx = document.getElementById('trendChart') as HTMLCanvasElement;
-    if (!trendCtx) {
-      console.error('Trend chart element not found');
-      return;
-    }
-    
-    // Prepare treatment strategy chart data from byTreatmentStrategy
-    const treatmentEntries = Object.entries(this.riskSummary?.byTreatmentStrategy || {});
-    const labels = treatmentEntries.map(([label]) => label);
-    const data = treatmentEntries.map(([, count]) => count);
-    
-    // Create line chart with Power BI styling
-    this.trendChart = new Chart(trendCtx, {
-      type: 'line',
+    const ctx = document.getElementById('trendChart') as HTMLCanvasElement;
+    if (!ctx) return;
+    const entries = Object.entries(this.riskSummary!.byTreatmentStrategy ?? {});
+    const labels = entries.map(([k]) => k);
+    const data   = entries.map(([, v]) => v as number);
+    const colors = labels.map(l => this.strategyColorMap[l] ?? '#009688');
+
+    this.trendChart = new Chart(ctx, {
+      type: 'bar',
       data: {
-        labels: labels,
+        labels,
         datasets: [{
-          label: 'Total des risques',
-          data: data,
-          fill: true,
-          backgroundColor: 'rgba(1, 184, 170, 0.1)', // Using Power BI teal color
-          borderColor: this.powerBIColors[0],        // Teal
-          tension: 0.3,
-          pointBackgroundColor: '#fff',
-          pointBorderColor: this.powerBIColors[0],
-          pointBorderWidth: 2,
-          pointRadius: 3,
-          pointHoverRadius: 5
+          label: 'Scénarios',
+          data,
+          backgroundColor: colors.map(c => c + 'bb'),
+          borderColor: colors,
+          borderWidth: 2,
+          borderRadius: 8,
+          borderSkipped: false,
         }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        layout: {
-          padding: {
-            top: 10,
-            right: 20,
-            bottom: 10,
-            left: 10
-          }
-        },
         plugins: {
-          legend: {
-            display: false
-          },
-          tooltip: {
-            backgroundColor: 'rgba(0, 0, 0, 0.8)',  // Dark background
-            titleColor: '#ffffff',  // White text
-            bodyColor: '#ffffff',   // White text
-            titleFont: {
-              size: 13,
-              weight: 'bold'
-            },
-            bodyFont: {
-              size: 12
-            },
-            padding: 10,
-            borderColor: 'rgba(0, 150, 136, 0.5)',  // Cyber green border
-            borderWidth: 1,
-            boxPadding: 5
-          }
+          legend: { display: false },
+          tooltip: { ...this.tooltipDefaults() }
         },
         scales: {
           x: {
-            grid: {
-              display: false
-            },
-            ticks: {
-              color: '#ffffff',  // White text for dark theme
-              font: {
-                size: 11
-              },
-              maxRotation: 0,
-              autoSkip: true,
-              maxTicksLimit: 6
-            }
+            grid: { display: false },
+            ticks: { color: '#94a3b8', font: { size: 11 } },
+            border: { color: 'rgba(255,255,255,0.08)' }
           },
           y: {
             beginAtZero: true,
-            grid: {
-              color: 'rgba(0, 150, 136, 0.1)'  // Cyber green grid lines
-            },
-            ticks: {
-              color: '#ffffff',  // White text for dark theme
-              font: {
-                size: 11
-              },
-              precision: 0
-            }
+            grid: { color: 'rgba(0,150,136,0.08)' },
+            ticks: { color: '#94a3b8', font: { size: 11 }, precision: 0 },
+            border: { color: 'rgba(255,255,255,0.08)' }
           }
         }
       }
     });
   }
-  
-  // Method to get category color
-  getCategoryColor(category: string): string {
-    return this.categoryColors[category] || this.powerBIColors[4]; // Default to gray
-  }
-  
-  // Method to get status color
-  getStatusColor(status: string): string {
-    return this.statusColors[status] || this.powerBIColors[4]; // Default to gray
-  }
-  
-  // Method to get risk level color
-  getRiskLevelColor(level: number): string {
-    switch(level) {
-      case 1: return this.powerBIColors[0]; // Teal
-      case 2: return this.powerBIColors[6]; // Orange
-      case 3: return this.powerBIColors[3]; // Yellow
-      case 4: return this.powerBIColors[2]; // Red
-      case 5: return '#d32f2f';            // Dark Red
-      default: return this.powerBIColors[0]; // Default Teal
-    }
-  }
-  
-  // Format date
-  formatDate(dateString: string): string {
-    if (!dateString) return '';
-    const date = new Date(dateString);
-    return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+  // ── Color helpers (called from template — return cached map values only) ──
+  getCategoryColor(level: string): string  { return this.riskLevelColors[level]  ?? '#64748b'; }
+  getStatusColor(status: string): string   { return this.statusColorMap[status]   ?? '#64748b'; }
+  getRiskLevelColor(level: string): string { return this.riskLevelColors[level]   ?? '#64748b'; }
+  getRiskLevelBg(level: string): string    { return (this.riskLevelColors[level]  ?? '#64748b') + '22'; }
+  getStatusBg(status: string): string      { return (this.statusColorMap[status]  ?? '#64748b') + '22'; }
+
+  formatDate(d: string): string {
+    if (!d) return '';
+    return new Date(d).toLocaleDateString();
   }
 }
