@@ -33,10 +33,9 @@
           <tr>
             <th>Nom</th>
             <th>Type</th>
-            <th>Origine</th>
-            <th>Fréquence</th>
             <th>Sévérité</th>
             <th>Statut</th>
+            <th>Prochaine revue</th>
             <th>Actions</th>
           </tr>
         </thead>
@@ -44,12 +43,6 @@
           <tr *ngFor="let threat of threats">
             <td class="fw-medium">{{ threat.name }}</td>
             <td><small>{{ threat.type || '—' }}</small></td>
-            <td><small>{{ threat.origin }}</small></td>
-            <td>
-              <span class="risk-badge" [ngClass]="getFrequencyClass(threat.frequency)">
-                {{ threat.frequency }}
-              </span>
-            </td>
             <td>
               <span class="risk-badge" [ngClass]="getSeverityClass(threat.severity)">
                 {{ threat.severity }}
@@ -61,10 +54,25 @@
               </span>
             </td>
             <td>
+              <span *ngIf="threat.nextReviewDue"
+                class="badge"
+                [ngClass]="isOverdue(threat.nextReviewDue) ? 'bg-danger' : 'bg-secondary'">
+                <i class="bi bi-calendar me-1"></i>{{ threat.nextReviewDue | date:'dd/MM/yyyy' }}
+              </span>
+              <span *ngIf="!threat.nextReviewDue" class="text-muted small">—</span>
+            </td>
+            <td>
               <div class="d-flex gap-1">
+                <button class="btn btn-sm btn-outline-info" (click)="openDetail(threat)" title="Détail">
+                  <i class="bi bi-eye"></i>
+                </button>
                 <button class="btn btn-sm btn-outline-success" (click)="validate(threat.id)"
                   title="Valider" *ngIf="threat.status !== 'VALIDATED'">
                   <i class="bi bi-check-lg"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-warning" (click)="openReview(threat)"
+                  title="Revue" *ngIf="threat.status === 'VALIDATED'">
+                  <i class="bi bi-arrow-repeat"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-warning" (click)="openEdit(threat)" title="Modifier">
                   <i class="bi bi-pencil"></i>
@@ -76,7 +84,7 @@
             </td>
           </tr>
           <tr *ngIf="threats.length === 0">
-            <td colspan="7" class="text-center text-muted py-4">
+            <td colspan="6" class="text-center text-muted py-4">
               <i class="bi bi-inbox fs-3 d-block mb-2"></i>
               Aucune menace trouvée
             </td>
@@ -136,6 +144,18 @@
               <option *ngFor="let s of severities" [value]="s">{{ s }}</option>
             </select>
           </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Motivation</label>
+              <textarea class="form-control" formControlName="motivation" rows="2"
+                placeholder="Motivation de la menace..."></textarea>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Objectifs</label>
+              <textarea class="form-control" formControlName="objectives" rows="2"
+                placeholder="Objectifs visés..."></textarea>
+            </div>
+          </div>
           <div class="mb-3">
             <label class="form-label">Vecteurs</label>
             <textarea class="form-control" formControlName="vectors" rows="2"
@@ -144,6 +164,22 @@
           <div class="mb-3">
             <label class="form-label">Facteurs aggravants</label>
             <textarea class="form-control" formControlName="aggravatingFactors" rows="2"></textarea>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Actifs liés</label>
+              <select class="form-select" multiple formControlName="assetIds" size="5">
+                <option *ngFor="let a of assets" [value]="a.id">{{ a.name }}</option>
+              </select>
+              <div class="form-text">Ctrl+clic pour sélection multiple</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Vulnérabilités liées</label>
+              <select class="form-select" multiple formControlName="vulnerabilityIds" size="5">
+                <option *ngFor="let v of vulnerabilities" [value]="v.id">{{ v.title }}</option>
+              </select>
+              <div class="form-text">Ctrl+clic pour sélection multiple</div>
+            </div>
           </div>
         </form>
       </div>
@@ -208,6 +244,16 @@
               <option *ngFor="let s of severities" [value]="s">{{ s }}</option>
             </select>
           </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Motivation</label>
+              <textarea class="form-control" formControlName="motivation" rows="2"></textarea>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Objectifs</label>
+              <textarea class="form-control" formControlName="objectives" rows="2"></textarea>
+            </div>
+          </div>
           <div class="mb-3">
             <label class="form-label">Vecteurs</label>
             <textarea class="form-control" formControlName="vectors" rows="2"></textarea>
@@ -215,6 +261,22 @@
           <div class="mb-3">
             <label class="form-label">Facteurs aggravants</label>
             <textarea class="form-control" formControlName="aggravatingFactors" rows="2"></textarea>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Actifs liés</label>
+              <select class="form-select" multiple formControlName="assetIds" size="5">
+                <option *ngFor="let a of assets" [value]="a.id">{{ a.name }}</option>
+              </select>
+              <div class="form-text">Ctrl+clic pour sélection multiple</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Vulnérabilités liées</label>
+              <select class="form-select" multiple formControlName="vulnerabilityIds" size="5">
+                <option *ngFor="let v of vulnerabilities" [value]="v.id">{{ v.title }}</option>
+              </select>
+              <div class="form-text">Ctrl+clic pour sélection multiple</div>
+            </div>
           </div>
         </form>
       </div>
@@ -229,3 +291,158 @@
   </div>
 </div>
 <div class="modal-backdrop fade show" *ngIf="showEditModal"></div>
+
+<!-- ── Modal Détail ──────────────────────────────────── -->
+<div class="modal fade" [class.show]="showDetailModal"
+     [style.display]="showDetailModal ? 'block' : 'none'" *ngIf="showDetailModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-eye me-2"></i>{{ selectedThreat?.name }}
+        </h5>
+        <button type="button" class="btn-close" (click)="showDetailModal = false"></button>
+      </div>
+      <div class="modal-body" *ngIf="selectedThreat">
+
+        <!-- Status + badges row -->
+        <div class="d-flex gap-2 mb-3 flex-wrap">
+          <span class="status-badge" [ngClass]="getStatusClass(selectedThreat.status)">
+            {{ selectedThreat.status }}
+          </span>
+          <span class="risk-badge" [ngClass]="getSeverityClass(selectedThreat.severity)">
+            {{ selectedThreat.severity }}
+          </span>
+          <span class="risk-badge" [ngClass]="getFrequencyClass(selectedThreat.frequency)">
+            {{ selectedThreat.frequency }}
+          </span>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-md-6" *ngIf="selectedThreat.description">
+            <label class="form-label text-muted small">Description</label>
+            <p class="mb-0">{{ selectedThreat.description }}</p>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label text-muted small">Origine</label>
+            <p class="mb-0">{{ selectedThreat.origin }}</p>
+          </div>
+          <div class="col-md-3" *ngIf="selectedThreat.type">
+            <label class="form-label text-muted small">Type</label>
+            <p class="mb-0">{{ selectedThreat.type }}</p>
+          </div>
+        </div>
+
+        <div class="row mb-3" *ngIf="selectedThreat.motivation || selectedThreat.objectives">
+          <div class="col-md-6" *ngIf="selectedThreat.motivation">
+            <label class="form-label text-muted small">Motivation</label>
+            <p class="mb-0">{{ selectedThreat.motivation }}</p>
+          </div>
+          <div class="col-md-6" *ngIf="selectedThreat.objectives">
+            <label class="form-label text-muted small">Objectifs</label>
+            <p class="mb-0">{{ selectedThreat.objectives }}</p>
+          </div>
+        </div>
+
+        <!-- Linked assets -->
+        <div class="mb-3">
+          <label class="form-label text-muted small">Actifs liés</label>
+          <div class="d-flex flex-wrap gap-2">
+            <span *ngFor="let asset of selectedThreat.assets"
+              class="badge threat-asset-badge">
+              <i class="bi bi-hdd me-1"></i>{{ asset.name }}
+              <small class="ms-1 opacity-75">{{ asset.ref }}</small>
+            </span>
+            <span *ngIf="!selectedThreat.assets || selectedThreat.assets.length === 0"
+              class="text-muted small">Aucun actif lié</span>
+          </div>
+        </div>
+
+        <!-- Linked vulnerabilities -->
+        <div class="mb-3">
+          <label class="form-label text-muted small">Vulnérabilités liées</label>
+          <div class="d-flex flex-wrap gap-2">
+            <span *ngFor="let vuln of selectedThreat.vulnerabilities"
+              class="badge threat-vuln-badge"
+              [ngClass]="'vuln--' + vuln.criticality.toLowerCase()">
+              <i class="bi bi-bug me-1"></i>{{ vuln.title }}
+              <small class="ms-1 opacity-75">({{ vuln.criticality }})</small>
+            </span>
+            <span *ngIf="!selectedThreat.vulnerabilities || selectedThreat.vulnerabilities.length === 0"
+              class="text-muted small">Aucune vulnérabilité liée</span>
+          </div>
+        </div>
+
+        <!-- Review info -->
+        <div *ngIf="selectedThreat.lastReviewedAt || selectedThreat.nextReviewDue"
+          class="border-top pt-3 mt-2">
+          <div class="row">
+            <div class="col-md-6" *ngIf="selectedThreat.lastReviewedAt">
+              <label class="form-label text-muted small">Dernière revue</label>
+              <p class="mb-0">{{ selectedThreat.lastReviewedAt | date:'dd/MM/yyyy' }}</p>
+            </div>
+            <div class="col-md-6" *ngIf="selectedThreat.nextReviewDue">
+              <label class="form-label text-muted small">Prochaine revue</label>
+              <p class="mb-0" [class.text-danger]="isOverdue(selectedThreat.nextReviewDue)">
+                {{ selectedThreat.nextReviewDue | date:'dd/MM/yyyy' }}
+                <i *ngIf="isOverdue(selectedThreat.nextReviewDue)"
+                  class="bi bi-exclamation-triangle-fill ms-1 text-danger"></i>
+              </p>
+            </div>
+          </div>
+          <div *ngIf="selectedThreat.reviewNotes" class="mt-2">
+            <label class="form-label text-muted small">Notes de revue</label>
+            <p class="mb-0 fst-italic">{{ selectedThreat.reviewNotes }}</p>
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showDetailModal = false">Fermer</button>
+        <button *ngIf="selectedThreat?.status === 'VALIDATED'"
+          type="button" class="btn btn-outline-warning"
+          (click)="showDetailModal = false; openReview(selectedThreat!)">
+          <i class="bi bi-arrow-repeat me-1"></i>Lancer une revue
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showDetailModal"></div>
+
+<!-- ── Modal Revue ──────────────────────────────────── -->
+<div class="modal fade" [class.show]="showReviewModal"
+     [style.display]="showReviewModal ? 'block' : 'none'" *ngIf="showReviewModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-arrow-repeat me-2"></i>Revue — {{ selectedThreat?.name }}
+        </h5>
+        <button type="button" class="btn-close" (click)="showReviewModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="reviewForm">
+          <div class="mb-3">
+            <label class="form-label">Notes de revue *</label>
+            <textarea class="form-control" formControlName="notes" rows="4"
+              placeholder="Observations, conclusions, changements constatés..."></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Prochaine revue prévue</label>
+            <input type="date" class="form-control" formControlName="nextReviewDue">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showReviewModal = false">Annuler</button>
+        <button type="button" class="btn btn-warning" (click)="submitReview()"
+          [disabled]="reviewForm.invalid || loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
+          <i class="bi bi-check-lg me-1"></i>Enregistrer la revue
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showReviewModal"></div>

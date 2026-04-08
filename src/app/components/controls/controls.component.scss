@@ -19,6 +19,17 @@ code {
 .modal-header { border-bottom: 1px solid rgba(1, 184, 170, 0.2); }
 .modal-footer { border-top: 1px solid rgba(1, 184, 170, 0.2); }
 
+.ctrl-scenario-badge {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(0, 150, 136, 0.12);
+  border: 1px solid rgba(0, 150, 136, 0.28);
+  color: #4db6ac;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  padding: 3px 10px;
+}
+
 .form-control, .form-select {
   background-color: #2a2f38;
   border: 1px solid rgba(1, 184, 170, 0.3);

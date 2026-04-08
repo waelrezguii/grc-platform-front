@@ -43,6 +43,18 @@ export class ControlService {
     return this.http.get<any[]>(`${this.API_URL}/api/controls/${id}/history`);
   }
 
+  validate(id: string): Observable<Control> {
+    return this.http.post<Control>(`${this.API_URL}/api/controls/${id}/validate`, {});
+  }
+
+  exportCsv(filters?: { categoryId?: string; typeId?: string; status?: string; effectiveness?: string; assetId?: string; scenarioId?: string }): Observable<Blob> {
+    let params = new HttpParams();
+    if (filters) {
+      Object.entries(filters).forEach(([k, v]) => { if (v) params = params.set(k, v); });
+    }
+    return this.http.get(`${this.API_URL}/api/controls/export`, { params, responseType: 'blob' });
+  }
+
   getCategories(): Observable<any[]> {
     return this.http.get<any[]>(`${this.API_URL}/api/control-categories`);
   }

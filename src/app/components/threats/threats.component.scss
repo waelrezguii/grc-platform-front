@@ -55,3 +55,23 @@
 
   option { background-color: #2a2f38; color: #ffffff; }
 }
+
+.threat-asset-badge {
+  background: rgba(0, 150, 136, 0.15);
+  color: #4db6ac;
+  border: 1px solid rgba(0, 150, 136, 0.3);
+  font-size: 0.78rem;
+  padding: 4px 10px;
+  border-radius: 12px;
+}
+
+.threat-vuln-badge {
+  font-size: 0.78rem;
+  padding: 4px 10px;
+  border-radius: 12px;
+
+  &.vuln--critical { background: rgba(239, 68, 68, 0.13); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
+  &.vuln--high     { background: rgba(253, 98, 94, 0.13); color: #fd625e; border: 1px solid rgba(253,98,94,0.3); }
+  &.vuln--medium   { background: rgba(242, 200, 15, 0.13); color: #f2c80f; border: 1px solid rgba(242,200,15,0.3); }
+  &.vuln--low      { background: rgba(1, 184, 170, 0.13); color: #01b8aa; border: 1px solid rgba(1,184,170,0.3); }
+}

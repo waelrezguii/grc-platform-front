@@ -4,283 +4,2664 @@
   <div class="dashboard-header">
     <div class="dash-header-row">
       <div>
-        <h2 class="dash-title">Tableau de bord</h2>
-        <p class="dash-sub">Vue d'ensemble de la gestion des risques</p>
+        <h2 class="dash-title">{{ currentViewLabel }}</h2>
+        <p class="dash-sub">Plateforme GRC — Vue d'ensemble</p>
       </div>
       <div class="dash-header-actions">
-        <select class="dash-select">
-          <option>Tous les départements</option>
-          <option>IT</option>
-          <option>Finance</option>
-          <option>Opérations</option>
+        <select class="dash-view-select" [(ngModel)]="selectedView" (change)="onViewChange()">
+          <option *ngFor="let v of viewOptions" [value]="v.value">{{ v.label }}</option>
         </select>
-        <select class="dash-select">
-          <option>Cette année</option>
-          <option>Ce trimestre</option>
-          <option>Ce mois</option>
-        </select>
-        <button class="dash-btn" (click)="loadData()">
+        <button class="dash-btn" (click)="refreshCurrentView()">
           <i class="bi bi-arrow-repeat"></i> Actualiser
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ── Loading ──────────────────────────────────────────────────────────── -->
-  <div *ngIf="loading" class="dash-loading">
-    <div class="dash-spinner"></div>
-    <span>Chargement des données...</span>
-  </div>
+  <!-- ════════════════════════════════════════════════════════════════════════
+       TABLEAU DE BORD DES RISQUES
+       ════════════════════════════════════════════════════════════════════════ -->
+  <ng-container *ngIf="selectedView === 'risks'">
 
-  <!-- ── Error ──────────────────────────────────────────────────────────── -->
-  <div *ngIf="error" class="dash-error">
-    <i class="bi bi-exclamation-triangle-fill"></i> {{ error }}
-  </div>
-
-  <!-- ── Content ──────────────────────────────────────────────────────────── -->
-  <ng-container *ngIf="riskSummary && !loading">
-
-    <!-- KPI Cards -->
-    <div class="dash-kpi-grid">
-
-      <div class="kpi-card">
-        <div class="kpi-icon kpi-icon--blue"><i class="bi bi-shield-fill"></i></div>
-        <div class="kpi-content">
-          <span class="kpi-value">{{ riskSummary.totalRisks }}</span>
-          <span class="kpi-label">Total des risques</span>
-        </div>
-      </div>
-
-      <div class="kpi-card">
-        <div class="kpi-icon kpi-icon--red"><i class="bi bi-exclamation-triangle-fill"></i></div>
-        <div class="kpi-content">
-          <span class="kpi-value" style="color:#ef4444">{{ riskSummary.openRisks }}</span>
-          <span class="kpi-label">Risques ouverts</span>
-        </div>
-      </div>
-
-      <div class="kpi-card">
-        <div class="kpi-icon kpi-icon--green"><i class="bi bi-check-circle-fill"></i></div>
-        <div class="kpi-content">
-          <span class="kpi-value" style="color:#22c55e">{{ riskSummary.treatedRisks }}</span>
-          <span class="kpi-label">Risques traités</span>
-        </div>
-      </div>
-
-      <div class="kpi-card">
-        <div class="kpi-icon kpi-icon--cyan"><i class="bi bi-info-circle-fill"></i></div>
-        <div class="kpi-content">
-          <span class="kpi-value" style="color:#06b6d4">{{ riskSummary.acceptedRisks }}</span>
-          <span class="kpi-label">Risques acceptés</span>
-        </div>
-      </div>
-
-      <div class="kpi-card">
-        <div class="kpi-icon kpi-icon--amber"><i class="bi bi-lightning-fill"></i></div>
-        <div class="kpi-content">
-          <span class="kpi-value" style="color:#f59e0b">{{ riskSummary.beingTreatedRisks }}</span>
-          <span class="kpi-label">En traitement</span>
-        </div>
-      </div>
-
-      <div class="kpi-card">
-        <div class="kpi-icon kpi-icon--orange"><i class="bi bi-fire"></i></div>
-        <div class="kpi-content">
-          <span class="kpi-value" style="color:#f97316">{{ riskSummary.averageRawRiskScore | number:'1.1-1' }}</span>
-          <span class="kpi-label">Score moyen brut</span>
-        </div>
-      </div>
-
+    <div *ngIf="loading" class="dash-loading">
+      <div class="dash-spinner"></div>
+      <span>Chargement des données de risque...</span>
     </div>
 
-    <!-- Row 1: Treatment Strategy bar + Status donut -->
-    <div class="dash-row">
+    <div *ngIf="error" class="dash-error">
+      <i class="bi bi-exclamation-triangle-fill"></i> {{ error }}
+    </div>
 
-      <div class="dash-col dash-col--8">
-        <div class="dashboard-card">
-          <div class="dashboard-card-header">
-            <h3 class="dashboard-card-title">Stratégies de traitement</h3>
-          </div>
-          <div class="dashboard-card-body">
-            <div class="chart-wrapper">
-              <canvas id="trendChart"></canvas>
-            </div>
+    <ng-container *ngIf="riskSummary && !loading">
+
+      <!-- KPI Cards -->
+      <div class="dash-kpi-grid">
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--blue"><i class="bi bi-shield-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value">{{ riskSummary.totalRisks }}</span>
+            <span class="kpi-label">Total des risques</span>
           </div>
         </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--red"><i class="bi bi-exclamation-triangle-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#ef4444">{{ riskSummary.openRisks }}</span>
+            <span class="kpi-label">Risques ouverts</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--green"><i class="bi bi-check-circle-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#22c55e">{{ riskSummary.treatedRisks }}</span>
+            <span class="kpi-label">Risques traités</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--cyan"><i class="bi bi-info-circle-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#06b6d4">{{ riskSummary.acceptedRisks }}</span>
+            <span class="kpi-label">Risques acceptés</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--amber"><i class="bi bi-lightning-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#f59e0b">{{ riskSummary.beingTreatedRisks }}</span>
+            <span class="kpi-label">En traitement</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--orange"><i class="bi bi-fire"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#f97316">{{ riskSummary.averageRawRiskScore | number:'1.1-1' }}</span>
+            <span class="kpi-label">Score moyen brut</span>
+          </div>
+        </div>
+
       </div>
 
-      <div class="dash-col dash-col--4">
-        <div class="dashboard-card">
-          <div class="dashboard-card-header">
-            <h3 class="dashboard-card-title">Risques par statut</h3>
-          </div>
-          <div class="dashboard-card-body">
-            <div class="chart-wrapper chart-wrapper--donut">
-              <canvas id="statusChart"></canvas>
+      <!-- Row 1: Treatment Strategy bar + Status donut -->
+      <div class="dash-row">
+
+        <div class="dash-col dash-col--8">
+          <div class="dashboard-card">
+            <div class="dashboard-card-header">
+              <h3 class="dashboard-card-title">Stratégies de traitement</h3>
             </div>
-          </div>
-          <div class="dashboard-card-footer p-0">
-            <div class="dash-legend">
-              <div *ngFor="let entry of riskSummary.byScenarioStatus | keyvalue" class="dash-legend-item">
-                <span class="dash-legend-dot" [style.background]="getStatusColor(entry.key)"></span>
-                <span class="dash-legend-label">{{ entry.key }}</span>
-                <span class="dash-legend-val">{{ entry.value }}</span>
+            <div class="dashboard-card-body">
+              <div class="chart-wrapper">
+                <canvas id="trendChart"></canvas>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-    </div>
-
-    <!-- Row 2: Risk level pie + Top assets table -->
-    <div class="dash-row">
-
-      <div class="dash-col dash-col--4">
-        <div class="dashboard-card">
-          <div class="dashboard-card-header">
-            <h3 class="dashboard-card-title">Risques par niveau</h3>
-          </div>
-          <div class="dashboard-card-body">
-            <div class="chart-wrapper chart-wrapper--donut">
-              <canvas id="categoryChart"></canvas>
+        <div class="dash-col dash-col--4">
+          <div class="dashboard-card">
+            <div class="dashboard-card-header">
+              <h3 class="dashboard-card-title">Risques par statut</h3>
+            </div>
+            <div class="dashboard-card-body">
+              <div class="chart-wrapper chart-wrapper--donut">
+                <canvas id="statusChart"></canvas>
+              </div>
+            </div>
+            <div class="dashboard-card-footer p-0">
+              <div class="dash-legend">
+                <div *ngFor="let entry of riskSummary.byScenarioStatus | keyvalue" class="dash-legend-item">
+                  <span class="dash-legend-dot" [style.background]="getStatusColor(entry.key)"></span>
+                  <span class="dash-legend-label">{{ entry.key }}</span>
+                  <span class="dash-legend-val">{{ entry.value }}</span>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="dashboard-card-footer p-0">
-            <div class="dash-legend">
-              <div *ngFor="let entry of riskSummary.byRawRiskLevel | keyvalue" class="dash-legend-item">
-                <span class="dash-legend-dot" [style.background]="getCategoryColor(entry.key)"></span>
-                <span class="dash-legend-label">{{ entry.key }}</span>
-                <span class="dash-legend-val">{{ entry.value }}</span>
+        </div>
+
+      </div>
+
+      <!-- Row 2: Risk level pie + Top assets table -->
+      <div class="dash-row">
+
+        <div class="dash-col dash-col--4">
+          <div class="dashboard-card">
+            <div class="dashboard-card-header">
+              <h3 class="dashboard-card-title">Risques par niveau</h3>
+            </div>
+            <div class="dashboard-card-body">
+              <div class="chart-wrapper chart-wrapper--donut">
+                <canvas id="categoryChart"></canvas>
               </div>
+            </div>
+            <div class="dashboard-card-footer p-0">
+              <div class="dash-legend">
+                <div *ngFor="let entry of riskSummary.byRawRiskLevel | keyvalue" class="dash-legend-item">
+                  <span class="dash-legend-dot" [style.background]="getCategoryColor(entry.key)"></span>
+                  <span class="dash-legend-label">{{ entry.key }}</span>
+                  <span class="dash-legend-val">{{ entry.value }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-col dash-col--8">
+          <div class="dashboard-card">
+            <div class="dashboard-card-header">
+              <h3 class="dashboard-card-title">Actifs les plus risqués</h3>
+            </div>
+            <div class="dashboard-card-body dashboard-card-body--table">
+              <table class="dash-table">
+                <thead>
+                  <tr>
+                    <th>Nom</th>
+                    <th>Niveau de risque</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let asset of riskSummary.topRiskyAssets">
+                    <td class="dash-table__name">{{ asset.name }}</td>
+                    <td>
+                      <span class="dash-risk-badge"
+                            [style.color]="getRiskLevelColor(asset.riskLevel)"
+                            [style.background]="getRiskLevelBg(asset.riskLevel)"
+                            [style.border-color]="getRiskLevelColor(asset.riskLevel) + '55'">
+                        {{ asset.riskLevel }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="dash-status-badge"
+                            [style.color]="getStatusColor(asset.status)"
+                            [style.background]="getStatusBg(asset.status)"
+                            [style.border-color]="getStatusColor(asset.status) + '55'">
+                        {{ asset.status }}
+                      </span>
+                    </td>
+                    <td>
+                      <a [routerLink]="['/assets', asset.id]" class="dash-table__action">
+                        <i class="bi bi-eye"></i>
+                      </a>
+                    </td>
+                  </tr>
+                  <tr *ngIf="!riskSummary.topRiskyAssets.length">
+                    <td colspan="4" class="dash-table__empty">Aucun actif à risque</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="dashboard-card-footer" style="text-align:center">
+              <a routerLink="/assets" class="dash-link">Voir tous les actifs →</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Row 3: Risk Matrix (full width) -->
+      <div class="dash-row">
+        <div class="dash-col dash-col--12">
+          <div class="dashboard-card">
+
+            <div class="dashboard-card-header">
+              <h3 class="dashboard-card-title">
+                <i class="bi bi-grid-3x3 me-2" style="color:#009688"></i>
+                Matrice des risques — Vraisemblance × Impact
+              </h3>
+              <div class="dash-matrix-legend-wrap">
+                <span class="dash-matrix-key dash-matrix-key--low">Faible</span>
+                <span class="dash-matrix-key dash-matrix-key--medium">Moyen</span>
+                <span class="dash-matrix-key dash-matrix-key--high">Élevé</span>
+                <span class="dash-matrix-key dash-matrix-key--critical">Critique</span>
+              </div>
+            </div>
+
+            <div class="dashboard-card-body dashboard-card-body--matrix">
+              <div class="dash-matrix">
+
+                <div class="dash-matrix__y-label">Vraisemblance</div>
+
+                <div class="dash-matrix__grid">
+
+                  <div class="dash-matrix__header-row">
+                    <div class="dash-matrix__corner"></div>
+                    <div class="dash-matrix__col-label" *ngFor="let i of [1,2,3,4]">Impact {{ i }}</div>
+                  </div>
+
+                  <div class="dash-matrix__row" *ngFor="let row of matrixRows">
+                    <div class="dash-matrix__row-label">L{{ row.likelihood }}</div>
+                    <div class="dash-matrix__cell"
+                         *ngFor="let cell of row.cells"
+                         [style.background]="cell.bg"
+                         [style.border-color]="cell.border">
+                      <span class="dash-matrix__score" [style.color]="cell.scoreColor">{{ cell.score }}</span>
+                      <div class="dash-matrix__items" *ngIf="cell.names.length > 0">
+                        <span class="dash-matrix__item"
+                              *ngFor="let name of cell.names.slice(0,3)"
+                              [title]="name">{{ name }}</span>
+                        <span class="dash-matrix__more" *ngIf="cell.names.length > 3">
+                          +{{ cell.names.length - 3 }} autres
+                        </span>
+                      </div>
+                      <div class="dash-matrix__empty-cell" *ngIf="cell.names.length === 0">—</div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 4: Raw vs Residual grouped bar + Priority distribution -->
+      <div class="dash-row">
+
+        <div class="dash-col dash-col--8">
+          <div class="dashboard-card">
+            <div class="dashboard-card-header">
+              <h3 class="dashboard-card-title">
+                <i class="bi bi-bar-chart-steps me-2" style="color:#009688"></i>
+                Risque brut vs Résiduel par niveau
+              </h3>
+              <div class="dash-risk-reduction-badge" *ngIf="riskSummary">
+                <i class="bi bi-arrow-down-circle-fill me-1"></i>
+                Réduction&nbsp;
+                <strong [style.color]="getReductionColor(riskSummary.riskReductionRate)">
+                  {{ riskSummary.riskReductionRate | number:'1.0-1' }}%
+                </strong>
+              </div>
+            </div>
+            <div class="dashboard-card-body">
+              <div class="chart-wrapper" style="min-height:200px">
+                <canvas id="rawVsResidualChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-col dash-col--4">
+          <div class="dashboard-card">
+            <div class="dashboard-card-header">
+              <h3 class="dashboard-card-title">
+                <i class="bi bi-speedometer2 me-2" style="color:#009688"></i>
+                Score de priorité
+              </h3>
+            </div>
+            <div class="dashboard-card-body">
+              <div class="chart-wrapper" style="min-height:200px">
+                <canvas id="priorityChart"></canvas>
+              </div>
+            </div>
+            <div class="dashboard-card-footer p-0" *ngIf="hasPriorityData">
+              <div class="dash-legend">
+                <div *ngFor="let label of priorityDisplayLabels; let i = index" class="dash-legend-item">
+                  <span class="dash-legend-dot" [style.background]="priorityColors[i]"></span>
+                  <span class="dash-legend-label">{{ label }}</span>
+                  <span class="dash-legend-val">{{ priorityData[i] }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="dashboard-card-body" *ngIf="!hasPriorityData" style="align-items:center;justify-content:center;color:#64748b;font-size:0.82rem;font-style:italic">
+              Aucun score de priorité calculé
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Row 5: KPI band — residual score + reduction rate + overdue + summary stats -->
+      <div class="dash-kpi-grid dash-kpi-grid--4" *ngIf="riskSummary">
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--green"><i class="bi bi-shield-check"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" [style.color]="getReductionColor(riskSummary.riskReductionRate)">
+              {{ riskSummary.averageResidualRiskScore | number:'1.1-1' }}
+            </span>
+            <span class="kpi-label">Score résiduel moyen</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--cyan"><i class="bi bi-arrow-down-circle"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" [style.color]="getReductionColor(riskSummary.riskReductionRate)">
+              {{ riskSummary.riskReductionRate | number:'1.0-1' }}%
+            </span>
+            <span class="kpi-label">Taux de réduction</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--amber"><i class="bi bi-calendar-x"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#f59e0b">{{ riskOverdueCount }}</span>
+            <span class="kpi-label">Révisions en retard</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--red"><i class="bi bi-exclamation-octagon"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#ef4444">{{ priorityCriticalCount }}</span>
+            <span class="kpi-label">Priorité critique</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 6: Top 10 critical scenarios from register -->
+      <div class="dash-row">
+        <div class="dash-col dash-col--12">
+          <div class="dashboard-card">
+            <div class="dashboard-card-header">
+              <h3 class="dashboard-card-title">
+                <i class="bi bi-sort-down me-2" style="color:#ef4444"></i>
+                Top scénarios — Score de risque brut le plus élevé
+              </h3>
+              <span class="dash-count-badge dash-count-badge--red">{{ topCriticalEntries.length }}</span>
+            </div>
+            <div class="dashboard-card-body dashboard-card-body--table">
+              <table class="dash-table">
+                <thead>
+                  <tr>
+                    <th>Scénario</th>
+                    <th>Actif</th>
+                    <th>Menace</th>
+                    <th>Brut</th>
+                    <th>Niveau brut</th>
+                    <th>Résiduel</th>
+                    <th>Niveau résiduel</th>
+                    <th>Stratégie</th>
+                    <th>Statut</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let e of topCriticalEntries">
+                    <td class="dash-table__name">{{ e.scenarioName }}</td>
+                    <td class="dash-table__date">{{ e.assetTitle }}</td>
+                    <td class="dash-table__date">{{ e.threatName }}</td>
+                    <td>
+                      <span class="dash-cvss-score"
+                            [class.dash-cvss-score--critical]="e.rawRiskScore >= 12"
+                            [class.dash-cvss-score--high]="e.rawRiskScore >= 8 && e.rawRiskScore < 12"
+                            [class.dash-cvss-score--medium]="e.rawRiskScore >= 4 && e.rawRiskScore < 8"
+                            [class.dash-cvss-score--low]="e.rawRiskScore < 4">
+                        {{ e.rawRiskScore }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="dash-risk-badge"
+                            [style.color]="getRawLevelColor(e.rawRiskLevel)"
+                            [style.background]="getRawLevelBg(e.rawRiskLevel)"
+                            [style.border-color]="getRawLevelColor(e.rawRiskLevel) + '55'">
+                        {{ e.rawRiskLevel }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="dash-cvss-score"
+                            [class.dash-cvss-score--critical]="e.residualRiskScore >= 12"
+                            [class.dash-cvss-score--high]="e.residualRiskScore >= 8 && e.residualRiskScore < 12"
+                            [class.dash-cvss-score--medium]="e.residualRiskScore >= 4 && e.residualRiskScore < 8"
+                            [class.dash-cvss-score--low]="e.residualRiskScore < 4">
+                        {{ e.residualRiskScore }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="dash-risk-badge"
+                            [style.color]="getRawLevelColor(e.residualRiskLevel)"
+                            [style.background]="getRawLevelBg(e.residualRiskLevel)"
+                            [style.border-color]="getRawLevelColor(e.residualRiskLevel) + '55'">
+                        {{ e.residualRiskLevel }}
+                      </span>
+                    </td>
+                    <td>
+                      <span *ngIf="e.treatmentStrategy" class="dash-risk-badge"
+                            [style.color]="getStrategyColor(e.treatmentStrategy)"
+                            [style.background]="getStrategyBg(e.treatmentStrategy)"
+                            [style.border-color]="getStrategyColor(e.treatmentStrategy) + '55'">
+                        {{ e.treatmentStrategy }}
+                      </span>
+                      <span *ngIf="!e.treatmentStrategy" class="dash-table__date">—</span>
+                    </td>
+                    <td>
+                      <span class="dash-status-badge"
+                            [style.color]="getStatusColor(e.scenarioStatus)"
+                            [style.background]="getStatusBg(e.scenarioStatus)"
+                            [style.border-color]="getStatusColor(e.scenarioStatus) + '55'">
+                        {{ e.scenarioStatus }}
+                      </span>
+                    </td>
+                  </tr>
+                  <tr *ngIf="!topCriticalEntries.length">
+                    <td colspan="9" class="dash-table__empty">Aucun scénario de risque</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="dashboard-card-footer" style="text-align:center">
+              <a routerLink="/risk-register" class="dash-link">Voir le registre complet →</a>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="dash-col dash-col--8">
+    </ng-container>
+  </ng-container>
+
+  <!-- ════════════════════════════════════════════════════════════════════════
+       TABLEAU DE BORD DES ACTIFS
+       ════════════════════════════════════════════════════════════════════════ -->
+  <ng-container *ngIf="selectedView === 'assets'">
+
+    <div *ngIf="assetsLoading" class="dash-loading">
+      <div class="dash-spinner"></div>
+      <span>Chargement des données d'actifs...</span>
+    </div>
+
+    <div *ngIf="assetsError" class="dash-error">
+      <i class="bi bi-exclamation-triangle-fill"></i> {{ assetsError }}
+    </div>
+
+    <ng-container *ngIf="assetsLoaded && !assetsLoading">
+
+      <!-- KPI Cards -->
+      <div class="dash-kpi-grid">
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--blue"><i class="bi bi-hdd-stack-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value">{{ assetTotalCount }}</span>
+            <span class="kpi-label">Total des actifs</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--green"><i class="bi bi-check-circle-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#22c55e">{{ assetActiveCount }}</span>
+            <span class="kpi-label">Actifs actifs</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--amber"><i class="bi bi-tools"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#f59e0b">{{ assetMaintenanceCount }}</span>
+            <span class="kpi-label">En maintenance</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--cyan"><i class="bi bi-hourglass-split"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#06b6d4">{{ assetAcquisitionCount }}</span>
+            <span class="kpi-label">En acquisition</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--orange"><i class="bi bi-calendar-x-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#f97316">{{ expiringAssets.length }}</span>
+            <span class="kpi-label">Expirent bientôt</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--red"><i class="bi bi-exclamation-circle-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#ef4444">{{ overdueAssets.length }}</span>
+            <span class="kpi-label">En retard</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Row 1: Lifecycle donut + Expiring assets table -->
+      <div class="dash-row">
+
+        <div class="dash-col dash-col--4">
+          <div class="dashboard-card">
+            <div class="dashboard-card-header">
+              <h3 class="dashboard-card-title">
+                <i class="bi bi-arrow-repeat me-2" style="color:#009688"></i>
+                Cycle de vie
+              </h3>
+            </div>
+            <div class="dashboard-card-body">
+              <div class="chart-wrapper chart-wrapper--donut">
+                <canvas id="assetLifecycleChart"></canvas>
+              </div>
+            </div>
+            <div class="dashboard-card-footer p-0">
+              <div class="dash-legend">
+                <div *ngFor="let label of assetLifecycleLabels; let i = index" class="dash-legend-item">
+                  <span class="dash-legend-dot" [style.background]="assetLifecycleColors[i]"></span>
+                  <span class="dash-legend-label">{{ label }}</span>
+                  <span class="dash-legend-val">{{ assetLifecycleData[i] }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-col dash-col--8">
+          <div class="dashboard-card">
+            <div class="dashboard-card-header">
+              <h3 class="dashboard-card-title">
+                <i class="bi bi-calendar-x me-2" style="color:#f97316"></i>
+                Actifs expirant dans les 30 jours
+              </h3>
+              <span class="dash-count-badge dash-count-badge--orange">{{ expiringAssets.length }}</span>
+            </div>
+            <div class="dashboard-card-body dashboard-card-body--table">
+              <table class="dash-table">
+                <thead>
+                  <tr>
+                    <th>Référence</th>
+                    <th>Nom</th>
+                    <th>Catégorie</th>
+                    <th>Cycle de vie</th>
+                    <th>Fin de vie</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let asset of expiringAssets">
+                    <td class="dash-table__ref">{{ asset.ref }}</td>
+                    <td class="dash-table__name">{{ asset.name }}</td>
+                    <td>{{ asset.category.name }}</td>
+                    <td>
+                      <span class="dash-lifecycle-badge"
+                            [style.color]="getLifecycleColor(asset.lifecycleStatus || '')"
+                            [style.background]="getLifecycleBg(asset.lifecycleStatus || '')"
+                            [style.border-color]="getLifecycleColor(asset.lifecycleStatus || '') + '55'">
+                        {{ getLifecycleLabel(asset.lifecycleStatus || '') }}
+                      </span>
+                    </td>
+                    <td class="dash-table__date">{{ formatDate(asset.endOfLifeDate) }}</td>
+                    <td>
+                      <a [routerLink]="['/assets']" class="dash-table__action">
+                        <i class="bi bi-eye"></i>
+                      </a>
+                    </td>
+                  </tr>
+                  <tr *ngIf="!expiringAssets.length">
+                    <td colspan="6" class="dash-table__empty">Aucun actif n'expire dans les 30 prochains jours</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="dashboard-card-footer" style="text-align:center">
+              <a routerLink="/assets" class="dash-link">Voir tous les actifs →</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Row 2: Overdue assets (full width) -->
+      <div class="dash-row">
+        <div class="dash-col dash-col--12">
+          <div class="dashboard-card">
+            <div class="dashboard-card-header">
+              <h3 class="dashboard-card-title">
+                <i class="bi bi-exclamation-circle me-2" style="color:#ef4444"></i>
+                Actifs en retard
+              </h3>
+              <span class="dash-count-badge dash-count-badge--red">{{ overdueAssets.length }}</span>
+            </div>
+            <div class="dashboard-card-body dashboard-card-body--table">
+              <table class="dash-table">
+                <thead>
+                  <tr>
+                    <th>Référence</th>
+                    <th>Nom</th>
+                    <th>Type</th>
+                    <th>Criticité</th>
+                    <th>Cycle de vie</th>
+                    <th>Fin de vie</th>
+                    <th>Garantie</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let asset of overdueAssets">
+                    <td class="dash-table__ref">{{ asset.ref }}</td>
+                    <td class="dash-table__name">{{ asset.name }}</td>
+                    <td>{{ asset.type.name }}</td>
+                    <td>
+                      <span class="dash-risk-badge"
+                            [style.color]="getCriticalityColor(asset.criticalityScore)"
+                            [style.background]="getCriticalityColor(asset.criticalityScore) + '22'"
+                            [style.border-color]="getCriticalityColor(asset.criticalityScore) + '55'">
+                        {{ asset.criticalityScore ?? '—' }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="dash-lifecycle-badge"
+                            [style.color]="getLifecycleColor(asset.lifecycleStatus || '')"
+                            [style.background]="getLifecycleBg(asset.lifecycleStatus || '')"
+                            [style.border-color]="getLifecycleColor(asset.lifecycleStatus || '') + '55'">
+                        {{ getLifecycleLabel(asset.lifecycleStatus || '') }}
+                      </span>
+                    </td>
+                    <td class="dash-table__date">{{ formatDate(asset.endOfLifeDate) }}</td>
+                    <td class="dash-table__date">{{ formatDate(asset.warrantyExpiryDate) }}</td>
+                    <td>
+                      <a [routerLink]="['/assets']" class="dash-table__action">
+                        <i class="bi bi-eye"></i>
+                      </a>
+                    </td>
+                  </tr>
+                  <tr *ngIf="!overdueAssets.length">
+                    <td colspan="8" class="dash-table__empty">Aucun actif en retard</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </ng-container>
+  </ng-container>
+
+  <!-- ════════════════════════════════════════════════════════════════════════
+       TABLEAU DE BORD DES VULNÉRABILITÉS
+       ════════════════════════════════════════════════════════════════════════ -->
+  <ng-container *ngIf="selectedView === 'vulnerabilities'">
+
+    <div *ngIf="vulnLoading" class="dash-loading">
+      <div class="dash-spinner"></div>
+      <span>Chargement des données de vulnérabilités...</span>
+    </div>
+
+    <div *ngIf="vulnError" class="dash-error">
+      <i class="bi bi-exclamation-triangle-fill"></i> {{ vulnError }}
+    </div>
+
+    <ng-container *ngIf="vulnLoaded && !vulnLoading">
+
+      <!-- KPI Cards -->
+      <div class="dash-kpi-grid">
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--blue"><i class="bi bi-bug-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value">{{ vulnTotalCount }}</span>
+            <span class="kpi-label">Total vulnérabilités</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--red"><i class="bi bi-exclamation-octagon-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#ef4444">{{ vulnCriticalCount }}</span>
+            <span class="kpi-label">Critiques</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--orange"><i class="bi bi-exclamation-triangle-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#f97316">{{ vulnHighCount }}</span>
+            <span class="kpi-label">Élevées</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--amber"><i class="bi bi-shield-x"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#f59e0b">{{ vulnOpenCount }}</span>
+            <span class="kpi-label">Ouvertes</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--cyan"><i class="bi bi-arrow-repeat"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#06b6d4">{{ vulnInTreatmentCount }}</span>
+            <span class="kpi-label">En traitement</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--green"><i class="bi bi-patch-check-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#22c55e">{{ vulnResolvedCount }}</span>
+            <span class="kpi-label">Résolues</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Row 1: Criticality donut + Status bar -->
+      <div class="dash-row">
+
+        <div class="dash-col dash-col--4">
+          <div class="dashboard-card">
+            <div class="dashboard-card-header">
+              <h3 class="dashboard-card-title">
+                <i class="bi bi-pie-chart me-2" style="color:#009688"></i>
+                Par criticité
+              </h3>
+            </div>
+            <div class="dashboard-card-body">
+              <div class="chart-wrapper chart-wrapper--donut">
+                <canvas id="vulnCriticalityChart"></canvas>
+              </div>
+            </div>
+            <div class="dashboard-card-footer p-0">
+              <div class="dash-legend">
+                <div *ngFor="let label of vulnCriticalityLabels; let i = index" class="dash-legend-item">
+                  <span class="dash-legend-dot" [style.background]="vulnCriticalityColors[i]"></span>
+                  <span class="dash-legend-label">{{ label }}</span>
+                  <span class="dash-legend-val">{{ vulnCriticalityData[i] }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-col dash-col--8">
+          <div class="dashboard-card">
+            <div class="dashboard-card-header">
+              <h3 class="dashboard-card-title">
+                <i class="bi bi-bar-chart me-2" style="color:#009688"></i>
+                Par statut
+              </h3>
+            </div>
+            <div class="dashboard-card-body">
+              <div class="chart-wrapper">
+                <canvas id="vulnStatusChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Row 2: Source stats + Top CVSS table -->
+      <div class="dash-row">
+
+        <div class="dash-col dash-col--4">
+          <div class="dashboard-card">
+            <div class="dashboard-card-header">
+              <h3 class="dashboard-card-title">
+                <i class="bi bi-diagram-3 me-2" style="color:#009688"></i>
+                Sources de détection
+              </h3>
+            </div>
+            <div class="dashboard-card-body" style="gap:0.75rem; justify-content:center;">
+              <!-- SCAN -->
+              <div class="dash-source-row">
+                <div class="dash-source-icon dash-source-icon--scan"><i class="bi bi-radar"></i></div>
+                <div class="dash-source-info">
+                  <span class="dash-source-label">Scanner automatique</span>
+                  <div class="dash-source-bar-wrap">
+                    <div class="dash-source-bar dash-source-bar--scan"
+                         [style.width.%]="vulnTotalCount ? (vulnScanCount / vulnTotalCount * 100) : 0"></div>
+                  </div>
+                </div>
+                <span class="dash-source-count">{{ vulnScanCount }}</span>
+              </div>
+              <!-- CVE -->
+              <div class="dash-source-row">
+                <div class="dash-source-icon dash-source-icon--cve"><i class="bi bi-database-fill-exclamation"></i></div>
+                <div class="dash-source-info">
+                  <span class="dash-source-label">Base CVE</span>
+                  <div class="dash-source-bar-wrap">
+                    <div class="dash-source-bar dash-source-bar--cve"
+                         [style.width.%]="vulnTotalCount ? (vulnCveCount / vulnTotalCount * 100) : 0"></div>
+                  </div>
+                </div>
+                <span class="dash-source-count">{{ vulnCveCount }}</span>
+              </div>
+              <!-- MANUAL -->
+              <div class="dash-source-row">
+                <div class="dash-source-icon dash-source-icon--manual"><i class="bi bi-pencil-fill"></i></div>
+                <div class="dash-source-info">
+                  <span class="dash-source-label">Saisie manuelle</span>
+                  <div class="dash-source-bar-wrap">
+                    <div class="dash-source-bar dash-source-bar--manual"
+                         [style.width.%]="vulnTotalCount ? (vulnManualCount / vulnTotalCount * 100) : 0"></div>
+                  </div>
+                </div>
+                <span class="dash-source-count">{{ vulnManualCount }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-col dash-col--8">
+          <div class="dashboard-card">
+            <div class="dashboard-card-header">
+              <h3 class="dashboard-card-title">
+                <i class="bi bi-sort-down me-2" style="color:#ef4444"></i>
+                Top 10 — Score CVSS le plus élevé
+              </h3>
+            </div>
+            <div class="dashboard-card-body dashboard-card-body--table">
+              <table class="dash-table">
+                <thead>
+                  <tr>
+                    <th>Titre</th>
+                    <th>CVE</th>
+                    <th>Source</th>
+                    <th>Criticité</th>
+                    <th>Statut</th>
+                    <th>CVSS</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let v of topCvssVulns">
+                    <td class="dash-table__name">{{ v.title }}</td>
+                    <td class="dash-table__ref">{{ v.cveId ?? '—' }}</td>
+                    <td>
+                      <span class="dash-source-badge"
+                            [style.color]="getVulnSourceColor(v.source)"
+                            [style.background]="getVulnSourceBg(v.source)"
+                            [style.border-color]="getVulnSourceColor(v.source) + '55'">
+                        {{ getVulnSourceLabel(v.source) }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="dash-risk-badge"
+                            [style.color]="getCriticalityColor2(v.criticality)"
+                            [style.background]="getCriticalityBg(v.criticality)"
+                            [style.border-color]="getCriticalityColor2(v.criticality) + '55'">
+                        {{ v.criticality }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="dash-status-badge"
+                            [style.color]="getVulnStatusColor(v.status)"
+                            [style.background]="getVulnStatusBg(v.status)"
+                            [style.border-color]="getVulnStatusColor(v.status) + '55'">
+                        {{ getVulnStatusLabel(v.status) }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="dash-cvss-score"
+                            [class.dash-cvss-score--critical]="(v.cvssScore ?? 0) >= 9"
+                            [class.dash-cvss-score--high]="(v.cvssScore ?? 0) >= 7 && (v.cvssScore ?? 0) < 9"
+                            [class.dash-cvss-score--medium]="(v.cvssScore ?? 0) >= 4 && (v.cvssScore ?? 0) < 7"
+                            [class.dash-cvss-score--low]="(v.cvssScore ?? 0) < 4">
+                        {{ v.cvssScore | number:'1.1-1' }}
+                      </span>
+                    </td>
+                  </tr>
+                  <tr *ngIf="!topCvssVulns.length">
+                    <td colspan="6" class="dash-table__empty">Aucune vulnérabilité avec score CVSS</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="dashboard-card-footer" style="text-align:center">
+              <a routerLink="/vulnerabilities" class="dash-link">Voir toutes les vulnérabilités →</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </ng-container>
+  </ng-container>
+
+  <!-- ════════════════════════════════════════════════════════════════════════
+       TABLEAU DE BORD DES MENACES
+       ════════════════════════════════════════════════════════════════════════ -->
+  <ng-container *ngIf="selectedView === 'threats'">
+
+    <div *ngIf="threatLoading" class="dash-loading">
+      <div class="dash-spinner"></div>
+      <span>Chargement des données de menaces...</span>
+    </div>
+
+    <div *ngIf="threatError" class="dash-error">
+      <i class="bi bi-exclamation-triangle-fill"></i> {{ threatError }}
+    </div>
+
+    <ng-container *ngIf="threatLoaded && !threatLoading">
+
+      <!-- KPI Cards -->
+      <div class="dash-kpi-grid">
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--blue"><i class="bi bi-lightning-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value">{{ threatTotalCount }}</span>
+            <span class="kpi-label">Total des menaces</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--red"><i class="bi bi-exclamation-octagon-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#ef4444">{{ threatCriticalCount }}</span>
+            <span class="kpi-label">Critiques</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--orange"><i class="bi bi-exclamation-triangle-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#f97316">{{ threatHighCount }}</span>
+            <span class="kpi-label">Élevées</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--green"><i class="bi bi-patch-check-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#009688">{{ threatValidatedCount }}</span>
+            <span class="kpi-label">Validées</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--amber"><i class="bi bi-calendar-x-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#f59e0b">{{ threatOverdueReviewCount }}</span>
+            <span class="kpi-label">Révisions en retard</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--cyan"><i class="bi bi-file-earmark-text-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#64748b">{{ threatDraftCount }}</span>
+            <span class="kpi-label">Brouillons</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Row 1: Severity donut + Type horizontal bar -->
+      <div class="dash-row">
+
+        <div class="dash-col dash-col--4">
+          <div class="dashboard-card">
+            <div class="dashboard-card-header">
+              <h3 class="dashboard-card-title">
+                <i class="bi bi-pie-chart me-2" style="color:#009688"></i>
+                Par sévérité
+              </h3>
+            </div>
+            <div class="dashboard-card-body">
+              <div class="chart-wrapper chart-wrapper--donut">
+                <canvas id="threatSeverityChart"></canvas>
+              </div>
+            </div>
+            <div class="dashboard-card-footer p-0">
+              <div class="dash-legend">
+                <div *ngFor="let label of threatSeverityLabels; let i = index" class="dash-legend-item">
+                  <span class="dash-legend-dot" [style.background]="threatSeverityColors[i]"></span>
+                  <span class="dash-legend-label">{{ label }}</span>
+                  <span class="dash-legend-val">{{ threatSeverityData[i] }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-col dash-col--8">
+          <div class="dashboard-card">
+            <div class="dashboard-card-header">
+              <h3 class="dashboard-card-title">
+                <i class="bi bi-bar-chart-horizontal me-2" style="color:#009688"></i>
+                Répartition par type
+              </h3>
+            </div>
+            <div class="dashboard-card-body">
+              <div class="chart-wrapper" style="min-height:220px">
+                <canvas id="threatTypeChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Row 2: Origin stats + Frequency stats -->
+      <div class="dash-row">
+
+        <div class="dash-col dash-col--4">
+          <div class="dashboard-card">
+            <div class="dashboard-card-header">
+              <h3 class="dashboard-card-title">
+                <i class="bi bi-geo-alt me-2" style="color:#009688"></i>
+                Origine des menaces
+              </h3>
+            </div>
+            <div class="dashboard-card-body" style="gap:0.75rem; justify-content:center;">
+
+              <div class="dash-source-row">
+                <div class="dash-origin-icon" style="background:rgba(239,68,68,0.13); border:1px solid rgba(239,68,68,0.3)">
+                  <i class="bi bi-globe" style="color:#ef4444"></i>
+                </div>
+                <div class="dash-source-info">
+                  <span class="dash-source-label">Externe</span>
+                  <div class="dash-source-bar-wrap">
+                    <div class="dash-source-bar" style="background:#ef4444"
+                         [style.width.%]="threatTotalCount ? (threatExternalCount / threatTotalCount * 100) : 0"></div>
+                  </div>
+                </div>
+                <span class="dash-source-count">{{ threatExternalCount }}</span>
+              </div>
+
+              <div class="dash-source-row">
+                <div class="dash-origin-icon" style="background:rgba(59,130,246,0.13); border:1px solid rgba(59,130,246,0.3)">
+                  <i class="bi bi-building" style="color:#3b82f6"></i>
+                </div>
+                <div class="dash-source-info">
+                  <span class="dash-source-label">Interne</span>
+                  <div class="dash-source-bar-wrap">
+                    <div class="dash-source-bar" style="background:#3b82f6"
+                         [style.width.%]="threatTotalCount ? (threatInternalCount / threatTotalCount * 100) : 0"></div>
+                  </div>
+                </div>
+                <span class="dash-source-count">{{ threatInternalCount }}</span>
+              </div>
+
+              <div class="dash-source-row">
+                <div class="dash-origin-icon" style="background:rgba(139,92,246,0.13); border:1px solid rgba(139,92,246,0.3)">
+                  <i class="bi bi-shuffle" style="color:#8b5cf6"></i>
+                </div>
+                <div class="dash-source-info">
+                  <span class="dash-source-label">Les deux</span>
+                  <div class="dash-source-bar-wrap">
+                    <div class="dash-source-bar" style="background:#8b5cf6"
+                         [style.width.%]="threatTotalCount ? (threatBothCount / threatTotalCount * 100) : 0"></div>
+                  </div>
+                </div>
+                <span class="dash-source-count">{{ threatBothCount }}</span>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-col dash-col--4">
+          <div class="dashboard-card">
+            <div class="dashboard-card-header">
+              <h3 class="dashboard-card-title">
+                <i class="bi bi-activity me-2" style="color:#009688"></i>
+                Fréquence d'occurrence
+              </h3>
+            </div>
+            <div class="dashboard-card-body" style="gap:0.6rem; justify-content:center;">
+              <div *ngFor="let f of threatFrequencyCounts" class="dash-freq-row">
+                <span class="dash-freq-dot" [style.background]="f.color"></span>
+                <span class="dash-freq-label">{{ f.label }}</span>
+                <div class="dash-source-bar-wrap" style="flex:1">
+                  <div class="dash-source-bar"
+                       [style.background]="f.color"
+                       [style.width.%]="threatTotalCount ? (f.value / threatTotalCount * 100) : 0"></div>
+                </div>
+                <span class="dash-freq-count">{{ f.value }}</span>
+              </div>
+              <div *ngIf="!threatFrequencyCounts.length" class="dash-table__empty" style="padding:1rem 0">
+                Aucune donnée de fréquence
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-col dash-col--4">
+          <div class="dashboard-card">
+            <div class="dashboard-card-header">
+              <h3 class="dashboard-card-title">
+                <i class="bi bi-shield-half me-2" style="color:#009688"></i>
+                Statut des menaces
+              </h3>
+            </div>
+            <div class="dashboard-card-body" style="gap:0.75rem; justify-content:center;">
+
+              <div class="dash-stat-block">
+                <div class="dash-stat-block__ring" style="--ring-color:#009688">
+                  <span class="dash-stat-block__val">{{ threatValidatedCount }}</span>
+                </div>
+                <div class="dash-stat-block__info">
+                  <span class="dash-stat-block__label">Validées</span>
+                  <span class="dash-stat-block__pct" style="color:#009688">
+                    {{ threatTotalCount ? ((threatValidatedCount / threatTotalCount) * 100 | number:'1.0-0') : 0 }}%
+                  </span>
+                </div>
+              </div>
+
+              <div class="dash-stat-block">
+                <div class="dash-stat-block__ring" style="--ring-color:#64748b">
+                  <span class="dash-stat-block__val">{{ threatDraftCount }}</span>
+                </div>
+                <div class="dash-stat-block__info">
+                  <span class="dash-stat-block__label">Brouillons</span>
+                  <span class="dash-stat-block__pct" style="color:#64748b">
+                    {{ threatTotalCount ? ((threatDraftCount / threatTotalCount) * 100 | number:'1.0-0') : 0 }}%
+                  </span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Row 3: Overdue reviews table -->
+      <div class="dash-row" *ngIf="threatOverdueList.length > 0">
+        <div class="dash-col dash-col--12">
+          <div class="dashboard-card">
+            <div class="dashboard-card-header">
+              <h3 class="dashboard-card-title">
+                <i class="bi bi-calendar-x me-2" style="color:#f59e0b"></i>
+                Menaces — Révisions en retard
+              </h3>
+              <span class="dash-count-badge dash-count-badge--orange">{{ threatOverdueList.length }}</span>
+            </div>
+            <div class="dashboard-card-body dashboard-card-body--table">
+              <table class="dash-table">
+                <thead>
+                  <tr>
+                    <th>Nom</th>
+                    <th>Type</th>
+                    <th>Sévérité</th>
+                    <th>Origine</th>
+                    <th>Révision prévue</th>
+                    <th>Dernière révision</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let t of threatOverdueList">
+                    <td class="dash-table__name">{{ t.name }}</td>
+                    <td>
+                      <span class="dash-source-badge"
+                            [style.color]="getThreatTypeColor(t.type || '')"
+                            [style.background]="getThreatTypeColorBg(t.type || '')"
+                            [style.border-color]="getThreatTypeBorder(t.type || '')">
+                        {{ getThreatTypeLabel(t.type || '') }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="dash-risk-badge"
+                            [style.color]="getThreatSeverityColor(t.severity)"
+                            [style.background]="getThreatSeverityBg(t.severity)"
+                            [style.border-color]="getThreatSeverityColor(t.severity) + '55'">
+                        {{ t.severity }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="dash-source-badge"
+                            [style.color]="getThreatOriginColor(t.origin)"
+                            [style.background]="getThreatOriginColor(t.origin) + '22'"
+                            [style.border-color]="getThreatOriginColor(t.origin) + '55'">
+                        {{ t.origin }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="dash-overdue-date">{{ formatDate(t.nextReviewDue) }}</span>
+                    </td>
+                    <td class="dash-table__date">{{ formatDate(t.lastReviewedAt) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="dashboard-card-footer" style="text-align:center">
+              <a routerLink="/threats" class="dash-link">Gérer les menaces →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 4: Top threats table -->
+      <div class="dash-row">
+        <div class="dash-col dash-col--12">
+          <div class="dashboard-card">
+            <div class="dashboard-card-header">
+              <h3 class="dashboard-card-title">
+                <i class="bi bi-sort-down me-2" style="color:#ef4444"></i>
+                Top menaces par sévérité
+              </h3>
+            </div>
+            <div class="dashboard-card-body dashboard-card-body--table">
+              <table class="dash-table">
+                <thead>
+                  <tr>
+                    <th>Nom</th>
+                    <th>Type</th>
+                    <th>Sévérité</th>
+                    <th>Origine</th>
+                    <th>Fréquence</th>
+                    <th>Statut</th>
+                    <th>Révision due</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let t of topThreats">
+                    <td class="dash-table__name">{{ t.name }}</td>
+                    <td>
+                      <span class="dash-source-badge"
+                            [style.color]="getThreatTypeColor(t.type || '')"
+                            [style.background]="getThreatTypeColorBg(t.type || '')"
+                            [style.border-color]="getThreatTypeBorder(t.type || '')">
+                        {{ getThreatTypeLabel(t.type || '') }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="dash-risk-badge"
+                            [style.color]="getThreatSeverityColor(t.severity)"
+                            [style.background]="getThreatSeverityBg(t.severity)"
+                            [style.border-color]="getThreatSeverityColor(t.severity) + '55'">
+                        {{ t.severity }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="dash-source-badge"
+                            [style.color]="getThreatOriginColor(t.origin)"
+                            [style.background]="getThreatOriginColor(t.origin) + '22'"
+                            [style.border-color]="getThreatOriginColor(t.origin) + '55'">
+                        {{ t.origin }}
+                      </span>
+                    </td>
+                    <td class="dash-table__date">{{ getFrequencyLabel(t.frequency) }}</td>
+                    <td>
+                      <span class="dash-status-badge"
+                            [style.color]="getThreatStatusColor(t.status)"
+                            [style.background]="getThreatStatusBg(t.status)"
+                            [style.border-color]="getThreatStatusColor(t.status) + '55'">
+                        {{ getThreatStatusLabel(t.status) }}
+                      </span>
+                    </td>
+                    <td>
+                      <span *ngIf="t.nextReviewDue" class="dash-overdue-date">
+                        {{ formatDate(t.nextReviewDue) }}
+                      </span>
+                      <span *ngIf="!t.nextReviewDue" class="dash-table__date">—</span>
+                    </td>
+                  </tr>
+                  <tr *ngIf="!topThreats.length">
+                    <td colspan="7" class="dash-table__empty">Aucune menace enregistrée</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="dashboard-card-footer" style="text-align:center">
+              <a routerLink="/threats" class="dash-link">Voir toutes les menaces →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </ng-container>
+  </ng-container>
+
+  <!-- ════════════════════════════════════════════════════════════════════════
+       TABLEAU DE BORD DES CONTRÔLES
+       ════════════════════════════════════════════════════════════════════════ -->
+  <ng-container *ngIf="selectedView === 'controls'">
+
+    <div *ngIf="controlLoading" class="dash-loading">
+      <div class="dash-spinner"></div>
+      <span>Chargement des données de contrôles...</span>
+    </div>
+
+    <div *ngIf="controlError" class="dash-error">
+      <i class="bi bi-exclamation-triangle-fill"></i> {{ controlError }}
+    </div>
+
+    <ng-container *ngIf="controlLoaded && !controlLoading">
+
+      <!-- KPI Cards -->
+      <div class="dash-kpi-grid">
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--blue"><i class="bi bi-toggles"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value">{{ controlTotalCount }}</span>
+            <span class="kpi-label">Total des contrôles</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--green"><i class="bi bi-check2-circle"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#009688">{{ controlImplementedCount }}</span>
+            <span class="kpi-label">Implémentés</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--cyan"><i class="bi bi-hourglass-split"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#3b82f6">{{ controlPlannedCount }}</span>
+            <span class="kpi-label">Planifiés</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--amber"><i class="bi bi-eye"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#f59e0b">{{ controlUnderReviewCount }}</span>
+            <span class="kpi-label">En révision</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--green"><i class="bi bi-patch-check-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#22c55e">{{ controlFullyEffectiveCount }}</span>
+            <span class="kpi-label">Totalement efficaces</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--red"><i class="bi bi-x-circle-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#ef4444">{{ controlIneffectiveCount }}</span>
+            <span class="kpi-label">Inefficaces</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Row 1: Status donut + Effectiveness bar -->
+      <div class="dash-row">
+
+        <div class="dash-col dash-col--4">
+          <div class="dashboard-card">
+            <div class="dashboard-card-header">
+              <h3 class="dashboard-card-title">
+                <i class="bi bi-pie-chart me-2" style="color:#009688"></i>
+                Par statut
+              </h3>
+            </div>
+            <div class="dashboard-card-body">
+              <div class="chart-wrapper chart-wrapper--donut">
+                <canvas id="controlStatusChart"></canvas>
+              </div>
+            </div>
+            <div class="dashboard-card-footer p-0">
+              <div class="dash-legend">
+                <div *ngFor="let label of controlStatusLabels; let i = index" class="dash-legend-item">
+                  <span class="dash-legend-dot" [style.background]="controlStatusColors[i]"></span>
+                  <span class="dash-legend-label">{{ label }}</span>
+                  <span class="dash-legend-val">{{ controlStatusData[i] }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-col dash-col--8">
+          <div class="dashboard-card">
+            <div class="dashboard-card-header">
+              <h3 class="dashboard-card-title">
+                <i class="bi bi-bar-chart me-2" style="color:#009688"></i>
+                Par niveau d'efficacité
+              </h3>
+            </div>
+            <div class="dashboard-card-body">
+              <div class="chart-wrapper">
+                <canvas id="controlEffectivenessChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Row 2: Top controls table -->
+      <div class="dash-row">
+        <div class="dash-col dash-col--12">
+          <div class="dashboard-card">
+            <div class="dashboard-card-header">
+              <h3 class="dashboard-card-title">
+                <i class="bi bi-list-check me-2" style="color:#009688"></i>
+                Contrôles récents
+              </h3>
+            </div>
+            <div class="dashboard-card-body dashboard-card-body--table">
+              <table class="dash-table">
+                <thead>
+                  <tr>
+                    <th>Titre</th>
+                    <th>Catégorie</th>
+                    <th>Type</th>
+                    <th>Statut</th>
+                    <th>Efficacité</th>
+                    <th>Prochaine révision</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let c of topControls">
+                    <td class="dash-table__name">
+                      {{ c.title }}
+                      <small *ngIf="c.isoReference" class="d-block text-muted" style="font-size:0.75rem">{{ c.isoReference }}</small>
+                    </td>
+                    <td class="dash-table__date">{{ c.category?.name || '—' }}</td>
+                    <td class="dash-table__date">{{ c.type?.name || '—' }}</td>
+                    <td>
+                      <span class="dash-status-badge"
+                            [style.color]="getControlStatusColor(c.status || '')"
+                            [style.background]="getControlStatusBg(c.status || '')"
+                            [style.border-color]="getControlStatusColor(c.status || '') + '55'">
+                        {{ getControlStatusLabel(c.status || '') }}
+                      </span>
+                    </td>
+                    <td>
+                      <span *ngIf="c.effectiveness" class="dash-risk-badge"
+                            [style.color]="getControlEffColor(c.effectiveness)"
+                            [style.background]="getControlEffBg(c.effectiveness)"
+                            [style.border-color]="getControlEffColor(c.effectiveness) + '55'">
+                        {{ getControlEffLabel(c.effectiveness) }}
+                      </span>
+                      <span *ngIf="!c.effectiveness" class="dash-table__date">—</span>
+                    </td>
+                    <td class="dash-table__date">{{ formatDate(c.nextReviewDate) }}</td>
+                  </tr>
+                  <tr *ngIf="!topControls.length">
+                    <td colspan="6" class="dash-table__empty">Aucun contrôle enregistré</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="dashboard-card-footer" style="text-align:center">
+              <a routerLink="/controls" class="dash-link">Gérer tous les contrôles →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </ng-container>
+  </ng-container>
+
+  <!-- ════════════════════════════════════════════════════════════════════════
+       TABLEAU DE BORD DE GOUVERNANCE
+       ════════════════════════════════════════════════════════════════════════ -->
+  <ng-container *ngIf="selectedView === 'governance'">
+
+    <div *ngIf="govLoading" class="dash-loading">
+      <div class="dash-spinner"></div>
+      <span>Chargement des données de gouvernance...</span>
+    </div>
+
+    <div *ngIf="govError" class="dash-error">
+      <i class="bi bi-exclamation-triangle-fill"></i> {{ govError }}
+    </div>
+
+    <ng-container *ngIf="govLoaded && !govLoading">
+
+      <!-- KPI Cards -->
+      <div class="dash-kpi-grid">
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--cyan"><i class="bi bi-file-earmark-text-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value">{{ govPolicyTotal }}</span>
+            <span class="kpi-label">Total politiques</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--green"><i class="bi bi-check-circle-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#009688">{{ govPolicyApprovedCount }}</span>
+            <span class="kpi-label">Politiques approuvées</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--amber"><i class="bi bi-clock-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#f59e0b">{{ govPolicyUnderReviewCount }}</span>
+            <span class="kpi-label">En révision</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--blue"><i class="bi bi-folder2-open"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value">{{ govDocTotal }}</span>
+            <span class="kpi-label">Total documents</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--green"><i class="bi bi-cloud-check-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#009688">{{ govDocPublishedCount }}</span>
+            <span class="kpi-label">Documents publiés</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--purple"><i class="bi bi-person-lines-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value">{{ govRespTotal }}</span>
+            <span class="kpi-label">Responsabilités</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--green"><i class="bi bi-person-check-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#22c55e">{{ govRespActiveCount }}</span>
+            <span class="kpi-label">Resp. actives</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--red"><i class="bi bi-file-earmark-x-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#ef4444">{{ govPolicyDeprecatedCount + govDocObsoleteCount }}</span>
+            <span class="kpi-label">Dépréciés / Obsolètes</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Charts Row -->
+      <div class="dash-grid-2" style="margin-top:1.5rem">
+
+        <!-- Policy Status Chart -->
         <div class="dashboard-card">
           <div class="dashboard-card-header">
-            <h3 class="dashboard-card-title">Actifs les plus risqués</h3>
-            <button class="dash-btn dash-btn--sm">
-              <i class="bi bi-download"></i> Exporter
-            </button>
+            <span class="dashboard-card-title"><i class="bi bi-pie-chart-fill me-2"></i>Statut des politiques</span>
           </div>
-          <div class="dashboard-card-body dashboard-card-body--table">
+          <div class="dashboard-card-body" style="display:flex;align-items:center;gap:1.5rem">
+            <div style="width:180px;height:180px;flex-shrink:0">
+              <canvas id="govPolicyStatusChart"></canvas>
+            </div>
+            <div class="dash-legend" style="flex:1">
+              <div class="dash-legend__item" *ngFor="let item of govPolicyStatusLabels; let i = index">
+                <span class="dash-legend__dot" [style.background]="govPolicyStatusColors[i]"></span>
+                <span class="dash-legend__label">{{ item }}</span>
+                <span class="dash-legend__value">{{ govPolicyStatusData[i] }}</span>
+              </div>
+              <div *ngIf="!govPolicyStatusLabels.length" class="dash-table__empty" style="padding:0.5rem 0">
+                Aucune politique enregistrée
+              </div>
+            </div>
+          </div>
+          <div class="dashboard-card-footer" style="text-align:center">
+            <a routerLink="/governance" class="dash-link">Gérer les politiques →</a>
+          </div>
+        </div>
+
+        <!-- Document Status Chart -->
+        <div class="dashboard-card">
+          <div class="dashboard-card-header">
+            <span class="dashboard-card-title"><i class="bi bi-pie-chart-fill me-2"></i>Statut des documents</span>
+          </div>
+          <div class="dashboard-card-body" style="display:flex;align-items:center;gap:1.5rem">
+            <div style="width:180px;height:180px;flex-shrink:0">
+              <canvas id="govDocStatusChart"></canvas>
+            </div>
+            <div class="dash-legend" style="flex:1">
+              <div class="dash-legend__item" *ngFor="let item of govDocStatusLabels; let i = index">
+                <span class="dash-legend__dot" [style.background]="govDocStatusColors[i]"></span>
+                <span class="dash-legend__label">{{ item }}</span>
+                <span class="dash-legend__value">{{ govDocStatusData[i] }}</span>
+              </div>
+              <div *ngIf="!govDocStatusLabels.length" class="dash-table__empty" style="padding:0.5rem 0">
+                Aucun document enregistré
+              </div>
+            </div>
+          </div>
+          <div class="dashboard-card-footer" style="text-align:center">
+            <a routerLink="/governance" class="dash-link">Gérer les documents →</a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Tables Row -->
+      <div class="dash-grid-2" style="margin-top:1.5rem">
+
+        <!-- Recent Policies -->
+        <div class="dashboard-card">
+          <div class="dashboard-card-header">
+            <span class="dashboard-card-title"><i class="bi bi-file-earmark-text me-2"></i>Politiques récentes</span>
+          </div>
+          <div class="dash-table-wrap">
             <table class="dash-table">
               <thead>
                 <tr>
-                  <th>Nom</th>
-                  <th>Niveau de risque</th>
+                  <th>Titre</th>
+                  <th>Type</th>
                   <th>Statut</th>
-                  <th>Actions</th>
+                  <th>Version</th>
+                  <th>Expiration</th>
                 </tr>
               </thead>
               <tbody>
-                <tr *ngFor="let asset of riskSummary.topRiskyAssets">
-                  <td class="dash-table__name">{{ asset.name }}</td>
-                  <td>
-                    <span class="dash-risk-badge"
-                          [style.color]="getRiskLevelColor(asset.riskLevel)"
-                          [style.background]="getRiskLevelBg(asset.riskLevel)"
-                          [style.border-color]="getRiskLevelColor(asset.riskLevel) + '55'">
-                      {{ asset.riskLevel }}
-                    </span>
-                  </td>
+                <tr *ngFor="let p of recentPolicies">
+                  <td class="dash-table__name">{{ p.title }}</td>
+                  <td class="dash-table__date">{{ p.policyType?.name ?? '—' }}</td>
                   <td>
                     <span class="dash-status-badge"
-                          [style.color]="getStatusColor(asset.status)"
-                          [style.background]="getStatusBg(asset.status)"
-                          [style.border-color]="getStatusColor(asset.status) + '55'">
-                      {{ asset.status }}
+                          [style.color]="getPolicyStatusColor(p.status || '')"
+                          [style.background]="getPolicyStatusBg(p.status || '')"
+                          [style.border-color]="getPolicyStatusColor(p.status || '') + '55'">
+                      {{ getPolicyStatusLabel(p.status || '') }}
                     </span>
                   </td>
-                  <td>
-                    <a [routerLink]="['/assets', asset.id]" class="dash-table__action">
-                      <i class="bi bi-eye"></i>
-                    </a>
-                  </td>
+                  <td class="dash-table__date">{{ p.version ?? '—' }}</td>
+                  <td class="dash-table__date">{{ formatDate(p.expiryDate) }}</td>
                 </tr>
-                <tr *ngIf="!riskSummary.topRiskyAssets?.length">
-                  <td colspan="4" class="dash-table__empty">Aucun actif à risque</td>
+                <tr *ngIf="!recentPolicies.length">
+                  <td colspan="5" class="dash-table__empty">Aucune politique enregistrée</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div class="dashboard-card-footer" style="text-align:center">
-            <a routerLink="/assets" class="dash-link">Voir tous les actifs →</a>
+            <a routerLink="/governance" class="dash-link">Voir toutes les politiques →</a>
+          </div>
+        </div>
+
+        <!-- Recent Documents -->
+        <div class="dashboard-card">
+          <div class="dashboard-card-header">
+            <span class="dashboard-card-title"><i class="bi bi-folder2-open me-2"></i>Documents récents</span>
+          </div>
+          <div class="dash-table-wrap">
+            <table class="dash-table">
+              <thead>
+                <tr>
+                  <th>Titre</th>
+                  <th>Type</th>
+                  <th>Statut</th>
+                  <th>Version</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let d of recentDocuments">
+                  <td class="dash-table__name">{{ d.title }}</td>
+                  <td class="dash-table__date">{{ d.documentType?.name ?? '—' }}</td>
+                  <td>
+                    <span class="dash-status-badge"
+                          [style.color]="getDocStatusColor(d.status || '')"
+                          [style.background]="getDocStatusBg(d.status || '')"
+                          [style.border-color]="getDocStatusColor(d.status || '') + '55'">
+                      {{ getDocStatusLabel(d.status || '') }}
+                    </span>
+                  </td>
+                  <td class="dash-table__date">{{ d.version ?? '—' }}</td>
+                </tr>
+                <tr *ngIf="!recentDocuments.length">
+                  <td colspan="4" class="dash-table__empty">Aucun document enregistré</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="dashboard-card-footer" style="text-align:center">
+            <a routerLink="/governance" class="dash-link">Voir tous les documents →</a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Responsibilities summary -->
+      <div style="margin-top:1.5rem">
+        <div class="dashboard-card">
+          <div class="dashboard-card-header">
+            <span class="dashboard-card-title"><i class="bi bi-person-lines-fill me-2"></i>Responsabilités</span>
+          </div>
+          <div class="dash-table-wrap">
+            <table class="dash-table">
+              <thead>
+                <tr>
+                  <th>Titre</th>
+                  <th>Assigné à</th>
+                  <th>Scope</th>
+                  <th>Statut</th>
+                  <th>Date début</th>
+                  <th>Date fin</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let r of govResponsibilities | slice:0:10">
+                  <td class="dash-table__name">{{ r.title }}</td>
+                  <td class="dash-table__date">
+                    {{ r.assignee?.firstname }} {{ r.assignee?.lastname }}
+                    <small *ngIf="!r.assignee" class="text-muted">—</small>
+                  </td>
+                  <td class="dash-table__date">{{ r.scope ?? '—' }}</td>
+                  <td>
+                    <span class="dash-status-badge"
+                          [style.color]="r.status === 'ACTIVE' ? '#009688' : r.status === 'COMPLETED' ? '#22c55e' : '#64748b'"
+                          [style.background]="r.status === 'ACTIVE' ? '#00968822' : r.status === 'COMPLETED' ? '#22c55e22' : '#64748b22'"
+                          [style.border-color]="r.status === 'ACTIVE' ? '#00968855' : r.status === 'COMPLETED' ? '#22c55e55' : '#64748b55'">
+                      {{ r.status ?? '—' }}
+                    </span>
+                  </td>
+                  <td class="dash-table__date">{{ formatDate(r.startDate) }}</td>
+                  <td class="dash-table__date">{{ formatDate(r.endDate) }}</td>
+                </tr>
+                <tr *ngIf="!govResponsibilities.length">
+                  <td colspan="6" class="dash-table__empty">Aucune responsabilité enregistrée</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="dashboard-card-footer" style="text-align:center">
+            <a routerLink="/governance" class="dash-link">Voir toutes les responsabilités →</a>
           </div>
         </div>
       </div>
 
+    </ng-container>
+  </ng-container>
+
+  <!-- ════════════════════════════════════════════════════════════════════════
+       TABLEAU DE BORD DE CONFORMITÉ
+       ════════════════════════════════════════════════════════════════════════ -->
+  <ng-container *ngIf="selectedView === 'compliance'">
+
+    <div *ngIf="compLoading" class="dash-loading">
+      <div class="dash-spinner"></div>
+      <span>Chargement des données de conformité...</span>
     </div>
 
-    <!-- Row 3: Risk Matrix (full width) -->
-    <div class="dash-row">
-      <div class="dash-col dash-col--12">
-        <div class="dashboard-card">
+    <div *ngIf="compError" class="dash-error">
+      <i class="bi bi-exclamation-triangle-fill"></i> {{ compError }}
+    </div>
 
-          <div class="dashboard-card-header">
-            <h3 class="dashboard-card-title">
-              <i class="bi bi-grid-3x3 me-2" style="color:#009688"></i>
-              Matrice des risques — Vraisemblance × Impact
-            </h3>
-            <div class="dash-matrix-legend-wrap">
-              <span class="dash-matrix-key dash-matrix-key--low">Faible</span>
-              <span class="dash-matrix-key dash-matrix-key--medium">Moyen</span>
-              <span class="dash-matrix-key dash-matrix-key--high">Élevé</span>
-              <span class="dash-matrix-key dash-matrix-key--critical">Critique</span>
-            </div>
+    <ng-container *ngIf="compLoaded && !compLoading">
+
+      <!-- KPI Cards -->
+      <div class="dash-kpi-grid">
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--cyan"><i class="bi bi-diagram-3-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value">{{ compFrameworkTotal }}</span>
+            <span class="kpi-label">Référentiels</span>
           </div>
+        </div>
 
-          <div class="dashboard-card-body dashboard-card-body--matrix">
-            <div class="dash-matrix">
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--blue"><i class="bi bi-clipboard2-check-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value">{{ compEvalTotal }}</span>
+            <span class="kpi-label">Évaluations</span>
+          </div>
+        </div>
 
-              <!-- Y-axis label -->
-              <div class="dash-matrix__y-label">Vraisemblance</div>
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--green"><i class="bi bi-check2-circle"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#009688">{{ compEvalCompletedCount }}</span>
+            <span class="kpi-label">Évaluations terminées</span>
+          </div>
+        </div>
 
-              <div class="dash-matrix__grid">
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--amber"><i class="bi bi-hourglass-split"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#f59e0b">{{ compEvalInProgressCount }}</span>
+            <span class="kpi-label">En cours</span>
+          </div>
+        </div>
 
-                <!-- Impact column headers -->
-                <div class="dash-matrix__header-row">
-                  <div class="dash-matrix__corner"></div>
-                  <div class="dash-matrix__col-label" *ngFor="let i of [1,2,3,4]">Impact {{ i }}</div>
-                </div>
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--purple"><i class="bi bi-list-task"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value">{{ compActionTotal }}</span>
+            <span class="kpi-label">Plans d'action</span>
+          </div>
+        </div>
 
-                <!-- Data rows — iterate over pre-computed array property (no method call) -->
-                <div class="dash-matrix__row" *ngFor="let row of matrixRows">
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--red"><i class="bi bi-exclamation-circle-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#ef4444">{{ compActionOpenCount }}</span>
+            <span class="kpi-label">Actions ouvertes</span>
+          </div>
+        </div>
 
-                  <div class="dash-matrix__row-label">L{{ row.likelihood }}</div>
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--green"><i class="bi bi-check-all"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#22c55e">{{ compActionCompletedCount }}</span>
+            <span class="kpi-label">Actions terminées</span>
+          </div>
+        </div>
 
-                  <!-- Cells use pre-computed bg/border/scoreColor set at build time -->
-                  <div class="dash-matrix__cell"
-                       *ngFor="let cell of row.cells"
-                       [style.background]="cell.bg"
-                       [style.border-color]="cell.border">
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--red"><i class="bi bi-flag-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#ef4444">{{ compActionCriticalCount }}</span>
+            <span class="kpi-label">Actions critiques</span>
+          </div>
+        </div>
 
-                    <span class="dash-matrix__score" [style.color]="cell.scoreColor">{{ cell.score }}</span>
+      </div>
 
-                    <div class="dash-matrix__items" *ngIf="cell.items.length > 0">
-                      <span class="dash-matrix__item"
-                            *ngFor="let item of cell.items.slice(0,3)"
-                            [title]="item.name">{{ item.name }}</span>
-                      <span class="dash-matrix__more" *ngIf="cell.items.length > 3">
-                        +{{ cell.items.length - 3 }} autres
-                      </span>
-                    </div>
+      <!-- Charts Row -->
+      <div class="dash-grid-2" style="margin-top:1.5rem">
 
-                    <div class="dash-matrix__empty-cell" *ngIf="cell.items.length === 0">—</div>
-
-                  </div>
-                </div>
-
+        <!-- Evaluation Status Chart -->
+        <div class="dashboard-card">
+          <div class="dashboard-card-header">
+            <span class="dashboard-card-title"><i class="bi bi-pie-chart-fill me-2"></i>Statut des évaluations</span>
+          </div>
+          <div class="dashboard-card-body" style="display:flex;align-items:center;gap:1.5rem">
+            <div style="width:180px;height:180px;flex-shrink:0">
+              <canvas id="compEvalStatusChart"></canvas>
+            </div>
+            <div class="dash-legend" style="flex:1">
+              <div class="dash-legend__item" *ngFor="let item of compEvalStatusLabels; let i = index">
+                <span class="dash-legend__dot" [style.background]="compEvalStatusColors[i]"></span>
+                <span class="dash-legend__label">{{ item }}</span>
+                <span class="dash-legend__value">{{ compEvalStatusData[i] }}</span>
+              </div>
+              <div *ngIf="!compEvalStatusLabels.length" class="dash-table__empty" style="padding:0.5rem 0">
+                Aucune évaluation enregistrée
               </div>
             </div>
           </div>
+          <div class="dashboard-card-footer" style="text-align:center">
+            <a routerLink="/compliance" class="dash-link">Gérer les évaluations →</a>
+          </div>
+        </div>
 
+        <!-- Action Plan Priority Chart -->
+        <div class="dashboard-card">
+          <div class="dashboard-card-header">
+            <span class="dashboard-card-title"><i class="bi bi-bar-chart-fill me-2"></i>Plans d'action par priorité</span>
+          </div>
+          <div class="dashboard-card-body" style="height:200px">
+            <canvas id="compActionPriorityChart"></canvas>
+          </div>
+          <div class="dashboard-card-footer" style="text-align:center">
+            <a routerLink="/compliance" class="dash-link">Gérer les plans d'action →</a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Frameworks by type + Urgent actions -->
+      <div class="dash-grid-2" style="margin-top:1.5rem">
+
+        <!-- Frameworks -->
+        <div class="dashboard-card">
+          <div class="dashboard-card-header">
+            <span class="dashboard-card-title"><i class="bi bi-diagram-3 me-2"></i>Référentiels ({{ compFrameworkTotal }})</span>
+          </div>
+          <div class="dash-table-wrap">
+            <table class="dash-table">
+              <thead>
+                <tr>
+                  <th>Nom</th>
+                  <th>Type</th>
+                  <th>Version</th>
+                  <th>Statut</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let f of compFrameworks | slice:0:8">
+                  <td class="dash-table__name">{{ f.name }}</td>
+                  <td>
+                    <span class="dash-status-badge"
+                          [style.color]="getFrameworkTypeColor(f.frameworkType || '')"
+                          [style.background]="getFrameworkTypeBg(f.frameworkType || '')"
+                          [style.border-color]="getFrameworkTypeColor(f.frameworkType || '') + '55'">
+                      {{ getFrameworkTypeLabel(f.frameworkType || '') }}
+                    </span>
+                  </td>
+                  <td class="dash-table__date">{{ f.version ?? '—' }}</td>
+                  <td>
+                    <span class="dash-status-badge"
+                          [style.color]="f.status === 'ACTIVE' ? '#009688' : '#64748b'"
+                          [style.background]="f.status === 'ACTIVE' ? '#00968822' : '#64748b22'"
+                          [style.border-color]="f.status === 'ACTIVE' ? '#00968855' : '#64748b55'">
+                      {{ f.status ?? '—' }}
+                    </span>
+                  </td>
+                </tr>
+                <tr *ngIf="!compFrameworks.length">
+                  <td colspan="4" class="dash-table__empty">Aucun référentiel enregistré</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="dashboard-card-footer" style="text-align:center">
+            <a routerLink="/compliance" class="dash-link">Voir tous les référentiels →</a>
+          </div>
+        </div>
+
+        <!-- Urgent Action Plans -->
+        <div class="dashboard-card">
+          <div class="dashboard-card-header">
+            <span class="dashboard-card-title">
+              <i class="bi bi-exclamation-circle me-2" style="color:#ef4444"></i>Actions prioritaires
+            </span>
+          </div>
+          <div class="dash-table-wrap">
+            <table class="dash-table">
+              <thead>
+                <tr>
+                  <th>Titre</th>
+                  <th>Priorité</th>
+                  <th>Statut</th>
+                  <th>Échéance</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let a of urgentActionPlans">
+                  <td class="dash-table__name">{{ a.title }}</td>
+                  <td>
+                    <span class="dash-status-badge"
+                          [style.color]="getActionPriorityColor(a.priority)"
+                          [style.background]="getActionPriorityBg(a.priority)"
+                          [style.border-color]="getActionPriorityColor(a.priority) + '55'">
+                      {{ getActionPriorityLabel(a.priority) }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="dash-status-badge"
+                          [style.color]="getActionStatusColor(a.status || '')"
+                          [style.background]="getActionStatusBg(a.status || '')"
+                          [style.border-color]="getActionStatusColor(a.status || '') + '55'">
+                      {{ getActionStatusLabel(a.status || '') }}
+                    </span>
+                  </td>
+                  <td class="dash-table__date"
+                      [style.color]="a.dueDate && a.dueDate < todayStr ? '#ef4444' : ''">
+                    {{ formatDate(a.dueDate) }}
+                  </td>
+                </tr>
+                <tr *ngIf="!urgentActionPlans.length">
+                  <td colspan="4" class="dash-table__empty">Aucune action en cours</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="dashboard-card-footer" style="text-align:center">
+            <a routerLink="/compliance" class="dash-link">Voir tous les plans d'action →</a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Recent Evaluations -->
+      <div style="margin-top:1.5rem">
+        <div class="dashboard-card">
+          <div class="dashboard-card-header">
+            <span class="dashboard-card-title"><i class="bi bi-clipboard2-check me-2"></i>Évaluations récentes</span>
+          </div>
+          <div class="dash-table-wrap">
+            <table class="dash-table">
+              <thead>
+                <tr>
+                  <th>Titre</th>
+                  <th>Référentiel</th>
+                  <th>Périmètre</th>
+                  <th>Statut</th>
+                  <th>Début</th>
+                  <th>Fin</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let e of recentEvaluations">
+                  <td class="dash-table__name">{{ e.title }}</td>
+                  <td class="dash-table__date">{{ e.framework?.name ?? '—' }}</td>
+                  <td class="dash-table__date">{{ e.scope ?? '—' }}</td>
+                  <td>
+                    <span class="dash-status-badge"
+                          [style.color]="getEvalStatusColor(e.status || 'PLANNED')"
+                          [style.background]="getEvalStatusBg(e.status || 'PLANNED')"
+                          [style.border-color]="getEvalStatusColor(e.status || 'PLANNED') + '55'">
+                      {{ getEvalStatusLabel(e.status || 'PLANNED') }}
+                    </span>
+                  </td>
+                  <td class="dash-table__date">{{ formatDate(e.startDate) }}</td>
+                  <td class="dash-table__date">{{ formatDate(e.endDate) }}</td>
+                </tr>
+                <tr *ngIf="!recentEvaluations.length">
+                  <td colspan="6" class="dash-table__empty">Aucune évaluation enregistrée</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="dashboard-card-footer" style="text-align:center">
+            <a routerLink="/compliance" class="dash-link">Voir toutes les évaluations →</a>
+          </div>
+        </div>
+      </div>
+
+    </ng-container>
+  </ng-container>
+
+  <!-- ════════════════════════════════════════════════════════════════════════
+       TABLEAU DE BORD D'AUDIT
+       ════════════════════════════════════════════════════════════════════════ -->
+  <ng-container *ngIf="selectedView === 'audit'">
+
+    <div *ngIf="auditLoading" class="dash-loading">
+      <div class="dash-spinner"></div>
+      <span>Chargement des données d'audit...</span>
+    </div>
+
+    <div *ngIf="auditError" class="dash-error">
+      <i class="bi bi-exclamation-triangle-fill"></i> {{ auditError }}
+    </div>
+
+    <ng-container *ngIf="auditLoaded && !auditLoading">
+
+      <!-- KPI Cards -->
+      <div class="dash-kpi-grid">
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--blue"><i class="bi bi-clipboard-check-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value">{{ auditCampaignTotal }}</span>
+            <span class="kpi-label">Campagnes</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--amber"><i class="bi bi-hourglass-split"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#f59e0b">{{ auditCampaignInProgressCount }}</span>
+            <span class="kpi-label">En cours</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--green"><i class="bi bi-check-circle-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#009688">{{ auditCampaignCompletedCount }}</span>
+            <span class="kpi-label">Terminées</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--red"><i class="bi bi-bug-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value">{{ auditFindingTotal }}</span>
+            <span class="kpi-label">Constats</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--red"><i class="bi bi-exclamation-octagon-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#ef4444">{{ auditFindingCriticalCount + auditFindingMajorCount }}</span>
+            <span class="kpi-label">Constats critiques/majeurs</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--red"><i class="bi bi-circle-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#ef4444">{{ auditFindingOpenCount }}</span>
+            <span class="kpi-label">Constats ouverts</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--purple"><i class="bi bi-list-stars"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value">{{ auditRecoTotal }}</span>
+            <span class="kpi-label">Recommandations</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--green"><i class="bi bi-patch-check-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#22c55e">{{ auditRecoImplementedCount }}</span>
+            <span class="kpi-label">Implémentées</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Charts Row -->
+      <div class="dash-grid-2" style="margin-top:1.5rem">
+
+        <!-- Finding Severity Chart -->
+        <div class="dashboard-card">
+          <div class="dashboard-card-header">
+            <span class="dashboard-card-title"><i class="bi bi-pie-chart-fill me-2"></i>Constats par sévérité</span>
+          </div>
+          <div class="dashboard-card-body" style="display:flex;align-items:center;gap:1.5rem">
+            <div style="width:180px;height:180px;flex-shrink:0">
+              <canvas id="auditFindingSeverityChart"></canvas>
+            </div>
+            <div class="dash-legend" style="flex:1">
+              <div class="dash-legend__item" *ngFor="let item of auditFindingSeverityLabels; let i = index">
+                <span class="dash-legend__dot" [style.background]="auditFindingSeverityColors[i]"></span>
+                <span class="dash-legend__label">{{ item }}</span>
+                <span class="dash-legend__value">{{ auditFindingSeverityData[i] }}</span>
+              </div>
+              <div *ngIf="!auditFindingSeverityLabels.length" class="dash-table__empty" style="padding:0.5rem 0">
+                Aucun constat enregistré
+              </div>
+            </div>
+          </div>
+          <div class="dashboard-card-footer" style="text-align:center">
+            <a routerLink="/audit" class="dash-link">Gérer les constats →</a>
+          </div>
+        </div>
+
+        <!-- Campaign Status Chart -->
+        <div class="dashboard-card">
+          <div class="dashboard-card-header">
+            <span class="dashboard-card-title"><i class="bi bi-bar-chart-fill me-2"></i>Campagnes par statut</span>
+          </div>
+          <div class="dashboard-card-body" style="height:200px">
+            <canvas id="auditCampaignStatusChart"></canvas>
+          </div>
+          <div class="dashboard-card-footer" style="text-align:center">
+            <a routerLink="/audit" class="dash-link">Gérer les campagnes →</a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Open Findings + Urgent Recommendations -->
+      <div class="dash-grid-2" style="margin-top:1.5rem">
+
+        <!-- Open Findings -->
+        <div class="dashboard-card">
+          <div class="dashboard-card-header">
+            <span class="dashboard-card-title">
+              <i class="bi bi-bug me-2" style="color:#ef4444"></i>Constats ouverts
+            </span>
+          </div>
+          <div class="dash-table-wrap">
+            <table class="dash-table">
+              <thead>
+                <tr>
+                  <th>Titre</th>
+                  <th>Type</th>
+                  <th>Sévérité</th>
+                  <th>Statut</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let f of openFindings">
+                  <td class="dash-table__name">{{ f.title }}</td>
+                  <td>
+                    <span class="dash-status-badge"
+                          [style.color]="getAuditFindingTypeColor(f.findingType)"
+                          [style.background]="getAuditFindingTypeBg(f.findingType)"
+                          [style.border-color]="getAuditFindingTypeColor(f.findingType) + '55'">
+                      {{ getAuditFindingTypeLabel(f.findingType) }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="dash-status-badge"
+                          [style.color]="getAuditFindingSeverityColor(f.severity)"
+                          [style.background]="getAuditFindingSeverityBg(f.severity)"
+                          [style.border-color]="getAuditFindingSeverityColor(f.severity) + '55'">
+                      {{ getAuditFindingSeverityLabel(f.severity) }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="dash-status-badge"
+                          [style.color]="getAuditFindingStatusColor(f.status || '')"
+                          [style.background]="getAuditFindingStatusBg(f.status || '')"
+                          [style.border-color]="getAuditFindingStatusColor(f.status || '') + '55'">
+                      {{ getAuditFindingStatusLabel(f.status || '') }}
+                    </span>
+                  </td>
+                </tr>
+                <tr *ngIf="!openFindings.length">
+                  <td colspan="4" class="dash-table__empty">Aucun constat ouvert</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="dashboard-card-footer" style="text-align:center">
+            <a routerLink="/audit" class="dash-link">Voir tous les constats →</a>
+          </div>
+        </div>
+
+        <!-- Urgent Recommendations -->
+        <div class="dashboard-card">
+          <div class="dashboard-card-header">
+            <span class="dashboard-card-title">
+              <i class="bi bi-list-stars me-2" style="color:#f59e0b"></i>Recommandations prioritaires
+            </span>
+          </div>
+          <div class="dash-table-wrap">
+            <table class="dash-table">
+              <thead>
+                <tr>
+                  <th>Titre</th>
+                  <th>Priorité</th>
+                  <th>Statut</th>
+                  <th>Échéance</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let r of urgentRecommendations">
+                  <td class="dash-table__name">{{ r.title }}</td>
+                  <td>
+                    <span class="dash-status-badge"
+                          [style.color]="getActionPriorityColor(r.priority)"
+                          [style.background]="getActionPriorityBg(r.priority)"
+                          [style.border-color]="getActionPriorityColor(r.priority) + '55'">
+                      {{ getActionPriorityLabel(r.priority) }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="dash-status-badge"
+                          [style.color]="getAuditRecoStatusColor(r.status || '')"
+                          [style.background]="getAuditRecoStatusBg(r.status || '')"
+                          [style.border-color]="getAuditRecoStatusColor(r.status || '') + '55'">
+                      {{ getAuditRecoStatusLabel(r.status || '') }}
+                    </span>
+                  </td>
+                  <td class="dash-table__date"
+                      [style.color]="r.dueDate && r.dueDate < todayStr ? '#ef4444' : ''">
+                    {{ formatDate(r.dueDate) }}
+                  </td>
+                </tr>
+                <tr *ngIf="!urgentRecommendations.length">
+                  <td colspan="4" class="dash-table__empty">Aucune recommandation en cours</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="dashboard-card-footer" style="text-align:center">
+            <a routerLink="/audit" class="dash-link">Voir toutes les recommandations →</a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Recent Campaigns -->
+      <div style="margin-top:1.5rem">
+        <div class="dashboard-card">
+          <div class="dashboard-card-header">
+            <span class="dashboard-card-title"><i class="bi bi-clipboard-check me-2"></i>Campagnes récentes</span>
+          </div>
+          <div class="dash-table-wrap">
+            <table class="dash-table">
+              <thead>
+                <tr>
+                  <th>Titre</th>
+                  <th>Type</th>
+                  <th>Périmètre</th>
+                  <th>Statut</th>
+                  <th>Début prévu</th>
+                  <th>Fin prévue</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let c of recentCampaigns">
+                  <td class="dash-table__name">{{ c.title }}</td>
+                  <td class="dash-table__date">{{ c.auditType?.name ?? '—' }}</td>
+                  <td class="dash-table__date">{{ c.scope ?? '—' }}</td>
+                  <td>
+                    <span class="dash-status-badge"
+                          [style.color]="getAuditCampaignStatusColor(c.status || 'PLANNED')"
+                          [style.background]="getAuditCampaignStatusBg(c.status || 'PLANNED')"
+                          [style.border-color]="getAuditCampaignStatusColor(c.status || 'PLANNED') + '55'">
+                      {{ getAuditCampaignStatusLabel(c.status || 'PLANNED') }}
+                    </span>
+                  </td>
+                  <td class="dash-table__date">{{ formatDate(c.plannedStartDate) }}</td>
+                  <td class="dash-table__date"
+                      [style.color]="c.plannedEndDate && c.plannedEndDate < todayStr && c.status !== 'COMPLETED' && c.status !== 'CANCELLED' ? '#ef4444' : ''">
+                    {{ formatDate(c.plannedEndDate) }}
+                  </td>
+                </tr>
+                <tr *ngIf="!recentCampaigns.length">
+                  <td colspan="6" class="dash-table__empty">Aucune campagne enregistrée</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="dashboard-card-footer" style="text-align:center">
+            <a routerLink="/audit" class="dash-link">Voir toutes les campagnes →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Finding status summary bar -->
+      <div style="margin-top:1.5rem">
+        <div class="dashboard-card">
+          <div class="dashboard-card-header">
+            <span class="dashboard-card-title"><i class="bi bi-bar-chart-steps me-2"></i>Statut des constats</span>
+          </div>
+          <div class="dashboard-card-body">
+            <div class="d-flex gap-3 flex-wrap">
+              <div *ngFor="let item of [
+                { label: 'Ouverts',   value: auditFindingOpenCount,       color: '#ef4444' },
+                { label: 'En cours',  value: auditFindingInProgressCount, color: '#f59e0b' },
+                { label: 'Résolus',   value: auditFindingResolvedCount,   color: '#009688' },
+                { label: 'Acceptés',  value: auditFindingAcceptedCount,   color: '#3b82f6' }
+              ]" class="kpi-card" style="flex:1;min-width:140px">
+                <div class="kpi-content" style="text-align:center;width:100%">
+                  <span class="kpi-value" [style.color]="item.color">{{ item.value }}</span>
+                  <span class="kpi-label">{{ item.label }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </ng-container>
+  </ng-container>
+
+  <!-- ════════════════════════════════════════════════════════════════════════
+       TABLEAU DE BORD CENTRALISÉ DES KPI
+       ════════════════════════════════════════════════════════════════════════ -->
+  <ng-container *ngIf="selectedView === 'kpi'">
+
+    <div *ngIf="kpiLoading" class="dash-loading">
+      <div class="dash-spinner"></div>
+      <span>Chargement des KPI...</span>
+    </div>
+
+    <div *ngIf="kpiError" class="dash-error">
+      <i class="bi bi-exclamation-triangle-fill"></i> {{ kpiError }}
+    </div>
+
+    <ng-container *ngIf="kpiLoaded && !kpiLoading">
+
+      <!-- ── Section 1 : KRI ──────────────────────────────────────────────── -->
+      <div class="dash-section-title" style="margin-bottom:.75rem;color:#94a3b8;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em">
+        <i class="bi bi-speedometer2 me-2" style="color:#009688"></i>Indicateurs Clés de Risque (KRI)
+      </div>
+
+      <div class="dash-kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--cyan"><i class="bi bi-activity"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value">{{ kriTotal }}</span>
+            <span class="kpi-label">Total KRI</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--green"><i class="bi bi-check-circle-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#009688">{{ kriNormalCount }}</span>
+            <span class="kpi-label">Normal</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--amber"><i class="bi bi-exclamation-triangle-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#f59e0b">{{ kriWarningCount }}</span>
+            <span class="kpi-label">Avertissement</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon--red"><i class="bi bi-x-circle-fill"></i></div>
+          <div class="kpi-content">
+            <span class="kpi-value" style="color:#ef4444">{{ kriBreachCount }}</span>
+            <span class="kpi-label">Dépassement</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Section 2 : Santé par domaine ───────────────────────────────── -->
+      <div class="dash-section-title" style="margin:.75rem 0 .75rem;color:#94a3b8;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em">
+        <i class="bi bi-grid-3x3-gap me-2" style="color:#009688"></i>Santé globale par domaine
+      </div>
+
+      <div class="dash-grid-2" style="margin-bottom:1.5rem">
+
+        <!-- Radar chart -->
+        <div class="dashboard-card">
+          <div class="dashboard-card-header">
+            <span class="dashboard-card-title"><i class="bi bi-radar me-2"></i>Radar de santé GRC</span>
+          </div>
+          <div class="dashboard-card-body" style="height:300px">
+            <canvas id="domainRadarChart"></canvas>
+          </div>
+          <div class="dashboard-card-footer" style="text-align:center;color:#64748b;font-size:.75rem">
+            Score = % d'éléments dans l'état cible par domaine
+          </div>
+        </div>
+
+        <!-- Domain score cards -->
+        <div class="dashboard-card">
+          <div class="dashboard-card-header">
+            <span class="dashboard-card-title"><i class="bi bi-bar-chart-steps me-2"></i>Score par domaine</span>
+          </div>
+          <div class="dashboard-card-body">
+            <div *ngFor="let d of domainHealthScores" style="margin-bottom:.75rem">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.25rem">
+                <span style="color:#cbd5e1;font-size:.85rem">
+                  <i class="bi {{ d.icon }} me-2" [style.color]="d.color"></i>{{ d.label }}
+                </span>
+                <span style="font-weight:700;font-size:.9rem" [style.color]="getDomainScoreColor(d.score)">{{ d.score }}%</span>
+              </div>
+              <div style="height:6px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden">
+                <div style="height:100%;border-radius:4px;transition:width .6s ease"
+                     [style.width]="d.score + '%'"
+                     [style.background]="getDomainScoreColor(d.score)"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── Section 3 : KRI Status + Cross-domain KPIs ──────────────────── -->
+      <div class="dash-grid-2" style="margin-bottom:1.5rem">
+
+        <!-- KRI Status doughnut -->
+        <div class="dashboard-card">
+          <div class="dashboard-card-header">
+            <span class="dashboard-card-title"><i class="bi bi-pie-chart-fill me-2"></i>Statut des KRI</span>
+          </div>
+          <div class="dashboard-card-body" style="display:flex;align-items:center;gap:1.5rem">
+            <div style="width:180px;height:180px;flex-shrink:0">
+              <canvas id="kriStatusChart"></canvas>
+            </div>
+            <div class="dash-legend" style="flex:1">
+              <div class="dash-legend__item" *ngFor="let item of kriStatusLabels; let i = index">
+                <span class="dash-legend__dot" [style.background]="kriStatusColors[i]"></span>
+                <span class="dash-legend__label">{{ item }}</span>
+                <span class="dash-legend__value">{{ kriStatusData[i] }}</span>
+              </div>
+              <div *ngIf="!kriStatusLabels.length" class="dash-table__empty" style="padding:.5rem 0">
+                Aucun KRI enregistré
+              </div>
+            </div>
+          </div>
+          <div class="dashboard-card-footer" style="text-align:center">
+            <a routerLink="/kri" class="dash-link">Gérer les KRI →</a>
+          </div>
+        </div>
+
+        <!-- Cross-domain snapshot -->
+        <div class="dashboard-card">
+          <div class="dashboard-card-header">
+            <span class="dashboard-card-title"><i class="bi bi-collection-fill me-2"></i>Snapshot multi-domaines</span>
+          </div>
+          <div class="dashboard-card-body">
+            <table class="dash-table">
+              <thead>
+                <tr><th>Domaine</th><th>Métrique</th><th style="text-align:right">Valeur</th><th style="text-align:right">Total</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><i class="bi bi-shield-exclamation me-1" style="color:#ef4444"></i>Risques</td>
+                  <td class="dash-table__date">Risques ouverts</td>
+                  <td style="text-align:right;color:#ef4444;font-weight:700">{{ kpiOpenRisks }}</td>
+                  <td style="text-align:right" class="dash-table__date">{{ kpiTotalRisks }}</td>
+                </tr>
+                <tr>
+                  <td><i class="bi bi-hdd-stack me-1" style="color:#3b82f6"></i>Actifs</td>
+                  <td class="dash-table__date">Actifs actifs</td>
+                  <td style="text-align:right;color:#3b82f6;font-weight:700">{{ kpiActiveAssets }}</td>
+                  <td style="text-align:right" class="dash-table__date">{{ kpiTotalAssets }}</td>
+                </tr>
+                <tr>
+                  <td><i class="bi bi-bug me-1" style="color:#f97316"></i>Vulnérabilités</td>
+                  <td class="dash-table__date">Critiques</td>
+                  <td style="text-align:right;color:#f97316;font-weight:700">{{ kpiCriticalVulns }}</td>
+                  <td style="text-align:right" class="dash-table__date">{{ kpiTotalVulns }}</td>
+                </tr>
+                <tr>
+                  <td><i class="bi bi-toggles me-1" style="color:#009688"></i>Contrôles</td>
+                  <td class="dash-table__date">Implémentés</td>
+                  <td style="text-align:right;color:#009688;font-weight:700">{{ kpiImplementedControls }}</td>
+                  <td style="text-align:right" class="dash-table__date">{{ kpiTotalControls }}</td>
+                </tr>
+                <tr>
+                  <td><i class="bi bi-clipboard-check me-1" style="color:#f59e0b"></i>Audit</td>
+                  <td class="dash-table__date">Constats ouverts</td>
+                  <td style="text-align:right;color:#f59e0b;font-weight:700">{{ kpiOpenFindings }}</td>
+                  <td style="text-align:right" class="dash-table__date">{{ kpiTotalFindings }}</td>
+                </tr>
+                <tr>
+                  <td><i class="bi bi-check2-all me-1" style="color:#8b5cf6"></i>Conformité</td>
+                  <td class="dash-table__date">Évaluations terminées</td>
+                  <td style="text-align:right;color:#8b5cf6;font-weight:700">{{ kpiCompletedEvaluations }}</td>
+                  <td style="text-align:right" class="dash-table__date">{{ kpiTotalEvaluations }}</td>
+                </tr>
+                <tr>
+                  <td><i class="bi bi-building me-1" style="color:#06b6d4"></i>Gouvernance</td>
+                  <td class="dash-table__date">Politiques approuvées</td>
+                  <td style="text-align:right;color:#06b6d4;font-weight:700">{{ kpiApprovedPolicies }}</td>
+                  <td style="text-align:right" class="dash-table__date">{{ kpiTotalPolicies }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── Section 4 : KRI en dépassement ─────────────────────────────── -->
+      <div style="margin-bottom:1.5rem" *ngIf="kriBreachedList.length">
+        <div class="dashboard-card">
+          <div class="dashboard-card-header">
+            <span class="dashboard-card-title" style="color:#ef4444">
+              <i class="bi bi-x-circle-fill me-2"></i>KRI en dépassement ({{ kriBreachedList.length }})
+            </span>
+          </div>
+          <div class="dash-table-wrap">
+            <table class="dash-table">
+              <thead>
+                <tr>
+                  <th>Nom</th>
+                  <th>Catégorie</th>
+                  <th>Valeur actuelle</th>
+                  <th>Seuil alerte</th>
+                  <th>Seuil dépassement</th>
+                  <th>Direction</th>
+                  <th>Dernière éval.</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let k of kriBreachedList">
+                  <td class="dash-table__name">{{ k.name }}</td>
+                  <td class="dash-table__date">{{ k.category?.name ?? '—' }}</td>
+                  <td style="font-weight:700;color:#ef4444">
+                    {{ k.currentValue != null ? k.currentValue : '—' }} <small *ngIf="k.unit" class="dash-table__date">{{ k.unit }}</small>
+                  </td>
+                  <td class="dash-table__date" style="color:#f59e0b">{{ k.warningThreshold }} <small *ngIf="k.unit">{{ k.unit }}</small></td>
+                  <td class="dash-table__date" style="color:#ef4444">{{ k.breachThreshold }} <small *ngIf="k.unit">{{ k.unit }}</small></td>
+                  <td>
+                    <span class="dash-status-badge" style="color:#64748b;background:rgba(100,116,139,.13);border-color:rgba(100,116,139,.3)">
+                      {{ k.thresholdDirection === 'ABOVE' ? '↑ Supérieur' : '↓ Inférieur' }}
+                    </span>
+                  </td>
+                  <td class="dash-table__date">{{ formatDate(k.lastEvaluatedAt) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="dashboard-card-footer" style="text-align:center">
+            <a routerLink="/kri" class="dash-link">Gérer les KRI →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Section 5 : KRI en avertissement ───────────────────────────── -->
+      <div *ngIf="kriWarningList.length">
+        <div class="dashboard-card">
+          <div class="dashboard-card-header">
+            <span class="dashboard-card-title" style="color:#f59e0b">
+              <i class="bi bi-exclamation-triangle-fill me-2"></i>KRI en avertissement ({{ kriWarningList.length }})
+            </span>
+          </div>
+          <div class="dash-table-wrap">
+            <table class="dash-table">
+              <thead>
+                <tr>
+                  <th>Nom</th>
+                  <th>Catégorie</th>
+                  <th>Valeur actuelle</th>
+                  <th>Seuil alerte</th>
+                  <th>Seuil dépassement</th>
+                  <th>Dernière éval.</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let k of kriWarningList">
+                  <td class="dash-table__name">{{ k.name }}</td>
+                  <td class="dash-table__date">{{ k.category?.name ?? '—' }}</td>
+                  <td style="font-weight:700;color:#f59e0b">
+                    {{ k.currentValue != null ? k.currentValue : '—' }} <small *ngIf="k.unit" class="dash-table__date">{{ k.unit }}</small>
+                  </td>
+                  <td class="dash-table__date" style="color:#f59e0b">{{ k.warningThreshold }} <small *ngIf="k.unit">{{ k.unit }}</small></td>
+                  <td class="dash-table__date" style="color:#ef4444">{{ k.breachThreshold }} <small *ngIf="k.unit">{{ k.unit }}</small></td>
+                  <td class="dash-table__date">{{ formatDate(k.lastEvaluatedAt) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="dashboard-card-footer" style="text-align:center">
+            <a routerLink="/kri" class="dash-link">Gérer les KRI →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty state when all KRIs normal -->
+      <div *ngIf="!kriBreachedList.length && !kriWarningList.length && kriTotal > 0"
+           style="text-align:center;padding:2rem;color:#009688">
+        <i class="bi bi-shield-check" style="font-size:2.5rem;display:block;margin-bottom:.75rem"></i>
+        <strong>Tous les KRI sont normaux</strong>
+        <p style="color:#64748b;margin:.25rem 0 0">Aucun dépassement ou avertissement actif.</p>
+      </div>
+
+    </ng-container>
+  </ng-container>
+
+  <!-- ════════════════════════════════════════════════════════════════════════
+       AUTRES VUES — PROCHAINEMENT
+       ════════════════════════════════════════════════════════════════════════ -->
+  <ng-container *ngIf="selectedView !== 'risks' && selectedView !== 'assets' && selectedView !== 'vulnerabilities' && selectedView !== 'threats' && selectedView !== 'controls' && selectedView !== 'governance' && selectedView !== 'compliance' && selectedView !== 'audit' && selectedView !== 'kpi'">
+    <div class="dash-coming-soon">
+      <div class="dash-coming-soon__icon">
+        <i class="bi bi-hourglass-split"></i>
+      </div>
+      <h3 class="dash-coming-soon__title">{{ currentViewLabel }}</h3>
+      <p class="dash-coming-soon__sub">Ce tableau de bord sera disponible prochainement.</p>
+      <div class="dash-coming-soon__list">
+        <div *ngFor="let v of viewOptions"
+             class="dash-coming-soon__item"
+             [class.dash-coming-soon__item--active]="v.value === selectedView"
+             (click)="selectedView = v.value; onViewChange()">
+          <i class="bi {{ v.icon }}"></i>
+          <span>{{ v.label }}</span>
+          <span *ngIf="v.value === 'risks' || v.value === 'assets' || v.value === 'vulnerabilities' || v.value === 'threats' || v.value === 'controls' || v.value === 'governance' || v.value === 'compliance' || v.value === 'audit' || v.value === 'kpi'"
+                class="dash-coming-soon__ready">Disponible</span>
         </div>
       </div>
     </div>
-
   </ng-container>
+
 </div>

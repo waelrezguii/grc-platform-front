@@ -82,11 +82,12 @@
 }
 
 .notif-tab {
-  background: transparent !important;
-  border: none !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid transparent !important;
   outline: none !important;
   box-shadow: none !important;
-  appearance: none; // 🔥 important (removes default button style)
+  -webkit-appearance: none;
+  appearance: none;
 
   color: #94a3b8;
   font-size: 0.85rem;
@@ -99,9 +100,11 @@
   align-items: center;
   gap: 0.4rem;
 
-  &:hover {
+  &:hover, &:focus, &:active {
     color: #e2e8f0;
-    background: rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.06) !important;
+    outline: none !important;
+    box-shadow: none !important;
   }
 
   &.active {

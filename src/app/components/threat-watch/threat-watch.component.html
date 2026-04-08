@@ -1,0 +1,390 @@
+<div class="tw-container">
+
+  <!-- Header -->
+  <div class="page-header d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="mb-0">Threat Watch</h2>
+      <p class="text-muted mb-0">Veille sur les sources de menaces</p>
+    </div>
+    <button class="btn btn-primary" *ngIf="activeTab === 'sources'" (click)="openCreate()">
+      <i class="bi bi-plus-circle me-2"></i>Nouvelle source
+    </button>
+  </div>
+
+  <!-- Alerts -->
+  <div *ngIf="successMessage" class="alert alert-success">
+    <i class="bi bi-check-circle me-2"></i>{{ successMessage }}
+  </div>
+  <div *ngIf="error" class="alert alert-danger alert-dismissible">
+    <i class="bi bi-exclamation-triangle me-2"></i>{{ error }}
+    <button type="button" class="btn-close" (click)="error = ''"></button>
+  </div>
+
+  <!-- Tabs -->
+  <ul class="nav nav-tabs tw-tabs mb-4">
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="activeTab === 'sources'" (click)="switchTab('sources')">
+        <i class="bi bi-rss me-1"></i>Sources
+        <span class="tab-count">{{ sources.length }}</span>
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="activeTab === 'inbox'" (click)="switchTab('inbox')">
+        <i class="bi bi-inbox me-1"></i>Inbox
+        <span class="tab-count" *ngIf="inboxTotal > 0">{{ inboxTotal }}</span>
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="activeTab === 'processed'" (click)="switchTab('processed')">
+        <i class="bi bi-check2-all me-1"></i>Traités
+        <span class="tab-count tab-count--grey" *ngIf="processedTotal > 0">{{ processedTotal }}</span>
+      </button>
+    </li>
+  </ul>
+
+  <!-- ══ Tab: Sources ══════════════════════════════════════════════ -->
+  <div *ngIf="activeTab === 'sources'">
+
+    <div *ngIf="sourcesLoading" class="d-flex justify-content-center my-5">
+      <div class="spinner-border text-primary"></div>
+    </div>
+
+    <div *ngIf="!sourcesLoading">
+
+      <div *ngIf="sources.length === 0" class="text-center text-muted py-5">
+        <i class="bi bi-rss fs-1 d-block mb-3"></i>
+        <p>Aucune source configurée.</p>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-6 col-xl-4" *ngFor="let source of sources">
+          <div class="source-card" [class.source-card--disabled]="!source.enabled">
+
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div class="fw-bold">{{ source.name }}</div>
+              <span class="source-type-badge" [ngClass]="getTypeClass(source.type)">{{ source.type }}</span>
+            </div>
+
+            <!-- URL -->
+            <div class="text-muted small text-truncate mb-2" [title]="source.url">
+              <i class="bi bi-link-45deg me-1"></i>{{ source.url }}
+            </div>
+
+            <!-- Description -->
+            <div *ngIf="source.description" class="text-muted small mb-2">{{ source.description }}</div>
+
+            <!-- Enabled toggle -->
+            <div class="form-check form-switch mb-2">
+              <input class="form-check-input" type="checkbox"
+                [checked]="source.enabled"
+                (change)="toggleEnabled(source)"
+                id="src-toggle-{{source.id}}">
+              <label class="form-check-label small text-muted" [for]="'src-toggle-' + source.id">
+                {{ source.enabled ? 'Activée' : 'Désactivée' }}
+              </label>
+            </div>
+
+            <!-- Last fetch info -->
+            <div class="text-muted small mb-3">
+              <span *ngIf="source.lastFetchAt">
+                <i class="bi bi-clock me-1"></i>{{ source.lastFetchAt | date:'dd/MM/yyyy HH:mm' }}
+                <span class="ms-2">
+                  <i class="bi bi-download me-1"></i>{{ source.lastFetchCount ?? 0 }} entrée(s)
+                </span>
+              </span>
+              <span *ngIf="!source.lastFetchAt" class="fst-italic">Jamais récupérée</span>
+            </div>
+
+            <!-- Actions -->
+            <div class="d-flex gap-2">
+              <button class="btn btn-sm btn-fetch flex-fill"
+                (click)="fetchNow(source)" [disabled]="isFetching(source.id)">
+                <span *ngIf="isFetching(source.id)" class="spinner-border spinner-border-sm me-1"></span>
+                <i *ngIf="!isFetching(source.id)" class="bi bi-cloud-download me-1"></i>
+                {{ isFetching(source.id) ? 'Fetch...' : 'Fetch Now' }}
+              </button>
+              <button class="btn btn-sm btn-outline-warning" (click)="openEdit(source)" title="Modifier">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button class="btn btn-sm btn-outline-danger" (click)="deleteSource(source.id)" title="Supprimer">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ Tab: Inbox ════════════════════════════════════════════════ -->
+  <div *ngIf="activeTab === 'inbox'">
+
+    <div *ngIf="inboxLoading" class="d-flex justify-content-center my-5">
+      <div class="spinner-border text-primary"></div>
+    </div>
+
+    <div *ngIf="!inboxLoading">
+
+      <div *ngIf="inboxEntries.length === 0" class="text-center text-muted py-5">
+        <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+        <p>Aucune entrée non traitée — boîte vide.</p>
+      </div>
+
+      <div class="entry-list">
+        <div class="entry-card" *ngFor="let entry of inboxEntries">
+          <div class="d-flex justify-content-between align-items-start gap-3">
+
+            <!-- Left: content -->
+            <div class="flex-grow-1 min-w-0">
+              <div class="fw-medium mb-1">{{ entry.title }}</div>
+              <div class="d-flex gap-3 text-muted small mb-1">
+                <span><i class="bi bi-rss me-1"></i>{{ entry.sourceName }}</span>
+                <span *ngIf="entry.publishedAt">
+                  <i class="bi bi-calendar me-1"></i>{{ entry.publishedAt | date:'dd/MM/yyyy' }}
+                </span>
+              </div>
+              <div *ngIf="entry.summary" class="text-muted small entry-summary">{{ entry.summary }}</div>
+            </div>
+
+            <!-- Right: actions -->
+            <div class="d-flex flex-column gap-2 flex-shrink-0">
+              <a *ngIf="entry.entryUrl" [href]="entry.entryUrl" target="_blank" rel="noopener"
+                class="btn btn-sm btn-outline-secondary" title="Ouvrir le lien">
+                <i class="bi bi-box-arrow-up-right"></i>
+              </a>
+              <button class="btn btn-sm btn-outline-info" (click)="openLinkModal(entry)" title="Lier à une menace">
+                <i class="bi bi-link-45deg"></i>
+              </button>
+              <button class="btn btn-sm btn-outline-secondary" (click)="dismiss(entry)" title="Ignorer">
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Inbox pagination -->
+      <nav *ngIf="inboxPages > 1" class="mt-3 d-flex justify-content-center gap-2">
+        <button class="btn btn-sm btn-outline-secondary"
+          [disabled]="inboxPage === 0" (click)="loadInbox(inboxPage - 1)">
+          <i class="bi bi-chevron-left"></i>
+        </button>
+        <span class="text-muted small align-self-center">
+          Page {{ inboxPage + 1 }} / {{ inboxPages }}
+        </span>
+        <button class="btn btn-sm btn-outline-secondary"
+          [disabled]="inboxPage >= inboxPages - 1" (click)="loadInbox(inboxPage + 1)">
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </nav>
+
+    </div>
+  </div>
+
+  <!-- ══ Tab: Processed ════════════════════════════════════════════ -->
+  <div *ngIf="activeTab === 'processed'">
+
+    <div *ngIf="processedLoading" class="d-flex justify-content-center my-5">
+      <div class="spinner-border text-primary"></div>
+    </div>
+
+    <div *ngIf="!processedLoading">
+
+      <div *ngIf="processedEntries.length === 0" class="text-center text-muted py-5">
+        <i class="bi bi-check2-all fs-1 d-block mb-3"></i>
+        <p>Aucune entrée traitée.</p>
+      </div>
+
+      <div class="dashboard-card" *ngIf="processedEntries.length > 0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>Titre</th>
+                <th>Source</th>
+                <th>Publié</th>
+                <th>Traité le</th>
+                <th>Menace liée</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let entry of processedEntries">
+                <td class="fw-medium">{{ entry.title }}</td>
+                <td><small>{{ entry.sourceName }}</small></td>
+                <td><small>{{ entry.publishedAt ? (entry.publishedAt | date:'dd/MM/yyyy') : '—' }}</small></td>
+                <td><small>{{ entry.processedAt | date:'dd/MM/yyyy HH:mm' }}</small></td>
+                <td>
+                  <span *ngIf="entry.linkedThreatName" class="threat-link-badge">
+                    <i class="bi bi-exclamation-triangle me-1"></i>{{ entry.linkedThreatName }}
+                  </span>
+                  <span *ngIf="!entry.linkedThreatName" class="text-muted small fst-italic">Ignorée</span>
+                </td>
+                <td>
+                  <a *ngIf="entry.entryUrl" [href]="entry.entryUrl" target="_blank" rel="noopener"
+                    class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-box-arrow-up-right"></i>
+                  </a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Processed pagination -->
+      <nav *ngIf="processedPages > 1" class="mt-3 d-flex justify-content-center gap-2">
+        <button class="btn btn-sm btn-outline-secondary"
+          [disabled]="processedPage === 0" (click)="loadProcessed(processedPage - 1)">
+          <i class="bi bi-chevron-left"></i>
+        </button>
+        <span class="text-muted small align-self-center">
+          Page {{ processedPage + 1 }} / {{ processedPages }}
+        </span>
+        <button class="btn btn-sm btn-outline-secondary"
+          [disabled]="processedPage >= processedPages - 1" (click)="loadProcessed(processedPage + 1)">
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </nav>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Modal Créer source ──────────────────────────────────── -->
+<div class="modal fade" [class.show]="showCreateModal"
+     [style.display]="showCreateModal ? 'block' : 'none'" *ngIf="showCreateModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-rss me-2"></i>Nouvelle Source</h5>
+        <button type="button" class="btn-close" (click)="showCreateModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="createForm">
+          <div class="mb-3">
+            <label class="form-label">Nom *</label>
+            <input type="text" class="form-control" formControlName="name"
+              placeholder="Ex: CERT-FR Alertes">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">URL *</label>
+            <input type="url" class="form-control" formControlName="url"
+              placeholder="https://www.cert.ssi.gouv.fr/feed/">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Type *</label>
+            <select class="form-select" formControlName="type">
+              <option *ngFor="let t of sourceTypes" [value]="t">{{ t }}</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" formControlName="description" rows="2"></textarea>
+          </div>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" formControlName="enabled" id="create-src-enabled">
+            <label class="form-check-label" for="create-src-enabled">Activée</label>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showCreateModal = false">Annuler</button>
+        <button type="button" class="btn btn-primary" (click)="submitCreate()"
+          [disabled]="createForm.invalid || loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
+          Créer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showCreateModal"></div>
+
+<!-- ── Modal Modifier source ──────────────────────────────────── -->
+<div class="modal fade" [class.show]="showEditModal"
+     [style.display]="showEditModal ? 'block' : 'none'" *ngIf="showEditModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Modifier — {{ selectedSource?.name }}</h5>
+        <button type="button" class="btn-close" (click)="showEditModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="editForm">
+          <div class="mb-3">
+            <label class="form-label">Nom *</label>
+            <input type="text" class="form-control" formControlName="name">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">URL *</label>
+            <input type="url" class="form-control" formControlName="url">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Type *</label>
+            <select class="form-select" formControlName="type">
+              <option *ngFor="let t of sourceTypes" [value]="t">{{ t }}</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" formControlName="description" rows="2"></textarea>
+          </div>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" formControlName="enabled" id="edit-src-enabled">
+            <label class="form-check-label" for="edit-src-enabled">Activée</label>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showEditModal = false">Annuler</button>
+        <button type="button" class="btn btn-warning" (click)="submitEdit()"
+          [disabled]="editForm.invalid || loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
+          Modifier
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showEditModal"></div>
+
+<!-- ── Modal Lier à une menace ──────────────────────────────────── -->
+<div class="modal fade" [class.show]="showLinkModal"
+     [style.display]="showLinkModal ? 'block' : 'none'" *ngIf="showLinkModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-link-45deg me-2"></i>Lier à une menace</h5>
+        <button type="button" class="btn-close" (click)="showLinkModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small mb-3">
+          <strong>Entrée :</strong> {{ selectedEntry?.title }}
+        </p>
+        <div class="mb-3">
+          <label class="form-label">Sélectionner la menace *</label>
+          <select class="form-select" [(ngModel)]="linkThreatId">
+            <option value="">-- Sélectionner une menace --</option>
+            <option *ngFor="let t of threats" [value]="t.id">
+              {{ t.name }} <span *ngIf="t.type">({{ t.type }})</span>
+            </option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showLinkModal = false">Annuler</button>
+        <button type="button" class="btn btn-info" (click)="submitLink()"
+          [disabled]="!linkThreatId || loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
+          <i class="bi bi-link-45deg me-1"></i>Lier
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showLinkModal"></div>

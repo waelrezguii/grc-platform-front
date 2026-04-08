@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Asset, AssetPage, AssetCategory, AssetType } from '../models/asset.model';
+import { Asset, AssetPage, AssetCategory, AssetType, AssetIncident, LifecycleStatus } from '../models/asset.model';
 
 @Injectable({ providedIn: 'root' })
 export class AssetService {
@@ -37,5 +37,35 @@ export class AssetService {
 
   getTypes(): Observable<AssetType[]> {
     return this.http.get<AssetType[]>(`${this.API_URL}/api/asset-types`);
+  }
+
+  lifecycle(id: string, status: LifecycleStatus): Observable<Asset> {
+    const params = new HttpParams().set('status', status);
+    return this.http.post<Asset>(`${this.API_URL}/api/assets/${id}/lifecycle`, null, { params });
+  }
+
+  getExpiring(withinDays = 30): Observable<Asset[]> {
+    const params = new HttpParams().set('withinDays', withinDays);
+    return this.http.get<Asset[]>(`${this.API_URL}/api/assets/expiring`, { params });
+  }
+
+  getOverdue(): Observable<Asset[]> {
+    return this.http.get<Asset[]>(`${this.API_URL}/api/assets/overdue`);
+  }
+
+  getIncidents(assetId: string): Observable<AssetIncident[]> {
+    return this.http.get<AssetIncident[]>(`${this.API_URL}/api/assets/${assetId}/incidents`);
+  }
+
+  createIncident(assetId: string, dto: any): Observable<AssetIncident> {
+    return this.http.post<AssetIncident>(`${this.API_URL}/api/assets/${assetId}/incidents`, dto);
+  }
+
+  updateIncident(assetId: string, incidentId: string, dto: any): Observable<AssetIncident> {
+    return this.http.patch<AssetIncident>(`${this.API_URL}/api/assets/${assetId}/incidents/${incidentId}`, dto);
+  }
+
+  deleteIncident(assetId: string, incidentId: string): Observable<any> {
+    return this.http.delete(`${this.API_URL}/api/assets/${assetId}/incidents/${incidentId}`);
   }
 }

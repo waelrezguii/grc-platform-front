@@ -1,0 +1,190 @@
+.pc-container {
+  padding: 1.5rem;
+}
+
+// ── Config card ─────────────────────────────────────────────────────
+.pc-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(0, 150, 136, 0.15);
+  border-radius: 14px;
+  backdrop-filter: blur(10px);
+  padding: 1.25rem 1.5rem;
+  transition: border-color 0.2s;
+
+  &:hover {
+    border-color: rgba(0, 150, 136, 0.3);
+  }
+
+  &--active {
+    border-color: rgba(0, 150, 136, 0.45);
+    background: rgba(0, 150, 136, 0.06);
+    box-shadow: 0 0 0 1px rgba(0, 150, 136, 0.2);
+  }
+}
+
+// ── Active badge ────────────────────────────────────────────────────
+.pc-active-badge {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(0, 150, 136, 0.18);
+  border: 1px solid rgba(0, 150, 136, 0.4);
+  color: #4db6ac;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+// ── Weight bars ─────────────────────────────────────────────────────
+.pc-weights {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pc-weight-item {
+  display: grid;
+  grid-template-columns: 160px 1fr 40px;
+  align-items: center;
+  gap: 10px;
+}
+
+.pc-weight-label {
+  font-size: 0.78rem;
+  color: #90a4ae;
+}
+
+.pc-weight-bar {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.pc-weight-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.4s ease;
+
+  &--likelihood      { background: #009688; }
+  &--impact          { background: #ef5350; }
+  &--regulatory      { background: #ffa726; }
+  &--cvss            { background: #7e57c2; }
+}
+
+.pc-weight-value {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #cfd8dc;
+  text-align: right;
+}
+
+// ── Form elements ───────────────────────────────────────────────────
+.form-control,
+.form-select {
+  background-color: #2a2f38;
+  border: 1px solid rgba(0, 150, 136, 0.3);
+  color: #ffffff;
+
+  &:focus {
+    background-color: #2a2f38;
+    border-color: #009688;
+    color: #ffffff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 150, 136, 0.25);
+  }
+
+  option { background-color: #2a2f38; color: #ffffff; }
+}
+
+.form-text { color: #6c757d; font-size: 0.78rem; }
+
+// ── Sum indicator ───────────────────────────────────────────────────
+.pc-sum-indicator {
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  padding: 8px 12px;
+
+  &--valid {
+    background: rgba(0, 150, 136, 0.1);
+    border: 1px solid rgba(0, 150, 136, 0.3);
+    color: #4db6ac;
+  }
+
+  &--invalid {
+    background: rgba(239, 83, 80, 0.1);
+    border: 1px solid rgba(239, 83, 80, 0.3);
+    color: #ef9a9a;
+  }
+}
+
+// ── Field error ─────────────────────────────────────────────────────
+.pc-field-error {
+  color: #f87171;
+  font-size: 0.78rem;
+  margin-top: 4px;
+}
+
+// ── Divider ─────────────────────────────────────────────────────────
+.pc-divider {
+  border-color: rgba(0, 150, 136, 0.15);
+  margin: 1rem 0 0.5rem;
+}
+
+// ── Backdrop ────────────────────────────────────────────────────────
+.pc-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(3px);
+  z-index: 1040;
+}
+
+// ── Modal ───────────────────────────────────────────────────────────
+.pc-modal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1050;
+  pointer-events: none;
+
+  &__box {
+    background: #1e2530;
+    border: 1px solid rgba(0, 150, 136, 0.22);
+    border-radius: 14px;
+    backdrop-filter: blur(12px);
+    width: 100%;
+    max-width: 540px;
+    max-height: 90vh;
+    overflow-y: auto;
+    pointer-events: all;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+
+    &--wide { max-width: 680px; }
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.1rem 1.4rem;
+    border-bottom: 1px solid rgba(0, 150, 136, 0.18);
+
+    h5 { color: #e0f2f1; font-size: 1rem; }
+  }
+
+  &__body { padding: 1.4rem; }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    padding: 1rem 1.4rem;
+    border-top: 1px solid rgba(0, 150, 136, 0.18);
+  }
+}

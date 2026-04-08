@@ -38,38 +38,52 @@
             <th>Type</th>
             <th>C / I / D</th>
             <th>Criticité</th>
-            <th>Statut</th>
+            <th>Cycle de vie</th>
             <th>Créé par</th>
             <th>Actions</th>
           </tr>
         </thead>
         <tbody>
           <tr *ngFor="let asset of assets">
-            <td class="fw-medium">{{ asset.name }}</td>
-            <td>{{ asset.category?.name }}</td>
-            <td>{{ asset.type?.name }}</td>
+            <td class="fw-medium">
+              {{ asset.name }}
+              <small *ngIf="asset.hostname" class="d-block text-muted">{{ asset.hostname }}</small>
+            </td>
+            <td>{{ asset.category.name }}</td>
+            <td>{{ asset.type.name }}</td>
             <td>
               <span class="text-muted small">
                 C:{{ asset.confidentiality }} I:{{ asset.integrity }} D:{{ asset.availability }}
               </span>
             </td>
             <td>
-              <span class="risk-badge" [ngClass]="getCriticalityClass(asset.criticality_score)">
-                {{ asset.criticality_score }}/4
+              <span class="risk-badge" [ngClass]="getCriticalityClass(asset.criticalityScore ?? asset.criticality_score ?? 0)">
+                {{ asset.criticalityScore ?? asset.criticality_score ?? 0 }}/4
               </span>
             </td>
             <td>
-              <span class="status-badge" [ngClass]="getStatusClass(asset.lifecycle_status)">
-                {{ asset.lifecycle_status }}
+              <span class="status-badge me-1" [ngClass]="getStatusClass(asset.lifecycleStatus ?? asset.lifecycle_status ?? '')">
+                {{ asset.lifecycleStatus ?? asset.lifecycle_status }}
               </span>
+              <ng-container *ngFor="let next of nextStatusMap[asset.id]">
+                <button class="btn btn-sm btn-outline-secondary ms-1 py-0 px-1"
+                  style="font-size:0.7rem"
+                  (click)="setLifecycle(asset, next)"
+                  [title]="'→ ' + next">
+                  {{ next }}
+                </button>
+              </ng-container>
             </td>
             <td>
               <small>{{ asset.created_by?.firstname }} {{ asset.created_by?.lastname }}</small>
             </td>
             <td>
-              <div class="d-flex gap-1">
+              <div class="d-flex gap-1 flex-wrap">
                 <button class="btn btn-sm btn-outline-warning" (click)="openEdit(asset)" title="Modifier">
                   <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger" (click)="openIncidents(asset)" title="Incidents">
+                  <i class="bi bi-exclamation-octagon"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-info" (click)="openHistory(asset)" title="Historique">
                   <i class="bi bi-clock-history"></i>
@@ -129,18 +143,55 @@
               </select>
             </div>
           </div>
-          <div class="row">
-            <div class="col-md-4 mb-3">
+          <div class="mb-3">
+            <label class="form-label">Propriétaire *</label>
+            <select class="form-select" formControlName="ownerId">
+              <option value="">-- Sélectionner un propriétaire --</option>
+              <option *ngFor="let u of users" [value]="u.id">{{ u.firstname }} {{ u.lastname }} ({{ u.email }})</option>
+            </select>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-4" *ngIf="!isProcessType">
               <label class="form-label">Confidentialité (1-4) *</label>
               <input type="number" class="form-control" formControlName="confidentiality" min="1" max="4">
             </div>
-            <div class="col-md-4 mb-3">
+            <div class="col-md-4" *ngIf="!isProcessType">
               <label class="form-label">Intégrité (1-4) *</label>
               <input type="number" class="form-control" formControlName="integrity" min="1" max="4">
             </div>
-            <div class="col-md-4 mb-3">
+            <div class="col-md-4">
               <label class="form-label">Disponibilité (1-4) *</label>
               <input type="number" class="form-control" formControlName="availability" min="1" max="4">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Statut du cycle de vie</label>
+            <select class="form-select" formControlName="lifecycleStatus">
+              <option *ngFor="let s of lifecycleStatuses" [value]="s">{{ s }}</option>
+            </select>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-4">
+              <label class="form-label">Date d'acquisition</label>
+              <input type="date" class="form-control" formControlName="acquisitionDate">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Fin de vie</label>
+              <input type="date" class="form-control" formControlName="endOfLifeDate">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Expiration garantie</label>
+              <input type="date" class="form-control" formControlName="warrantyExpiryDate">
+            </div>
+          </div>
+          <div class="row mb-3" *ngIf="isEquipmentType">
+            <div class="col-md-6">
+              <label class="form-label">Adresse IP</label>
+              <input type="text" class="form-control" formControlName="ipAddress" placeholder="192.168.1.1">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Hostname</label>
+              <input type="text" class="form-control" formControlName="hostname" placeholder="srv-web-01">
             </div>
           </div>
         </form>
@@ -177,18 +228,56 @@
             <label class="form-label">Description</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
-          <div class="row">
-            <div class="col-md-4 mb-3">
+          <div class="mb-3">
+            <label class="form-label">Propriétaire</label>
+            <select class="form-select" formControlName="ownerId">
+              <option value="">-- Inchangé --</option>
+              <option *ngFor="let u of users" [value]="u.id">{{ u.firstname }} {{ u.lastname }} ({{ u.email }})</option>
+            </select>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-4" *ngIf="!isSelectedAssetProcess">
               <label class="form-label">Confidentialité (1-4)</label>
               <input type="number" class="form-control" formControlName="confidentiality" min="1" max="4">
             </div>
-            <div class="col-md-4 mb-3">
+            <div class="col-md-4" *ngIf="!isSelectedAssetProcess">
               <label class="form-label">Intégrité (1-4)</label>
               <input type="number" class="form-control" formControlName="integrity" min="1" max="4">
             </div>
-            <div class="col-md-4 mb-3">
+            <div class="col-md-4">
               <label class="form-label">Disponibilité (1-4)</label>
               <input type="number" class="form-control" formControlName="availability" min="1" max="4">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Statut du cycle de vie</label>
+            <select class="form-select" formControlName="lifecycleStatus">
+              <option value="">-- Inchangé --</option>
+              <option *ngFor="let s of lifecycleStatuses" [value]="s">{{ s }}</option>
+            </select>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-4">
+              <label class="form-label">Date d'acquisition</label>
+              <input type="date" class="form-control" formControlName="acquisitionDate">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Fin de vie</label>
+              <input type="date" class="form-control" formControlName="endOfLifeDate">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Expiration garantie</label>
+              <input type="date" class="form-control" formControlName="warrantyExpiryDate">
+            </div>
+          </div>
+          <div class="row mb-3" *ngIf="isSelectedAssetEquipment">
+            <div class="col-md-6">
+              <label class="form-label">Adresse IP</label>
+              <input type="text" class="form-control" formControlName="ipAddress">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Hostname</label>
+              <input type="text" class="form-control" formControlName="hostname">
             </div>
           </div>
         </form>
@@ -216,16 +305,11 @@
       </div>
       <div class="modal-body">
         <div *ngIf="history.length === 0" class="text-center text-muted py-4">
-          <i class="bi bi-inbox fs-3 d-block mb-2"></i>
-          Aucun historique disponible
+          <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucun historique disponible
         </div>
         <table *ngIf="history.length > 0" class="table table-sm">
           <thead>
-            <tr>
-              <th>Date</th>
-              <th>Modifié par</th>
-              <th>Résumé</th>
-            </tr>
+            <tr><th>Date</th><th>Modifié par</th><th>Résumé</th></tr>
           </thead>
           <tbody>
             <tr *ngFor="let h of history">
@@ -243,3 +327,124 @@
   </div>
 </div>
 <div class="modal-backdrop fade show" *ngIf="showHistoryModal"></div>
+
+<!-- ── Modal Incidents ──────────────────────────────── -->
+<div class="modal fade" [class.show]="showIncidentsModal" [style.display]="showIncidentsModal ? 'block' : 'none'"
+     tabindex="-1" *ngIf="showIncidentsModal">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-exclamation-octagon me-2"></i>Incidents — {{ selectedAsset?.name }}
+        </h5>
+        <button type="button" class="btn-close" (click)="showIncidentsModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <div class="d-flex justify-content-end mb-3">
+          <button class="btn btn-sm btn-primary" (click)="openCreateIncident()">
+            <i class="bi bi-plus-circle me-1"></i>Nouvel incident
+          </button>
+        </div>
+        <div *ngIf="incidentsLoading" class="text-center py-3">
+          <div class="spinner-border spinner-border-sm text-primary"></div>
+        </div>
+        <div *ngIf="!incidentsLoading && incidents.length === 0" class="text-center text-muted py-4">
+          <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucun incident enregistré
+        </div>
+        <table *ngIf="!incidentsLoading && incidents.length > 0" class="table table-sm table-hover">
+          <thead>
+            <tr>
+              <th>Titre</th>
+              <th>Sévérité</th>
+              <th>Date occurrence</th>
+              <th>Résolu le</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let inc of incidents">
+              <td class="fw-medium">{{ inc.title }}</td>
+              <td>
+                <span class="risk-badge" [ngClass]="getSeverityClass(inc.severity)">
+                  {{ inc.severity }}
+                </span>
+              </td>
+              <td><small>{{ inc.occurredAt | date:'dd/MM/yyyy HH:mm' }}</small></td>
+              <td>
+                <small *ngIf="inc.resolvedAt">{{ inc.resolvedAt | date:'dd/MM/yyyy' }}</small>
+                <span *ngIf="!inc.resolvedAt" class="text-warning small">Ouvert</span>
+              </td>
+              <td>
+                <div class="d-flex gap-1">
+                  <button class="btn btn-sm btn-outline-warning" (click)="openEditIncident(inc)" title="Modifier">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button class="btn btn-sm btn-outline-danger" (click)="deleteIncident(inc.id)" title="Supprimer">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showIncidentsModal = false">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showIncidentsModal && !showIncidentFormModal"></div>
+
+<!-- ── Modal Formulaire Incident ──────────────────────── -->
+<div class="modal fade" [class.show]="showIncidentFormModal" [style.display]="showIncidentFormModal ? 'block' : 'none'"
+     tabindex="-1" *ngIf="showIncidentFormModal" style="z-index:1060">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-exclamation-circle me-2"></i>
+          {{ editingIncident ? 'Modifier l\'incident' : 'Nouvel incident' }}
+        </h5>
+        <button type="button" class="btn-close" (click)="showIncidentFormModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="incidentForm">
+          <div class="mb-3">
+            <label class="form-label">Titre *</label>
+            <input type="text" class="form-control" formControlName="title"
+              [ngClass]="{'is-invalid': incidentForm.get('title')?.touched && incidentForm.get('title')?.invalid}">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" formControlName="description" rows="2"></textarea>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Sévérité *</label>
+              <select class="form-select" formControlName="severity">
+                <option *ngFor="let s of incidentSeverities" [value]="s">{{ s }}</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Date d'occurrence *</label>
+              <input type="datetime-local" class="form-control" formControlName="occurredAt">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Date de résolution</label>
+            <input type="datetime-local" class="form-control" formControlName="resolvedAt">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showIncidentFormModal = false">Annuler</button>
+        <button type="button" class="btn btn-primary" (click)="submitIncident()"
+          [disabled]="incidentForm.invalid">
+          {{ editingIncident ? 'Modifier' : 'Créer' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showIncidentFormModal" style="z-index:1055"></div>

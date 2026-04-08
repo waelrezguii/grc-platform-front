@@ -14,6 +14,13 @@ export interface Threat {
   validatedAt?: string;
   validatedBy?: string;
   createdBy?: string;
+  motivation?: string;
+  objectives?: string;
+  assets?: { id: string; ref: string; name: string }[];
+  vulnerabilities?: { id: string; title: string; criticality: string }[];
+  lastReviewedAt?: string;
+  nextReviewDue?: string;
+  reviewNotes?: string;
 }
 
 export interface ThreatPage {

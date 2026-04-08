@@ -17,20 +17,43 @@ export interface AssetOwner {
   email: string;
 }
 
+export type LifecycleStatus = 'ACQUISITION' | 'ACTIVE' | 'MAINTENANCE' | 'RETIRED' | 'DECOMMISSIONED';
+export type IncidentSeverity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+
 export interface Asset {
   id: string;
+  ref?: string;
   name: string;
   description?: string;
   category: AssetCategory;
   type: AssetType;
-  confidentiality: number;
-  integrity: number;
+  owner?: AssetOwner;
+  confidentiality?: number;
+  integrity?: number;
   availability: number;
-  criticality_score: number;
-  lifecycle_status: string;
-  created_by?: AssetOwner;
-  created_at: string;
-  updated_at: string;
+  criticalityScore?: number;
+  criticality_score?: number;   // legacy alias — use criticalityScore
+  lifecycleStatus?: LifecycleStatus;
+  lifecycle_status?: string;    // legacy alias — use lifecycleStatus
+  acquisitionDate?: string;
+  endOfLifeDate?: string;
+  warrantyExpiryDate?: string;
+  ipAddress?: string;
+  hostname?: string;
+  createdBy?: AssetOwner;
+  created_by?: AssetOwner;      // legacy alias
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface AssetIncident {
+  id: string;
+  title: string;
+  description?: string;
+  severity: IncidentSeverity;
+  occurredAt: string;
+  resolvedAt?: string;
+  createdAt: string;
 }
 
 export interface AssetPage {

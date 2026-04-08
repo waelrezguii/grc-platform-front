@@ -6,9 +6,14 @@
       <h2 class="mb-0">Contrôles</h2>
       <p class="text-muted mb-0">{{ totalElements }} contrôle(s) enregistré(s)</p>
     </div>
-    <button class="btn btn-primary" (click)="openCreate()">
-      <i class="bi bi-plus-circle me-2"></i>Nouveau contrôle
-    </button>
+    <div class="d-flex gap-2">
+      <button class="btn btn-outline-secondary" (click)="exportCsv()" title="Export CSV">
+        <i class="bi bi-download me-1"></i>Export CSV
+      </button>
+      <button class="btn btn-primary" (click)="openCreate()">
+        <i class="bi bi-plus-circle me-2"></i>Nouveau contrôle
+      </button>
+    </div>
   </div>
 
   <!-- Alerts -->
@@ -34,7 +39,6 @@
             <th>Référence ISO</th>
             <th>Titre</th>
             <th>Catégorie</th>
-            <th>Type</th>
             <th>Efficacité</th>
             <th>Statut</th>
             <th>Prochaine révision</th>
@@ -47,9 +51,13 @@
               <code *ngIf="control.isoReference">{{ control.isoReference }}</code>
               <span *ngIf="!control.isoReference" class="text-muted">—</span>
             </td>
-            <td class="fw-medium">{{ control.title }}</td>
+            <td class="fw-medium">
+              {{ control.title }}
+              <div *ngIf="control.owner" class="text-muted small">
+                <i class="bi bi-person me-1"></i>{{ control.owner.firstname }} {{ control.owner.lastname }}
+              </div>
+            </td>
             <td><small>{{ control.category?.name || '—' }}</small></td>
-            <td><small>{{ control.type?.name || '—' }}</small></td>
             <td>
               <span *ngIf="control.effectiveness"
                 class="status-badge" [ngClass]="getEffectivenessClass(control.effectiveness)">
@@ -63,56 +71,61 @@
               </span>
             </td>
             <td>
-              <small>
-                {{ control.nextReviewDate ? (control.nextReviewDate | date:'dd/MM/yyyy') : '—' }}
-              </small>
+              <small>{{ control.nextReviewDate ? (control.nextReviewDate | date:'dd/MM/yyyy') : '—' }}</small>
             </td>
             <td>
               <div class="d-flex gap-1 flex-wrap">
 
+                <!-- Détail -->
+                <button class="btn btn-sm btn-outline-info"
+                  (click)="openDetail(control)" title="Détail">
+                  <i class="bi bi-eye"></i>
+                </button>
+
                 <!-- PLANNED → Implémenter -->
                 <button class="btn btn-sm btn-outline-success"
-                  (click)="implementControl(control.id)"
-                  title="Implémenter"
+                  (click)="implementControl(control.id)" title="Implémenter"
                   *ngIf="control.status === 'PLANNED' || !control.status">
                   <i class="bi bi-check-lg"></i>
                 </button>
 
+                <!-- IMPLEMENTED → Valider -->
+                <button class="btn btn-sm btn-outline-success"
+                  (click)="validateControl(control.id)" title="Valider"
+                  *ngIf="control.status === 'IMPLEMENTED'">
+                  <i class="bi bi-patch-check"></i>
+                </button>
+
                 <!-- Réviser -->
                 <button class="btn btn-sm btn-outline-info"
-                  (click)="openReview(control)"
-                  title="Réviser"
+                  (click)="openReview(control)" title="Réviser"
                   *ngIf="control.status !== 'RETIRED'">
                   <i class="bi bi-clipboard-check"></i>
                 </button>
 
                 <!-- Historique -->
                 <button class="btn btn-sm btn-outline-secondary"
-                  (click)="openHistory(control)"
-                  title="Historique">
+                  (click)="openHistory(control)" title="Historique">
                   <i class="bi bi-clock-history"></i>
                 </button>
 
                 <!-- Modifier -->
                 <button class="btn btn-sm btn-outline-warning"
-                  (click)="openEdit(control)"
-                  title="Modifier"
+                  (click)="openEdit(control)" title="Modifier"
                   *ngIf="control.status !== 'RETIRED'">
                   <i class="bi bi-pencil"></i>
                 </button>
 
                 <!-- Retirer -->
                 <button class="btn btn-sm btn-outline-secondary"
-                  (click)="retireControl(control.id)"
-                  title="Retirer"
+                  (click)="retireControl(control.id)" title="Retirer"
                   *ngIf="control.status !== 'RETIRED'">
                   <i class="bi bi-archive"></i>
                 </button>
 
                 <!-- Supprimer -->
                 <button class="btn btn-sm btn-outline-danger"
-                  (click)="deleteControl(control.id)"
-                  title="Supprimer"
+                  (click)="deleteControl(control.id)" title="Supprimer"
                   *ngIf="control.status !== 'IMPLEMENTED'">
                   <i class="bi bi-trash"></i>
                 </button>
@@ -121,7 +134,7 @@
             </td>
           </tr>
           <tr *ngIf="controls.length === 0">
-            <td colspan="8" class="text-center text-muted py-4">
+            <td colspan="7" class="text-center text-muted py-4">
               <i class="bi bi-inbox fs-3 d-block mb-2"></i>
               Aucun contrôle trouvé
             </td>
@@ -133,10 +146,107 @@
 
 </div>
 
+<!-- ── Modal Détail ──────────────────────────────────── -->
+<div class="modal fade" [class.show]="showDetailModal"
+     [style.display]="showDetailModal ? 'block' : 'none'" *ngIf="showDetailModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-shield-check me-2"></i>{{ selectedControl?.title }}
+        </h5>
+        <button type="button" class="btn-close" (click)="showDetailModal = false"></button>
+      </div>
+      <div class="modal-body" *ngIf="selectedControl">
+
+        <!-- Status row -->
+        <div class="d-flex gap-2 mb-3 flex-wrap">
+          <span class="status-badge" [ngClass]="getStatusClass(selectedControl.status || 'PLANNED')">
+            {{ selectedControl.status || 'PLANNED' }}
+          </span>
+          <span *ngIf="selectedControl.effectiveness"
+            class="status-badge" [ngClass]="getEffectivenessClass(selectedControl.effectiveness)">
+            {{ selectedControl.effectiveness }}
+          </span>
+          <code *ngIf="selectedControl.isoReference">{{ selectedControl.isoReference }}</code>
+        </div>
+
+        <!-- Owner + Scope -->
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label text-muted small">Responsable</label>
+            <p class="mb-0" *ngIf="selectedControl.owner">
+              <i class="bi bi-person me-1"></i>
+              {{ selectedControl.owner.firstname }} {{ selectedControl.owner.lastname }}
+              <small class="text-muted ms-1">&lt;{{ selectedControl.owner.email }}&gt;</small>
+            </p>
+            <p class="mb-0 text-muted small" *ngIf="!selectedControl.owner">—</p>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label text-muted small">Périmètre (scope)</label>
+            <p class="mb-0" *ngIf="selectedControl.scope">{{ selectedControl.scope }}</p>
+            <p class="mb-0 text-muted small" *ngIf="!selectedControl.scope">—</p>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div class="mb-3" *ngIf="selectedControl.description">
+          <label class="form-label text-muted small">Description</label>
+          <p class="mb-0">{{ selectedControl.description }}</p>
+        </div>
+
+        <!-- Linked scenarios -->
+        <div class="mb-3">
+          <label class="form-label text-muted small">Scénarios liés</label>
+          <div class="d-flex flex-wrap gap-2">
+            <span *ngFor="let s of selectedControl.scenarios"
+              class="ctrl-scenario-badge">
+              <i class="bi bi-clipboard-data me-1"></i>{{ s.name }}
+            </span>
+            <span *ngIf="!selectedControl.scenarios || selectedControl.scenarios.length === 0"
+              class="text-muted small">Aucun scénario lié</span>
+          </div>
+        </div>
+
+        <!-- Validation info -->
+        <div *ngIf="selectedControl.validatedBy || selectedControl.validatedAt"
+          class="border-top pt-3 mt-2">
+          <div class="row">
+            <div class="col-md-6" *ngIf="selectedControl.validatedBy">
+              <label class="form-label text-muted small">Validé par</label>
+              <p class="mb-0">{{ selectedControl.validatedBy }}</p>
+            </div>
+            <div class="col-md-6" *ngIf="selectedControl.validatedAt">
+              <label class="form-label text-muted small">Validé le</label>
+              <p class="mb-0">{{ selectedControl.validatedAt | date:'dd/MM/yyyy HH:mm' }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Implementation notes -->
+        <div class="mt-3" *ngIf="selectedControl.implementationNotes">
+          <label class="form-label text-muted small">Notes d'implémentation</label>
+          <p class="mb-0">{{ selectedControl.implementationNotes }}</p>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showDetailModal = false">Fermer</button>
+        <button *ngIf="selectedControl?.status === 'IMPLEMENTED'"
+          type="button" class="btn btn-outline-success"
+          (click)="showDetailModal = false; validateControl(selectedControl!.id)">
+          <i class="bi bi-patch-check me-1"></i>Valider
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showDetailModal"></div>
+
 <!-- ── Modal Créer ──────────────────────────────────── -->
 <div class="modal fade" [class.show]="showCreateModal"
      [style.display]="showCreateModal ? 'block' : 'none'" *ngIf="showCreateModal">
-  <div class="modal-dialog modal-lg">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">
@@ -180,17 +290,25 @@
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
+              <label class="form-label">Responsable (owner)</label>
+              <select class="form-select" formControlName="ownerId">
+                <option value="">-- Aucun --</option>
+                <option *ngFor="let u of users" [value]="u.id">{{ u.firstname }} {{ u.lastname }}</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Périmètre (scope)</label>
+              <input type="text" class="form-control" formControlName="scope"
+                placeholder="Ex: Serveurs DMZ, réseau interne...">
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
               <label class="form-label">Efficacité</label>
               <select class="form-select" formControlName="effectiveness">
                 <option *ngFor="let e of effectivenessOptions" [value]="e">{{ e }}</option>
               </select>
             </div>
-            <div class="col-md-6">
-              <label class="form-label">Prochaine révision</label>
-              <input type="date" class="form-control" formControlName="nextReviewDate">
-            </div>
-          </div>
-          <div class="row mb-3">
             <div class="col-md-6">
               <label class="form-label">Actif lié</label>
               <select class="form-select" formControlName="assetId">
@@ -198,13 +316,17 @@
                 <option *ngFor="let a of assets" [value]="a.id">{{ a.name }}</option>
               </select>
             </div>
-            <div class="col-md-6">
-              <label class="form-label">Scénario lié</label>
-              <select class="form-select" formControlName="scenarioId">
-                <option value="">-- Sélectionner --</option>
-                <option *ngFor="let s of scenarios" [value]="s.id">{{ s.name }}</option>
-              </select>
-            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Scénarios liés</label>
+            <select class="form-select" multiple formControlName="scenarioIds" size="5">
+              <option *ngFor="let s of scenarios" [value]="s.id">{{ s.name }}</option>
+            </select>
+            <div class="form-text">Ctrl+clic pour sélection multiple</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Prochaine révision</label>
+            <input type="date" class="form-control" formControlName="nextReviewDate">
           </div>
           <div class="mb-3">
             <label class="form-label">Notes d'implémentation</label>
@@ -233,7 +355,7 @@
 <!-- ── Modal Éditer ──────────────────────────────────── -->
 <div class="modal fade" [class.show]="showEditModal"
      [style.display]="showEditModal ? 'block' : 'none'" *ngIf="showEditModal">
-  <div class="modal-dialog modal-lg">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">
@@ -275,6 +397,19 @@
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
+              <label class="form-label">Responsable (owner)</label>
+              <select class="form-select" formControlName="ownerId">
+                <option value="">-- Aucun --</option>
+                <option *ngFor="let u of users" [value]="u.id">{{ u.firstname }} {{ u.lastname }}</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Périmètre (scope)</label>
+              <input type="text" class="form-control" formControlName="scope">
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
               <label class="form-label">Efficacité</label>
               <select class="form-select" formControlName="effectiveness">
                 <option *ngFor="let e of effectivenessOptions" [value]="e">{{ e }}</option>
@@ -284,6 +419,13 @@
               <label class="form-label">Prochaine révision</label>
               <input type="date" class="form-control" formControlName="nextReviewDate">
             </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Scénarios liés</label>
+            <select class="form-select" multiple formControlName="scenarioIds" size="5">
+              <option *ngFor="let s of scenarios" [value]="s.id">{{ s.name }}</option>
+            </select>
+            <div class="form-text">Ctrl+clic pour sélection multiple</div>
           </div>
           <div class="mb-3">
             <label class="form-label">Notes d'implémentation</label>

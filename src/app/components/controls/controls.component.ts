@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ControlService } from '../../core/services/control.service';
 import { AssetService } from '../../core/services/asset.service';
@@ -19,6 +20,7 @@ export class ControlsComponent implements OnInit {
   scenarios: RiskScenario[] = [];
   categories: ControlCategory[] = [];
   types: ControlType[] = [];
+  users: any[] = [];
   history: any[] = [];
 
   loading = false;
@@ -29,6 +31,7 @@ export class ControlsComponent implements OnInit {
   showEditModal = false;
   showReviewModal = false;
   showHistoryModal = false;
+  showDetailModal = false;
   selectedControl: Control | null = null;
 
   totalElements = 0;
@@ -39,18 +42,15 @@ export class ControlsComponent implements OnInit {
   editForm!: FormGroup;
   reviewForm!: FormGroup;
 
-  effectivenessOptions = [
-  'INEFFECTIVE', 'PARTIAL', 'LARGELY_EFFECTIVE', 'FULLY_EFFECTIVE'
-];
-  statusOptions = [
-    'PLANNED', 'IMPLEMENTED', 'UNDER_REVIEW', 'RETIRED'
-  ];
+  effectivenessOptions = ['INEFFECTIVE', 'PARTIAL', 'LARGELY_EFFECTIVE', 'FULLY_EFFECTIVE'];
+  statusOptions = ['PLANNED', 'IMPLEMENTED', 'UNDER_REVIEW', 'RETIRED'];
 
   constructor(
     private controlService: ControlService,
     private assetService: AssetService,
     private scenarioService: RiskScenarioService,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    private http: HttpClient
   ) {}
 
   ngOnInit(): void {
@@ -60,6 +60,7 @@ export class ControlsComponent implements OnInit {
     this.loadScenarios();
     this.loadCategories();
     this.loadTypes();
+    this.loadUsers();
   }
 
   initForms(): void {
@@ -69,12 +70,14 @@ export class ControlsComponent implements OnInit {
       isoReference:        [''],
       categoryId:          [''],
       typeId:              [''],
-      effectiveness: ['FULLY_EFFECTIVE'],
+      effectiveness:       ['FULLY_EFFECTIVE'],
       assetId:             [''],
-      scenarioId:          [''],
+      scenarioIds:         [[]],
       nextReviewDate:      [''],
       implementationNotes: [''],
-      evidenceUrl:         ['']
+      evidenceUrl:         [''],
+      ownerId:             [''],
+      scope:               ['']
     });
 
     this.editForm = this.fb.group({
@@ -86,11 +89,14 @@ export class ControlsComponent implements OnInit {
       effectiveness:       [''],
       nextReviewDate:      [''],
       implementationNotes: [''],
-      evidenceUrl:         ['']
+      evidenceUrl:         [''],
+      ownerId:             [''],
+      scope:               [''],
+      scenarioIds:         [[]]
     });
 
     this.reviewForm = this.fb.group({
-      effectiveness: ['FULLY_EFFECTIVE', Validators.required],
+      effectiveness:       ['FULLY_EFFECTIVE', Validators.required],
       status:              ['IMPLEMENTED', Validators.required],
       nextReviewDate:      [''],
       implementationNotes: [''],
@@ -141,8 +147,20 @@ export class ControlsComponent implements OnInit {
     });
   }
 
+  loadUsers(): void {
+    this.http.get<any>('http://localhost:8080/api/users?size=200').subscribe({
+      next: (data) => this.users = Array.isArray(data) ? data : (data.content ?? []),
+      error: () => {}
+    });
+  }
+
+  openDetail(control: Control): void {
+    this.selectedControl = control;
+    this.showDetailModal = true;
+  }
+
   openCreate(): void {
-    this.createForm.reset({ effectiveness: 'EFFECTIVE' });
+    this.createForm.reset({ effectiveness: 'FULLY_EFFECTIVE', scenarioIds: [] });
     this.showCreateModal = true;
   }
 
@@ -152,12 +170,15 @@ export class ControlsComponent implements OnInit {
       title:               control.title,
       description:         control.description,
       isoReference:        control.isoReference,
-      categoryId:          control.category?.id,
-      typeId:              control.type?.id,
+      categoryId:          control.category?.id ?? '',
+      typeId:              control.type?.id ?? '',
       effectiveness:       control.effectiveness,
-      nextReviewDate:      control.nextReviewDate?.substring(0, 10),
+      nextReviewDate:      control.nextReviewDate?.substring(0, 10) ?? '',
       implementationNotes: control.implementationNotes,
-      evidenceUrl:         control.evidenceUrl
+      evidenceUrl:         control.evidenceUrl,
+      ownerId:             control.owner?.id ?? '',
+      scope:               control.scope ?? '',
+      scenarioIds:         (control.scenarios ?? []).map(s => s.id)
     });
     this.showEditModal = true;
   }
@@ -165,7 +186,7 @@ export class ControlsComponent implements OnInit {
   openReview(control: Control): void {
     this.selectedControl = control;
     this.reviewForm.reset({
-      effectiveness: control.effectiveness || 'EFFECTIVE',
+      effectiveness: control.effectiveness || 'FULLY_EFFECTIVE',
       status: 'IMPLEMENTED'
     });
     this.showReviewModal = true;
@@ -248,6 +269,18 @@ export class ControlsComponent implements OnInit {
     });
   }
 
+  validateControl(id: string): void {
+    if (!confirm('Valider ce contrôle ?')) return;
+    this.controlService.validate(id).subscribe({
+      next: () => {
+        this.successMessage = 'Contrôle validé.';
+        this.loadControls();
+        setTimeout(() => this.successMessage = '', 3000);
+      },
+      error: () => this.error = 'Erreur validation.'
+    });
+  }
+
   retireControl(id: string): void {
     if (!confirm('Retirer ce contrôle ?')) return;
     this.controlService.retire(id).subscribe({
@@ -272,6 +305,20 @@ export class ControlsComponent implements OnInit {
     });
   }
 
+  exportCsv(): void {
+    this.controlService.exportCsv().subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'controls-export.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+      },
+      error: () => this.error = 'Erreur export CSV.'
+    });
+  }
+
   getAssetName(id: string): string {
     return this.assets.find(a => a.id === id)?.name ?? '—';
   }
@@ -281,14 +328,14 @@ export class ControlsComponent implements OnInit {
   }
 
   getEffectivenessClass(e: string): string {
-  switch (e) {
-    case 'FULLY_EFFECTIVE':   return 'badge-resolved';
-    case 'LARGELY_EFFECTIVE': return 'badge-low';
-    case 'PARTIAL':           return 'badge-medium';
-    case 'INEFFECTIVE':       return 'badge-critical';
-    default:                  return 'badge-default';
+    switch (e) {
+      case 'FULLY_EFFECTIVE':   return 'badge-resolved';
+      case 'LARGELY_EFFECTIVE': return 'badge-low';
+      case 'PARTIAL':           return 'badge-medium';
+      case 'INEFFECTIVE':       return 'badge-critical';
+      default:                  return 'badge-default';
+    }
   }
-}
 
   getStatusClass(status: string): string {
     switch (status) {

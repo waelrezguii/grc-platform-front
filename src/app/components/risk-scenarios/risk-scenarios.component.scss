@@ -58,6 +58,26 @@
 .modal-header { border-bottom: 1px solid rgba(1, 184, 170, 0.2); }
 .modal-footer { border-top: 1px solid rgba(1, 184, 170, 0.2); }
 
+.incident-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(0, 150, 136, 0.18);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+}
+
+.snapshot-json {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(0, 150, 136, 0.2);
+  border-radius: 6px;
+  padding: 0.75rem;
+  font-size: 0.75rem;
+  color: #a0aec0;
+  max-height: 300px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
 .form-control, .form-select {
   background-color: #2a2f38;
   border: 1px solid rgba(1, 184, 170, 0.3);

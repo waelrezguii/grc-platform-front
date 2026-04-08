@@ -106,6 +106,47 @@ const routes: Routes = [
     import('./components/reports/reports.module')
       .then(m => m.ReportsModule)
 },
+  {
+    path: 'scanners',
+    canActivate: [authGuard],
+    loadChildren: () =>
+      import('./components/scanners/scanners.module').then(m => m.ScannersModule)
+  },
+  {
+    path: 'threat-watch',
+    canActivate: [authGuard],
+    loadChildren: () =>
+      import('./components/threat-watch/threat-watch.module').then(m => m.ThreatWatchModule)
+  },
+  {
+    path: 'priority-config',
+    canActivate: [authGuard],
+    loadChildren: () =>
+      import('./components/priority-config/priority-config.module').then(m => m.PriorityConfigModule)
+  },
+  {
+    path: 'archive-rules',
+    canActivate: [authGuard],
+    loadChildren: () =>
+      import('./components/archive-rules/archive-rules.module').then(m => m.ArchiveRulesModule)
+  },
+  {
+    path: 'impact-evaluations',
+    canActivate: [authGuard],
+    loadChildren: () =>
+      import('./components/impact-evaluations/impact-evaluations.module').then(m => m.ImpactEvaluationsModule)
+  },
+  {
+    path: 'change-password',
+    loadChildren: () =>
+      import('./components/change-password/change-password.module').then(m => m.ChangePasswordModule)
+  },
+  {
+    path: 'user-management',
+    canActivate: [authGuard],
+    loadChildren: () =>
+      import('./components/user-management/user-management.module').then(m => m.UserManagementModule)
+  },
   { path: '**', redirectTo: 'login' }
 ];
 

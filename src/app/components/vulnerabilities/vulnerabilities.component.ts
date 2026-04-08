@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { VulnerabilityService } from '../../core/services/vulnerability.service';
 import { AssetService } from '../../core/services/asset.service';
@@ -14,6 +15,7 @@ export class VulnerabilitiesComponent implements OnInit {
 
   vulnerabilities: Vulnerability[] = [];
   assets: Asset[] = [];
+  users: any[] = [];
 
   loading = false;
   error = '';
@@ -23,6 +25,7 @@ export class VulnerabilitiesComponent implements OnInit {
   showEditModal = false;
   selectedVuln: Vulnerability | null = null;
 
+  showArchived = false;
   totalElements = 0;
   currentPage = 0;
   pageSize = 20;
@@ -31,45 +34,53 @@ export class VulnerabilitiesComponent implements OnInit {
   editForm!: FormGroup;
 
   criticalities = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
-  sources = ['MANUAL', 'CVE', 'SCAN', 'PENTEST'];
-  statuses = ['OPEN', 'IN_PROGRESS', 'RESOLVED', 'ACCEPTED'];
+  sources = ['MANUAL', 'CVE', 'SCAN'];
+  statuses = ['OPEN', 'IN_TREATMENT', 'RESOLVED', 'ACCEPTED'];
 
   constructor(
     private vulnService: VulnerabilityService,
     private assetService: AssetService,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    private http: HttpClient
   ) {}
 
   ngOnInit(): void {
     this.initForms();
     this.loadVulnerabilities();
     this.loadAssets();
+    this.loadUsers();
   }
 
   initForms(): void {
     this.createForm = this.fb.group({
-      title:       ['', Validators.required],
-      description: [''],
-      cveId:       [''],
-      cvssScore:   [null, [Validators.min(0), Validators.max(10)]],
-      criticality: ['HIGH', Validators.required],
-      source:      ['MANUAL', Validators.required],
-      assetId:     ['', Validators.required]
+      title:                ['', Validators.required],
+      description:          [''],
+      cveId:                [''],
+      cvssScore:            [null, [Validators.min(0), Validators.max(10)]],
+      criticality:          ['HIGH', Validators.required],
+      source:               ['MANUAL', Validators.required],
+      assetId:              ['', Validators.required],
+      ownerId:              [''],
+      exploitationScenario: [''],
+      remediationPlan:      ['']
     });
 
     this.editForm = this.fb.group({
-      title:       [''],
-      description: [''],
-      cveId:       [''],
-      cvssScore:   [null, [Validators.min(0), Validators.max(10)]],
-      criticality: [''],
-      status:      ['']
+      title:                [''],
+      description:          [''],
+      cveId:                [''],
+      cvssScore:            [null, [Validators.min(0), Validators.max(10)]],
+      criticality:          [''],
+      status:               [''],
+      ownerId:              [''],
+      exploitationScenario: [''],
+      remediationPlan:      ['']
     });
   }
 
   loadVulnerabilities(): void {
     this.loading = true;
-    this.vulnService.getAll(this.currentPage, this.pageSize).subscribe({
+    this.vulnService.getAll(this.currentPage, this.pageSize, this.showArchived).subscribe({
       next: (data) => {
         this.vulnerabilities = data.content;
         this.totalElements = data.totalElements;
@@ -89,25 +100,46 @@ export class VulnerabilitiesComponent implements OnInit {
     });
   }
 
-  openCreate(): void {
-    this.createForm.reset({
-      criticality: 'HIGH',
-      source: 'MANUAL',
-      assetId: ''
+  loadUsers(): void {
+    this.http.get<any>('http://localhost:8080/api/users?size=200').subscribe({
+      next: (data) => this.users = Array.isArray(data) ? data : (data.content ?? []),
+      error: () => {}
     });
+  }
+
+  toggleArchived(): void {
+    this.showArchived = !this.showArchived;
+    this.currentPage = 0;
+    this.loadVulnerabilities();
+  }
+
+  openCreate(): void {
+    this.createForm.reset({ criticality: 'HIGH', source: 'MANUAL', assetId: '' });
     this.showCreateModal = true;
   }
 
   openEdit(vuln: Vulnerability): void {
     this.selectedVuln = vuln;
+    this.editForm.enable();
     this.editForm.patchValue({
-      title:       vuln.title,
-      description: vuln.description,
-      cveId:       vuln.cveId,
-      cvssScore:   vuln.cvssScore,
-      criticality: vuln.criticality,
-      status:      vuln.status
+      title:                vuln.title,
+      description:          vuln.description,
+      cveId:                vuln.cveId,
+      cvssScore:            vuln.cvssScore,
+      criticality:          vuln.criticality,
+      status:               vuln.status,
+      ownerId:              vuln.owner?.id ?? '',
+      exploitationScenario: vuln.exploitationScenario ?? '',
+      remediationPlan:      vuln.remediationPlan ?? ''
     });
+    if (vuln.source === 'SCAN') {
+      this.editForm.get('title')?.disable();
+      this.editForm.get('description')?.disable();
+      this.editForm.get('cveId')?.disable();
+      this.editForm.get('cvssScore')?.disable();
+      this.editForm.get('criticality')?.disable();
+      this.editForm.get('status')?.disable();
+    }
     this.showEditModal = true;
   }
 
@@ -132,7 +164,7 @@ export class VulnerabilitiesComponent implements OnInit {
   submitEdit(): void {
     if (!this.selectedVuln) return;
     this.loading = true;
-    this.vulnService.update(this.selectedVuln.id, this.editForm.value).subscribe({
+    this.vulnService.update(this.selectedVuln.id, this.editForm.getRawValue()).subscribe({
       next: () => {
         this.successMessage = 'Vulnérabilité modifiée.';
         this.showEditModal = false;
@@ -188,18 +220,27 @@ export class VulnerabilitiesComponent implements OnInit {
 
   getStatusClass(status: string): string {
     switch (status) {
-      case 'OPEN':        return 'badge-open';
-      case 'IN_PROGRESS': return 'badge-progress';
-      case 'RESOLVED':    return 'badge-resolved';
-      case 'ACCEPTED':    return 'badge-accepted';
-      default:            return 'badge-default';
+      case 'OPEN':         return 'badge-open';
+      case 'IN_TREATMENT': return 'badge-progress';
+      case 'RESOLVED':     return 'badge-resolved';
+      case 'ACCEPTED':     return 'badge-accepted';
+      default:             return 'badge-default';
+    }
+  }
+
+  getSourceClass(source: string): string {
+    switch (source) {
+      case 'SCAN':   return 'badge-progress';
+      case 'CVE':    return 'badge-high';
+      case 'MANUAL': return 'badge-default';
+      default:       return 'badge-default';
     }
   }
 
   getCvssClass(score: number): string {
-    if (score >= 9)  return 'text-danger fw-bold';
-    if (score >= 7)  return 'text-warning fw-bold';
-    if (score >= 4)  return 'text-info';
+    if (score >= 9) return 'text-danger fw-bold';
+    if (score >= 7) return 'text-warning fw-bold';
+    if (score >= 4) return 'text-info';
     return 'text-success';
   }
 }

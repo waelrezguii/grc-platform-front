@@ -1,0 +1,152 @@
+.scanners-container {
+  padding: 1.5rem;
+}
+
+// ── Tabs ──────────────────────────────────────────────
+.scanner-tabs {
+  border-bottom: 1px solid rgba(0, 150, 136, 0.2);
+
+  .nav-link {
+    background: transparent;
+    border: none;
+    color: #8892a4;
+    padding: 0.5rem 1.25rem;
+    font-size: 0.9rem;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+
+    &:hover { color: #ffffff; }
+
+    &.active {
+      color: #01b8aa;
+      border-bottom-color: #01b8aa;
+      background: transparent;
+    }
+  }
+}
+
+// ── Scanner cards ─────────────────────────────────────
+.scanner-card {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(0, 150, 136, 0.18);
+  border-radius: 14px;
+  backdrop-filter: blur(12px);
+  padding: 1.25rem;
+  height: 100%;
+  transition: border-color 0.2s;
+
+  &:hover { border-color: rgba(0, 150, 136, 0.4); }
+
+  &--disabled {
+    opacity: 0.55;
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+}
+
+.scanner-type-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 3px 10px;
+  border-radius: 10px;
+  white-space: nowrap;
+
+  &.badge-nessus  { background: rgba(0, 120, 212, 0.18); color: #4fc3f7; border: 1px solid rgba(0,120,212,0.3); }
+  &.badge-qualys  { background: rgba(255, 152, 0, 0.18);  color: #ffb74d; border: 1px solid rgba(255,152,0,0.3); }
+  &.badge-openvas { background: rgba(76, 175, 80, 0.18);  color: #81c784; border: 1px solid rgba(76,175,80,0.3); }
+  &.badge-default { background: rgba(95, 107, 109, 0.2);  color: #90a4ae; }
+}
+
+.btn-sync {
+  background: rgba(0, 150, 136, 0.15);
+  border: 1px solid rgba(0, 150, 136, 0.35);
+  color: #4db6ac;
+  font-size: 0.82rem;
+  transition: background 0.2s;
+
+  &:hover:not(:disabled) {
+    background: rgba(0, 150, 136, 0.28);
+    color: #80cbc4;
+    border-color: rgba(0, 150, 136, 0.55);
+  }
+
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
+// ── Per-scanner logs panel ────────────────────────────
+.logs-panel {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(0, 150, 136, 0.18);
+  border-radius: 12px;
+  padding: 1.25rem;
+
+  &__header h6 { color: #01b8aa; font-size: 0.9rem; font-weight: 600; }
+}
+
+// ── Status badges ─────────────────────────────────────
+.status-badge {
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &.badge-resolved { background: rgba(1, 184, 170, 0.2);   color: #01b8aa; }
+  &.badge-progress { background: rgba(242, 200, 15, 0.2);  color: #f2c80f; }
+  &.badge-medium   { background: rgba(255, 152, 0, 0.2);   color: #ffb74d; }
+  &.badge-critical { background: rgba(239, 68, 68, 0.2);   color: #ef4444; }
+  &.badge-default  { background: rgba(95, 107, 109, 0.2);  color: #90a4ae; }
+}
+
+// ── Table ─────────────────────────────────────────────
+.table {
+  color: #c9d1d9;
+
+  thead th {
+    color: #8892a4;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    border-bottom: 1px solid rgba(0, 150, 136, 0.2);
+    background: transparent;
+  }
+
+  td { border-color: rgba(255, 255, 255, 0.05); vertical-align: middle; }
+  &.table-hover tbody tr:hover td { background: rgba(0, 150, 136, 0.06); }
+}
+
+// ── Modals ────────────────────────────────────────────
+.modal-content {
+  background-color: #1e2228;
+  border: 1px solid rgba(1, 184, 170, 0.2);
+  color: #ffffff;
+}
+
+.modal-header { border-bottom: 1px solid rgba(1, 184, 170, 0.2); }
+.modal-footer { border-top:    1px solid rgba(1, 184, 170, 0.2); }
+
+.form-control, .form-select {
+  background-color: #2a2f38;
+  border: 1px solid rgba(1, 184, 170, 0.3);
+  color: #ffffff;
+
+  &:focus {
+    background-color: #2a2f38;
+    border-color: #01b8aa;
+    color: #ffffff;
+    box-shadow: 0 0 0 0.2rem rgba(1, 184, 170, 0.25);
+  }
+
+  option { background-color: #2a2f38; color: #ffffff; }
+}
+
+.form-check-input {
+  background-color: #2a2f38;
+  border-color: rgba(1, 184, 170, 0.4);
+
+  &:checked {
+    background-color: #01b8aa;
+    border-color: #01b8aa;
+  }
+}

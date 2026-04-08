@@ -47,8 +47,12 @@ export class LoginComponent implements OnInit {
     const { email, password } = this.loginForm.value;
 
     this.authService.login({ email, password }).subscribe({
-      next: () => {
-        this.router.navigate([this.returnUrl]);
+      next: (res) => {
+        if (res.user.mustChangePassword) {
+          this.router.navigate(['/change-password']);
+        } else {
+          this.router.navigate([this.returnUrl]);
+        }
       },
       error: (err) => {
         this.error = err.error?.message || 'Une erreur est survenue lors de la connexion.';

@@ -450,7 +450,7 @@ $c-green-l: #26b9a9;
   margin-bottom: 2px;
 }
 
-.dash-matrix__corner { /* empty top-left */ }
+.dash-matrix__corner { width: 36px; }
 
 .dash-matrix__col-label {
   text-align: center;
@@ -536,4 +536,348 @@ $c-green-l: #26b9a9;
   justify-content: center;
   font-size: 0.78rem;
   color: rgba(255,255,255,0.12);
+}
+
+// ── 4-column KPI grid variant ────────────────────────────────────────────────
+.dash-kpi-grid--4 {
+  grid-template-columns: repeat(4, 1fr) !important;
+
+  @media (max-width: 900px) { grid-template-columns: repeat(2, 1fr) !important; }
+  @media (max-width: 480px) { grid-template-columns: repeat(1, 1fr) !important; }
+}
+
+// ── Risk reduction badge (in card header) ─────────────────────────────────────
+.dash-risk-reduction-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #94a3b8;
+  gap: 2px;
+}
+
+// ── View selector ─────────────────────────────────────────────────────────────
+.dash-view-select {
+  appearance: none;
+  background: rgba(0,150,136,0.08);
+  border: 1px solid rgba(0,150,136,0.35);
+  border-radius: 8px;
+  color: #e2e8f0;
+  font-size: 0.84rem;
+  font-weight: 500;
+  padding: 0.42rem 2.2rem 0.42rem 0.85rem;
+  cursor: pointer;
+  min-width: 260px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2326b9a9' d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.55rem center;
+  background-size: 10px;
+  transition: border-color 0.18s, background 0.18s;
+
+  &:focus { outline: none; border-color: rgba(0,150,136,0.7); box-shadow: 0 0 0 3px rgba(0,150,136,0.12); }
+  option { background: #1a2332; color: #e2e8f0; }
+}
+
+// ── Lifecycle badge ───────────────────────────────────────────────────────────
+.dash-lifecycle-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border: 1px solid;
+  border-radius: 6px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+
+// ── Count badge ───────────────────────────────────────────────────────────────
+.dash-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 22px;
+  border-radius: 11px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0 8px;
+
+  &--orange {
+    background: rgba(249,115,22,0.15);
+    border: 1px solid rgba(249,115,22,0.4);
+    color: #f97316;
+  }
+
+  &--red {
+    background: rgba(239,68,68,0.15);
+    border: 1px solid rgba(239,68,68,0.4);
+    color: #ef4444;
+  }
+}
+
+// ── Table ref / date helpers ──────────────────────────────────────────────────
+.dash-table__ref {
+  color: #64748b !important;
+  font-size: 0.76rem;
+  font-family: monospace;
+}
+
+.dash-table__date {
+  color: #94a3b8 !important;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+// ── Coming soon placeholder ───────────────────────────────────────────────────
+.dash-coming-soon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3rem 1rem 2rem;
+  text-align: center;
+
+  &__icon {
+    width: 72px; height: 72px;
+    border-radius: 20px;
+    background: rgba(0,150,136,0.12);
+    border: 1px solid rgba(0,150,136,0.25);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 1.25rem;
+    i { font-size: 2rem; color: #26b9a9; }
+  }
+
+  &__title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    margin: 0 0 0.5rem;
+  }
+
+  &__sub {
+    color: #64748b;
+    font-size: 0.875rem;
+    margin: 0 0 2rem;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 1rem;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.06);
+    background: rgba(255,255,255,0.03);
+    color: #64748b;
+    font-size: 0.84rem;
+    cursor: pointer;
+    transition: all 0.18s;
+
+    i { font-size: 1rem; }
+
+    &:hover { background: rgba(0,150,136,0.08); border-color: rgba(0,150,136,0.2); color: #94a3b8; }
+
+    &--active {
+      background: rgba(0,150,136,0.12);
+      border-color: rgba(0,150,136,0.35);
+      color: #26b9a9;
+    }
+  }
+
+  &__ready {
+    margin-left: auto;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: rgba(34,197,94,0.15);
+    border: 1px solid rgba(34,197,94,0.35);
+    color: #22c55e;
+    border-radius: 5px;
+    padding: 2px 7px;
+  }
+}
+
+// ── Source badge (inline) ─────────────────────────────────────────────────────
+.dash-source-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border: 1px solid;
+  border-radius: 6px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+
+// ── Source rows (detection origin card) ──────────────────────────────────────
+.dash-source-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+
+  &:last-child { border-bottom: none; }
+}
+
+.dash-source-icon {
+  width: 38px; height: 38px; min-width: 38px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  i { font-size: 1rem; }
+
+  &--scan   { background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.3); i { color: #3b82f6; } }
+  &--cve    { background: rgba(249,115,22,0.15); border: 1px solid rgba(249,115,22,0.3); i { color: #f97316; } }
+  &--manual { background: rgba(139,92,246,0.15); border: 1px solid rgba(139,92,246,0.3); i { color: #8b5cf6; } }
+}
+
+.dash-source-info {
+  flex: 1; min-width: 0;
+  display: flex; flex-direction: column; gap: 4px;
+}
+
+.dash-source-label {
+  font-size: 0.78rem;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.dash-source-bar-wrap {
+  height: 5px;
+  background: rgba(255,255,255,0.07);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.dash-source-bar {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.6s ease;
+
+  &--scan   { background: #3b82f6; }
+  &--cve    { background: #f97316; }
+  &--manual { background: #8b5cf6; }
+}
+
+.dash-source-count {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  min-width: 32px;
+  text-align: right;
+}
+
+// ── CVSS score pill ───────────────────────────────────────────────────────────
+.dash-cvss-score {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  border: 1px solid;
+
+  &--critical { color: #ef4444; background: rgba(239,68,68,0.13);  border-color: rgba(239,68,68,0.35); }
+  &--high     { color: #f97316; background: rgba(249,115,22,0.13); border-color: rgba(249,115,22,0.35); }
+  &--medium   { color: #f59e0b; background: rgba(245,158,11,0.13); border-color: rgba(245,158,11,0.35); }
+  &--low      { color: #22c55e; background: rgba(34,197,94,0.13);  border-color: rgba(34,197,94,0.35); }
+}
+
+// ── Origin icon (re-uses source-row structure) ────────────────────────────────
+.dash-origin-icon {
+  width: 38px; height: 38px; min-width: 38px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  i { font-size: 1rem; }
+}
+
+// ── Frequency row ─────────────────────────────────────────────────────────────
+.dash-freq-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0;
+}
+
+.dash-freq-dot {
+  width: 9px; height: 9px; min-width: 9px;
+  border-radius: 3px;
+}
+
+.dash-freq-label {
+  font-size: 0.78rem;
+  color: #94a3b8;
+  min-width: 90px;
+}
+
+.dash-freq-count {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  min-width: 28px;
+  text-align: right;
+}
+
+// ── Stat block (status ring card) ────────────────────────────────────────────
+.dash-stat-block {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+
+  &:last-child { border-bottom: none; }
+
+  &__ring {
+    width: 52px; height: 52px; min-width: 52px;
+    border-radius: 50%;
+    border: 3px solid var(--ring-color, #009688);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 12px rgba(0,150,136,0.15);
+  }
+
+  &__val {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #e2e8f0;
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__label {
+    font-size: 0.82rem;
+    color: #94a3b8;
+    font-weight: 500;
+  }
+
+  &__pct {
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+}
+
+// ── Overdue date highlight ────────────────────────────────────────────────────
+.dash-overdue-date {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #f59e0b;
+  white-space: nowrap;
 }

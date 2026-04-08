@@ -14,5 +14,6 @@ export interface LoginResponse {
     lastname: string;
     role: string;
     active: boolean;
+    mustChangePassword: boolean;
   };
 }

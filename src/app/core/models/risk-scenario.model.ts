@@ -1,3 +1,6 @@
+export type PriorityLevel = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+export type IncidentSeverity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+
 export interface RiskScenario {
   id: string;
   name: string;
@@ -20,6 +23,26 @@ export interface RiskScenario {
   reviewedAt?: string;
   reviewedBy?: string;
   createdBy?: string;
+  impactJustification?: string;
+  lessonsLearned?: string;
+  regulatoryExposure?: number;
+  priorityScore?: number;
+  priorityLevel?: PriorityLevel;
+  lastReviewedAt?: string;
+  nextReviewDue?: string;
+  reviewNotes?: string;
+  archived?: boolean;
+}
+
+export interface ScenarioIncident {
+  id: string;
+  title: string;
+  description?: string;
+  severity: IncidentSeverity;
+  occurredAt: string;
+  resolvedAt?: string;
+  actualImpact?: string;
+  createdAt: string;
 }
 
 export interface RiskScenarioPage {

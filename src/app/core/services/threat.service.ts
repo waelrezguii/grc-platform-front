@@ -30,4 +30,8 @@ export class ThreatService {
   validate(id: string): Observable<any> {
     return this.http.post(`${this.API_URL}/api/threats/${id}/validate`, {});
   }
+
+  review(id: string, dto: { notes: string; nextReviewDue?: string }): Observable<any> {
+    return this.http.post(`${this.API_URL}/api/threats/${id}/review`, dto);
+  }
 }

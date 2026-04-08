@@ -1,0 +1,350 @@
+<div class="scanners-container">
+
+  <!-- Header -->
+  <div class="page-header d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="mb-0">Scanners de Vulnérabilités</h2>
+      <p class="text-muted mb-0">{{ scanners.length }} scanner(s) configuré(s)</p>
+    </div>
+    <button class="btn btn-primary" (click)="openCreate()">
+      <i class="bi bi-plus-circle me-2"></i>Ajouter un scanner
+    </button>
+  </div>
+
+  <!-- Alerts -->
+  <div *ngIf="successMessage" class="alert alert-success">
+    <i class="bi bi-check-circle me-2"></i>{{ successMessage }}
+  </div>
+  <div *ngIf="error" class="alert alert-danger alert-dismissible">
+    <i class="bi bi-exclamation-triangle me-2"></i>{{ error }}
+    <button type="button" class="btn-close" (click)="error = ''"></button>
+  </div>
+
+  <!-- Tabs -->
+  <ul class="nav nav-tabs scanner-tabs mb-4">
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="activeTab === 'scanners'" (click)="switchTab('scanners')">
+        <i class="bi bi-radar me-1"></i>Scanners
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="activeTab === 'logs'" (click)="switchTab('logs')">
+        <i class="bi bi-journal-text me-1"></i>Tous les logs
+      </button>
+    </li>
+  </ul>
+
+  <!-- ── Tab: Scanners ──────────────────────────────────── -->
+  <div *ngIf="activeTab === 'scanners'">
+
+    <div *ngIf="loading" class="d-flex justify-content-center my-5">
+      <div class="spinner-border text-primary" role="status"></div>
+    </div>
+
+    <div *ngIf="!loading">
+
+      <!-- Empty state -->
+      <div *ngIf="scanners.length === 0" class="text-center text-muted py-5">
+        <i class="bi bi-radar fs-1 d-block mb-3"></i>
+        <p>Aucun scanner configuré. Cliquez sur "Ajouter un scanner" pour commencer.</p>
+      </div>
+
+      <!-- Scanner cards -->
+      <div class="row g-3">
+        <div class="col-md-6 col-xl-4" *ngFor="let scanner of scanners">
+          <div class="scanner-card" [class.scanner-card--disabled]="!scanner.enabled">
+
+            <!-- Card header -->
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div>
+                <div class="fw-bold fs-6">{{ scanner.name }}</div>
+                <div class="text-muted small text-truncate" style="max-width:220px">{{ scanner.baseUrl }}</div>
+              </div>
+              <span class="scanner-type-badge" [ngClass]="getTypeClass(scanner.type)">
+                {{ scanner.type }}
+              </span>
+            </div>
+
+            <!-- Enabled toggle -->
+            <div class="d-flex align-items-center gap-2 mb-3">
+              <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox"
+                  [checked]="scanner.enabled"
+                  (change)="toggleEnabled(scanner)"
+                  id="toggle-{{scanner.id}}">
+                <label class="form-check-label small text-muted" [for]="'toggle-' + scanner.id">
+                  {{ scanner.enabled ? 'Activé' : 'Désactivé' }}
+                </label>
+              </div>
+            </div>
+
+            <!-- Last sync -->
+            <div class="text-muted small mb-3">
+              <i class="bi bi-clock me-1"></i>
+              <span *ngIf="scanner.lastSyncAt">
+                Dernier sync : {{ scanner.lastSyncAt | date:'dd/MM/yyyy HH:mm' }}
+              </span>
+              <span *ngIf="!scanner.lastSyncAt">Jamais synchronisé</span>
+            </div>
+
+            <!-- Actions -->
+            <div class="d-flex gap-2">
+              <button class="btn btn-sm btn-sync flex-fill"
+                (click)="syncNow(scanner)"
+                [disabled]="isSyncing(scanner.id)">
+                <span *ngIf="isSyncing(scanner.id)" class="spinner-border spinner-border-sm me-1"></span>
+                <i *ngIf="!isSyncing(scanner.id)" class="bi bi-arrow-repeat me-1"></i>
+                {{ isSyncing(scanner.id) ? 'Sync...' : 'Sync Now' }}
+              </button>
+              <button class="btn btn-sm btn-outline-info" (click)="openLogs(scanner)" title="Logs">
+                <i class="bi bi-journal-text"></i>
+              </button>
+              <button class="btn btn-sm btn-outline-warning" (click)="openEdit(scanner)" title="Modifier">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button class="btn btn-sm btn-outline-danger" (click)="deleteScanner(scanner.id)" title="Supprimer">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Per-scanner logs panel -->
+      <div class="logs-panel mt-4" *ngIf="showLogsPanel && selectedScanner">
+        <div class="logs-panel__header d-flex justify-content-between align-items-center mb-3">
+          <h6 class="mb-0">
+            <i class="bi bi-journal-text me-2"></i>
+            Logs — {{ selectedScanner.name }}
+          </h6>
+          <button class="btn btn-sm btn-outline-secondary" (click)="closeLogs()">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+
+        <div *ngIf="logsLoading" class="text-center py-3">
+          <div class="spinner-border spinner-border-sm text-primary"></div>
+        </div>
+
+        <div *ngIf="!logsLoading">
+          <div *ngIf="scannerLogs.length === 0" class="text-center text-muted py-3">
+            <i class="bi bi-inbox me-1"></i>Aucun log disponible
+          </div>
+          <div class="table-responsive" *ngIf="scannerLogs.length > 0">
+            <table class="table table-sm mb-0">
+              <thead>
+                <tr>
+                  <th>Démarré</th>
+                  <th>Terminé</th>
+                  <th>Statut</th>
+                  <th class="text-center">Trouvés</th>
+                  <th class="text-center">Importés</th>
+                  <th class="text-center">Mis à jour</th>
+                  <th class="text-center">Ignorés</th>
+                  <th>Erreur</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let log of scannerLogs">
+                  <td><small>{{ log.startedAt | date:'dd/MM HH:mm' }}</small></td>
+                  <td><small>{{ log.completedAt ? (log.completedAt | date:'dd/MM HH:mm') : '—' }}</small></td>
+                  <td>
+                    <span class="status-badge" [ngClass]="getSyncStatusClass(log.status)">
+                      {{ log.status }}
+                    </span>
+                  </td>
+                  <td class="text-center"><small>{{ log.totalFound ?? 0 }}</small></td>
+                  <td class="text-center"><small class="text-success">{{ log.imported ?? 0 }}</small></td>
+                  <td class="text-center"><small class="text-info">{{ log.updated ?? 0 }}</small></td>
+                  <td class="text-center"><small class="text-warning">{{ log.skipped ?? 0 }}</small></td>
+                  <td>
+                    <small *ngIf="log.errorMessage" class="text-danger" [title]="log.errorMessage">
+                      {{ log.errorMessage | slice:0:40 }}{{ log.errorMessage.length > 40 ? '…' : '' }}
+                    </small>
+                    <span *ngIf="!log.errorMessage" class="text-muted small">—</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Tab: Tous les logs ──────────────────────────────────── -->
+  <div *ngIf="activeTab === 'logs'">
+
+    <div *ngIf="allLogsLoading" class="d-flex justify-content-center my-5">
+      <div class="spinner-border text-primary" role="status"></div>
+    </div>
+
+    <div *ngIf="!allLogsLoading" class="dashboard-card">
+      <div *ngIf="allLogs.length === 0" class="text-center text-muted py-4">
+        <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucun log enregistré
+      </div>
+      <div class="table-responsive" *ngIf="allLogs.length > 0">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Scanner</th>
+              <th>Démarré</th>
+              <th>Terminé</th>
+              <th>Statut</th>
+              <th class="text-center">Trouvés</th>
+              <th class="text-center">Importés</th>
+              <th class="text-center">Mis à jour</th>
+              <th class="text-center">Ignorés</th>
+              <th>Erreur</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let log of allLogs">
+              <td class="fw-medium">{{ log.scannerName ?? log.scannerId }}</td>
+              <td><small>{{ log.startedAt | date:'dd/MM/yyyy HH:mm' }}</small></td>
+              <td><small>{{ log.completedAt ? (log.completedAt | date:'dd/MM/yyyy HH:mm') : '—' }}</small></td>
+              <td>
+                <span class="status-badge" [ngClass]="getSyncStatusClass(log.status)">
+                  {{ log.status }}
+                </span>
+              </td>
+              <td class="text-center"><small>{{ log.totalFound ?? 0 }}</small></td>
+              <td class="text-center"><small class="text-success">{{ log.imported ?? 0 }}</small></td>
+              <td class="text-center"><small class="text-info">{{ log.updated ?? 0 }}</small></td>
+              <td class="text-center"><small class="text-warning">{{ log.skipped ?? 0 }}</small></td>
+              <td>
+                <small *ngIf="log.errorMessage" class="text-danger" [title]="log.errorMessage">
+                  {{ log.errorMessage | slice:0:50 }}{{ log.errorMessage.length > 50 ? '…' : '' }}
+                </small>
+                <span *ngIf="!log.errorMessage" class="text-muted small">—</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ── Modal Créer ──────────────────────────────────── -->
+<div class="modal fade" [class.show]="showCreateModal"
+     [style.display]="showCreateModal ? 'block' : 'none'" *ngIf="showCreateModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-radar me-2"></i>Nouveau Scanner</h5>
+        <button type="button" class="btn-close" (click)="showCreateModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="createForm">
+          <div class="mb-3">
+            <label class="form-label">Nom *</label>
+            <input type="text" class="form-control" formControlName="name" placeholder="Ex: Nessus Production">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Type *</label>
+            <select class="form-select" formControlName="type">
+              <option *ngFor="let t of scannerTypes" [value]="t">{{ t }}</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">URL de base *</label>
+            <input type="url" class="form-control" formControlName="baseUrl"
+              placeholder="https://scanner.example.com:8834">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">API Key / Token</label>
+            <input type="password" class="form-control" formControlName="apiKey"
+              placeholder="Nessus: clé API...">
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Nom d'utilisateur</label>
+              <input type="text" class="form-control" formControlName="username"
+                placeholder="Qualys / OpenVAS">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Mot de passe</label>
+              <input type="password" class="form-control" formControlName="password">
+            </div>
+          </div>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" formControlName="enabled" id="create-enabled">
+            <label class="form-check-label" for="create-enabled">Activé</label>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showCreateModal = false">Annuler</button>
+        <button type="button" class="btn btn-primary" (click)="submitCreate()"
+          [disabled]="createForm.invalid || loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
+          Créer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showCreateModal"></div>
+
+<!-- ── Modal Éditer ──────────────────────────────────── -->
+<div class="modal fade" [class.show]="showEditModal"
+     [style.display]="showEditModal ? 'block' : 'none'" *ngIf="showEditModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Modifier — {{ selectedScanner?.name }}</h5>
+        <button type="button" class="btn-close" (click)="showEditModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="editForm">
+          <div class="mb-3">
+            <label class="form-label">Nom *</label>
+            <input type="text" class="form-control" formControlName="name">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Type *</label>
+            <select class="form-select" formControlName="type">
+              <option *ngFor="let t of scannerTypes" [value]="t">{{ t }}</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">URL de base *</label>
+            <input type="url" class="form-control" formControlName="baseUrl">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">API Key / Token <small class="text-muted">(laisser vide pour ne pas modifier)</small></label>
+            <input type="password" class="form-control" formControlName="apiKey">
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Nom d'utilisateur <small class="text-muted">(optionnel)</small></label>
+              <input type="text" class="form-control" formControlName="username">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Mot de passe <small class="text-muted">(optionnel)</small></label>
+              <input type="password" class="form-control" formControlName="password">
+            </div>
+          </div>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" formControlName="enabled" id="edit-enabled">
+            <label class="form-check-label" for="edit-enabled">Activé</label>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showEditModal = false">Annuler</button>
+        <button type="button" class="btn btn-warning" (click)="submitEdit()"
+          [disabled]="editForm.invalid || loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
+          Modifier
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showEditModal"></div>

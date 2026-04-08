@@ -1499,3 +1499,26 @@ button.btn,
 .btn-light:hover {
   background: rgba(255, 255, 255, 0.15) !important;
 }
+
+/* ── Notification tab buttons ── */
+.notif-tab {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid transparent !important;
+  color: #94a3b8 !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+
+  &:hover, &:focus, &:active {
+    background: rgba(255, 255, 255, 0.06) !important;
+    color: #e2e8f0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  &.active {
+    background: linear-gradient(135deg, rgba(0,150,136,0.25), rgba(0,150,136,0.1)) !important;
+    border-color: rgba(0,150,136,0.4) !important;
+    color: #26b9a9 !important;
+    box-shadow: 0 0 10px rgba(0,150,136,0.3) !important;
+  }
+}
