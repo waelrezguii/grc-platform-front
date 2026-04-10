@@ -44,7 +44,8 @@
 
   .nav-link {
     color: rgba(255, 255, 255, 0.9) !important;
-    padding: 0.6rem 1rem !important;
+    padding: 0.5rem 0.75rem !important;
+    font-size: 0.9rem;
     border-radius: 10px;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     position: relative;
@@ -164,8 +165,8 @@
 
 // Navbar flex layout
 .navbar-nav.flex-row {
-  flex-wrap: wrap;
-  
+  flex-wrap: nowrap;
+
   .nav-link, .nav-item {
     white-space: nowrap;
   }
@@ -332,9 +333,10 @@ footer {
   position: absolute;
   top: 100%;
   left: 0;
-  z-index: 1060; // Higher z-index
+  z-index: 1060;
   min-width: 12rem;
-  margin-top: 0.5rem;
+  margin-top: 0;        // no gap — menu starts flush so mouse can slide into it
+  padding-top: 0.5rem;  // visual spacing comes from padding, not margin
 }
 
 // Fix for right-aligned user menu dropdown

@@ -1,3 +1,9 @@
+export type ControlFormalism  = 'FORMAL' | 'NON_FORMAL';
+export type ControlNature     = 'PREVENTIF' | 'DETECTIF' | 'CORRECTIF';
+export type ControlTiming     = 'AUTOMATIQUE' | 'SEMI_AUTOMATIQUE' | 'MANUEL';
+export type ControlPerformance = 'PERFORMANT' | 'MOYENNEMENT_PERFORMANT' | 'NON_PERFORMANT';
+export type ControlEfficacy   = 'EFFICACE' | 'INSUFFISANT' | 'INEXISTANT';
+
 export interface ControlCategory {
   id: string;
   name: string;
@@ -34,6 +40,13 @@ export interface Control {
   scenarios?: { id: string; name: string }[];
   validatedBy?: string;
   validatedAt?: string;
+  formalism?: ControlFormalism;
+  nature?: ControlNature;
+  timing?: ControlTiming;
+  tracabilite?: boolean;
+  conformite4Yeux?: boolean;
+  performance?: ControlPerformance;
+  efficacy?: ControlEfficacy;
 }
 
 export interface ControlPage {

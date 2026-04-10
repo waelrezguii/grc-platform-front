@@ -43,7 +43,11 @@ export class ControlsComponent implements OnInit {
   reviewForm!: FormGroup;
 
   effectivenessOptions = ['INEFFECTIVE', 'PARTIAL', 'LARGELY_EFFECTIVE', 'FULLY_EFFECTIVE'];
-  statusOptions = ['PLANNED', 'IMPLEMENTED', 'UNDER_REVIEW', 'RETIRED'];
+  statusOptions        = ['PLANNED', 'IMPLEMENTED', 'UNDER_REVIEW', 'RETIRED'];
+  formalismOptions     = ['FORMAL', 'NON_FORMAL'];
+  natureOptions        = ['PREVENTIF', 'DETECTIF', 'CORRECTIF'];
+  timingOptions        = ['AUTOMATIQUE', 'SEMI_AUTOMATIQUE', 'MANUEL'];
+  performanceOptions   = ['PERFORMANT', 'MOYENNEMENT_PERFORMANT', 'NON_PERFORMANT'];
 
   constructor(
     private controlService: ControlService,
@@ -77,7 +81,13 @@ export class ControlsComponent implements OnInit {
       implementationNotes: [''],
       evidenceUrl:         [''],
       ownerId:             [''],
-      scope:               ['']
+      scope:               [''],
+      formalism:           [''],
+      nature:              [''],
+      timing:              [''],
+      tracabilite:         [false],
+      conformite4Yeux:     [false],
+      performance:         ['']
     });
 
     this.editForm = this.fb.group({
@@ -92,7 +102,13 @@ export class ControlsComponent implements OnInit {
       evidenceUrl:         [''],
       ownerId:             [''],
       scope:               [''],
-      scenarioIds:         [[]]
+      scenarioIds:         [[]],
+      formalism:           [''],
+      nature:              [''],
+      timing:              [''],
+      tracabilite:         [false],
+      conformite4Yeux:     [false],
+      performance:         ['']
     });
 
     this.reviewForm = this.fb.group({
@@ -178,7 +194,13 @@ export class ControlsComponent implements OnInit {
       evidenceUrl:         control.evidenceUrl,
       ownerId:             control.owner?.id ?? '',
       scope:               control.scope ?? '',
-      scenarioIds:         (control.scenarios ?? []).map(s => s.id)
+      scenarioIds:         (control.scenarios ?? []).map(s => s.id),
+      formalism:           control.formalism ?? '',
+      nature:              control.nature ?? '',
+      timing:              control.timing ?? '',
+      tracabilite:         control.tracabilite ?? false,
+      conformite4Yeux:     control.conformite4Yeux ?? false,
+      performance:         control.performance ?? ''
     });
     this.showEditModal = true;
   }
@@ -344,6 +366,15 @@ export class ControlsComponent implements OnInit {
       case 'UNDER_REVIEW': return 'badge-medium';
       case 'RETIRED':      return 'badge-default';
       default:             return 'badge-default';
+    }
+  }
+
+  getEfficacyClass(e: string): string {
+    switch (e) {
+      case 'EFFICACE':    return 'badge-resolved';
+      case 'INSUFFISANT': return 'badge-medium';
+      case 'INEXISTANT':  return 'badge-critical';
+      default:            return 'badge-default';
     }
   }
 }

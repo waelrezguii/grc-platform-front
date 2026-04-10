@@ -39,7 +39,7 @@
             <th>Référence ISO</th>
             <th>Titre</th>
             <th>Catégorie</th>
-            <th>Efficacité</th>
+            <th>Efficacy</th>
             <th>Statut</th>
             <th>Prochaine révision</th>
             <th>Actions</th>
@@ -59,11 +59,11 @@
             </td>
             <td><small>{{ control.category?.name || '—' }}</small></td>
             <td>
-              <span *ngIf="control.effectiveness"
-                class="status-badge" [ngClass]="getEffectivenessClass(control.effectiveness)">
-                {{ control.effectiveness }}
+              <span *ngIf="control.efficacy"
+                class="status-badge" [ngClass]="getEfficacyClass(control.efficacy)">
+                {{ control.efficacy }}
               </span>
-              <span *ngIf="!control.effectiveness" class="text-muted">—</span>
+              <span *ngIf="!control.efficacy" class="text-muted">—</span>
             </td>
             <td>
               <span class="status-badge" [ngClass]="getStatusClass(control.status || 'PLANNED')">
@@ -229,6 +229,44 @@
           <p class="mb-0">{{ selectedControl.implementationNotes }}</p>
         </div>
 
+        <!-- Control characteristics -->
+        <div class="border-top pt-3 mt-3"
+          *ngIf="selectedControl.formalism || selectedControl.nature || selectedControl.timing || selectedControl.performance || selectedControl.efficacy">
+          <p class="text-muted small mb-2">Caractéristiques du contrôle</p>
+          <div class="row g-2">
+            <div class="col-md-4" *ngIf="selectedControl.formalism">
+              <label class="form-label text-muted small mb-0">Formalisme</label>
+              <p class="mb-0 small">{{ selectedControl.formalism === 'FORMAL' ? 'Oui' : 'Non' }}</p>
+            </div>
+            <div class="col-md-4" *ngIf="selectedControl.nature">
+              <label class="form-label text-muted small mb-0">Nature</label>
+              <p class="mb-0 small">{{ selectedControl.nature }}</p>
+            </div>
+            <div class="col-md-4" *ngIf="selectedControl.timing">
+              <label class="form-label text-muted small mb-0">Timing</label>
+              <p class="mb-0 small">{{ selectedControl.timing }}</p>
+            </div>
+            <div class="col-md-4" *ngIf="selectedControl.performance">
+              <label class="form-label text-muted small mb-0">Performance</label>
+              <p class="mb-0 small">{{ selectedControl.performance }}</p>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label text-muted small mb-0">Traçabilité</label>
+              <p class="mb-0 small">{{ selectedControl.tracabilite ? 'Oui' : 'Non' }}</p>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label text-muted small mb-0">Conformité 4 yeux</label>
+              <p class="mb-0 small">{{ selectedControl.conformite4Yeux ? 'Oui' : 'Non' }}</p>
+            </div>
+          </div>
+          <div class="mt-2" *ngIf="selectedControl.efficacy">
+            <label class="form-label text-muted small mb-1">Efficacy (calculé)</label><br>
+            <span class="status-badge" [ngClass]="getEfficacyClass(selectedControl.efficacy)">
+              {{ selectedControl.efficacy }}
+            </span>
+          </div>
+        </div>
+
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" (click)="showDetailModal = false">Fermer</button>
@@ -272,22 +310,71 @@
             <label class="form-label">Description</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
+          <div class="mb-3">
+            <label class="form-label">Catégorie</label>
+            <select class="form-select" formControlName="categoryId">
+              <option value="">-- Sélectionner --</option>
+              <option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</option>
+            </select>
+          </div>
+
+          <!-- Caractéristiques (calcul efficacy) -->
           <div class="row mb-3">
-            <div class="col-md-6">
-              <label class="form-label">Catégorie</label>
-              <select class="form-select" formControlName="categoryId">
+            <div class="col-md-4">
+              <label class="form-label">Formalisme</label>
+              <select class="form-select" formControlName="formalism">
                 <option value="">-- Sélectionner --</option>
-                <option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</option>
+                <option value="FORMAL">Oui</option>
+                <option value="NON_FORMAL">Non</option>
               </select>
             </div>
-            <div class="col-md-6">
-              <label class="form-label">Type</label>
-              <select class="form-select" formControlName="typeId">
+            <div class="col-md-4">
+              <label class="form-label">Nature</label>
+              <select class="form-select" formControlName="nature">
                 <option value="">-- Sélectionner --</option>
-                <option *ngFor="let t of types" [value]="t.id">{{ t.name }}</option>
+                <option value="PREVENTIF">PREVENTIF</option>
+                <option value="DETECTIF">DETECTIF</option>
+                <option value="CORRECTIF">CORRECTIF</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Timing</label>
+              <select class="form-select" formControlName="timing">
+                <option value="">-- Sélectionner --</option>
+                <option value="AUTOMATIQUE">AUTOMATIQUE</option>
+                <option value="SEMI_AUTOMATIQUE">SEMI_AUTOMATIQUE</option>
+                <option value="MANUEL">MANUEL</option>
               </select>
             </div>
           </div>
+          <div class="mb-3">
+            <label class="form-label">Performance</label>
+            <select class="form-select" formControlName="performance">
+              <option value="">-- Sélectionner --</option>
+              <option value="PERFORMANT">PERFORMANT</option>
+              <option value="MOYENNEMENT_PERFORMANT">MOYENNEMENT_PERFORMANT</option>
+              <option value="NON_PERFORMANT">NON_PERFORMANT</option>
+            </select>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Traçabilité</label>
+              <select class="form-select" formControlName="tracabilite">
+                <option [ngValue]="true">Oui</option>
+                <option [ngValue]="false">Non</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Conformité 4 yeux</label>
+              <select class="form-select" formControlName="conformite4Yeux">
+                <option [ngValue]="true">Oui</option>
+                <option [ngValue]="false">Non</option>
+              </select>
+            </div>
+          </div>
+
+          <hr class="my-3">
+
           <div class="row mb-3">
             <div class="col-md-6">
               <label class="form-label">Responsable (owner)</label>
@@ -302,20 +389,12 @@
                 placeholder="Ex: Serveurs DMZ, réseau interne...">
             </div>
           </div>
-          <div class="row mb-3">
-            <div class="col-md-6">
-              <label class="form-label">Efficacité</label>
-              <select class="form-select" formControlName="effectiveness">
-                <option *ngFor="let e of effectivenessOptions" [value]="e">{{ e }}</option>
-              </select>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Actif lié</label>
-              <select class="form-select" formControlName="assetId">
-                <option value="">-- Sélectionner --</option>
-                <option *ngFor="let a of assets" [value]="a.id">{{ a.name }}</option>
-              </select>
-            </div>
+          <div class="mb-3">
+            <label class="form-label">Actif lié</label>
+            <select class="form-select" formControlName="assetId">
+              <option value="">-- Sélectionner --</option>
+              <option *ngFor="let a of assets" [value]="a.id">{{ a.name }}</option>
+            </select>
           </div>
           <div class="mb-3">
             <label class="form-label">Scénarios liés</label>
@@ -379,22 +458,71 @@
             <label class="form-label">Description</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
+          <div class="mb-3">
+            <label class="form-label">Catégorie</label>
+            <select class="form-select" formControlName="categoryId">
+              <option value="">-- Sélectionner --</option>
+              <option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</option>
+            </select>
+          </div>
+
+          <!-- Caractéristiques (calcul efficacy) -->
           <div class="row mb-3">
-            <div class="col-md-6">
-              <label class="form-label">Catégorie</label>
-              <select class="form-select" formControlName="categoryId">
+            <div class="col-md-4">
+              <label class="form-label">Formalisme</label>
+              <select class="form-select" formControlName="formalism">
                 <option value="">-- Sélectionner --</option>
-                <option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</option>
+                <option value="FORMAL">Oui</option>
+                <option value="NON_FORMAL">Non</option>
               </select>
             </div>
-            <div class="col-md-6">
-              <label class="form-label">Type</label>
-              <select class="form-select" formControlName="typeId">
+            <div class="col-md-4">
+              <label class="form-label">Nature</label>
+              <select class="form-select" formControlName="nature">
                 <option value="">-- Sélectionner --</option>
-                <option *ngFor="let t of types" [value]="t.id">{{ t.name }}</option>
+                <option value="PREVENTIF">PREVENTIF</option>
+                <option value="DETECTIF">DETECTIF</option>
+                <option value="CORRECTIF">CORRECTIF</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Timing</label>
+              <select class="form-select" formControlName="timing">
+                <option value="">-- Sélectionner --</option>
+                <option value="AUTOMATIQUE">AUTOMATIQUE</option>
+                <option value="SEMI_AUTOMATIQUE">SEMI_AUTOMATIQUE</option>
+                <option value="MANUEL">MANUEL</option>
               </select>
             </div>
           </div>
+          <div class="mb-3">
+            <label class="form-label">Performance</label>
+            <select class="form-select" formControlName="performance">
+              <option value="">-- Sélectionner --</option>
+              <option value="PERFORMANT">PERFORMANT</option>
+              <option value="MOYENNEMENT_PERFORMANT">MOYENNEMENT_PERFORMANT</option>
+              <option value="NON_PERFORMANT">NON_PERFORMANT</option>
+            </select>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Traçabilité</label>
+              <select class="form-select" formControlName="tracabilite">
+                <option [ngValue]="true">Oui</option>
+                <option [ngValue]="false">Non</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Conformité 4 yeux</label>
+              <select class="form-select" formControlName="conformite4Yeux">
+                <option [ngValue]="true">Oui</option>
+                <option [ngValue]="false">Non</option>
+              </select>
+            </div>
+          </div>
+
+          <hr class="my-3">
+
           <div class="row mb-3">
             <div class="col-md-6">
               <label class="form-label">Responsable (owner)</label>
@@ -408,24 +536,16 @@
               <input type="text" class="form-control" formControlName="scope">
             </div>
           </div>
-          <div class="row mb-3">
-            <div class="col-md-6">
-              <label class="form-label">Efficacité</label>
-              <select class="form-select" formControlName="effectiveness">
-                <option *ngFor="let e of effectivenessOptions" [value]="e">{{ e }}</option>
-              </select>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Prochaine révision</label>
-              <input type="date" class="form-control" formControlName="nextReviewDate">
-            </div>
-          </div>
           <div class="mb-3">
             <label class="form-label">Scénarios liés</label>
             <select class="form-select" multiple formControlName="scenarioIds" size="5">
               <option *ngFor="let s of scenarios" [value]="s.id">{{ s.name }}</option>
             </select>
             <div class="form-text">Ctrl+clic pour sélection multiple</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Prochaine révision</label>
+            <input type="date" class="form-control" formControlName="nextReviewDate">
           </div>
           <div class="mb-3">
             <label class="form-label">Notes d'implémentation</label>

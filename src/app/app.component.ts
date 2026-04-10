@@ -22,6 +22,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   isAuthRoute = false;
 
   openDropdown: string | null = null;
+  private _closeTimer: any = null;
 
   // ── Notifications ──────────────────────────────────────────────────────────
   notifUnreadCount = 0;
@@ -113,6 +114,19 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     ).subscribe(res => {
       this.notifUnreadCount = res.unreadCount;
     });
+  }
+
+  isGroupActive(routes: string[]): boolean {
+    return routes.some(r => this.router.url.startsWith('/' + r));
+  }
+
+  hoverOpen(id: string): void {
+    if (this._closeTimer) { clearTimeout(this._closeTimer); this._closeTimer = null; }
+    this.openDropdown = id;
+  }
+
+  hoverClose(): void {
+    this._closeTimer = setTimeout(() => { this.openDropdown = null; }, 200);
   }
 
   toggleDropdown(dropdownId: string, event: MouseEvent): void {
