@@ -45,12 +45,13 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     private notificationService: NotificationService,
     private elementRef: ElementRef
   ) {
-    this.translate.addLangs(['en', 'fr']);
+    this.translate.addLangs(['en', 'fr', 'ar']);
     this.translate.setDefaultLang('en');
     const browserLang = this.translate.getBrowserLang();
-    const userLang = browserLang?.match(/en|fr/) ? browserLang : 'en';
+    const userLang = browserLang?.match(/en|fr|ar/) ? browserLang : 'en';
     const stored = (localStorage.getItem('preferredLanguage') || '').toLowerCase();
-    const normalized = stored.startsWith('fr') ? 'fr' : stored.startsWith('en') ? 'en' : (userLang.startsWith('fr') ? 'fr' : 'en');
+    const normalized = stored.startsWith('ar') ? 'ar' : stored.startsWith('fr') ? 'fr' : stored.startsWith('en') ? 'en' : (userLang.startsWith('ar') ? 'ar' : userLang.startsWith('fr') ? 'fr' : 'en');
+    this.applyRtl(normalized);
     this.forceReloadTranslations(normalized);
   }
 
@@ -170,13 +171,25 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     });
   }
 
+  private applyRtl(lang: string): void {
+    if (lang === 'ar') {
+      document.documentElement.setAttribute('dir', 'rtl');
+      document.documentElement.setAttribute('lang', 'ar');
+    } else {
+      document.documentElement.setAttribute('dir', 'ltr');
+      document.documentElement.setAttribute('lang', lang);
+    }
+  }
+
   private forceReloadTranslations(lang: string): void {
     forkJoin([
       this.http.get<any>('./assets/i18n/en.json').pipe(catchError(() => of({}))),
-      this.http.get<any>('./assets/i18n/fr.json').pipe(catchError(() => of({})))
-    ]).subscribe(([enTranslations, frTranslations]) => {
+      this.http.get<any>('./assets/i18n/fr.json').pipe(catchError(() => of({}))),
+      this.http.get<any>('./assets/i18n/ar.json').pipe(catchError(() => of({})))
+    ]).subscribe(([enTranslations, frTranslations, arTranslations]) => {
       this.translate.setTranslation('en', enTranslations, false);
       this.translate.setTranslation('fr', frTranslations, false);
+      this.translate.setTranslation('ar', arTranslations, false);
       this.translate.use(lang);
     });
   }

@@ -3,11 +3,11 @@
   <!-- Header -->
   <div class="page-header d-flex justify-content-between align-items-center mb-4">
     <div>
-      <h2 class="mb-0">Registre des Risques</h2>
-      <p class="text-muted mb-0">{{ totalElements }} risque(s) enregistré(s)</p>
+      <h2 class="mb-0">{{ 'RISK_REGISTER.TITLE' | translate }}</h2>
+      <p class="text-muted mb-0">{{ totalElements }} {{ 'RISK_REGISTER.RISK_COUNT' | translate }}</p>
     </div>
     <button class="btn btn-outline-primary btn-sm" (click)="loadAll()">
-      <i class="bi bi-arrow-repeat me-1"></i>Actualiser
+      <i class="bi bi-arrow-repeat me-1"></i>{{ 'COMMON.REFRESH' | translate }}
     </button>
   </div>
 
@@ -26,7 +26,7 @@
         </div>
         <div class="kpi-content">
           <h2 class="kpi-value">{{ summary.totalRisks }}</h2>
-          <p class="kpi-label">Total</p>
+          <p class="kpi-label">{{ 'RISK_REGISTER.KPI_TOTAL' | translate }}</p>
         </div>
       </div>
     </div>
@@ -37,7 +37,7 @@
         </div>
         <div class="kpi-content">
           <h2 class="kpi-value text-danger">{{ summary.openRisks }}</h2>
-          <p class="kpi-label">Ouverts</p>
+          <p class="kpi-label">{{ 'RISK_REGISTER.KPI_OPEN' | translate }}</p>
         </div>
       </div>
     </div>
@@ -48,7 +48,7 @@
         </div>
         <div class="kpi-content">
           <h2 class="kpi-value text-warning">{{ summary.beingTreatedRisks }}</h2>
-          <p class="kpi-label">En traitement</p>
+          <p class="kpi-label">{{ 'RISK_REGISTER.KPI_IN_TREATMENT' | translate }}</p>
         </div>
       </div>
     </div>
@@ -59,7 +59,7 @@
         </div>
         <div class="kpi-content">
           <h2 class="kpi-value text-success">{{ summary.treatedRisks }}</h2>
-          <p class="kpi-label">Traités</p>
+          <p class="kpi-label">{{ 'RISK_REGISTER.KPI_TREATED' | translate }}</p>
         </div>
       </div>
     </div>
@@ -70,7 +70,7 @@
         </div>
         <div class="kpi-content">
           <h2 class="kpi-value text-info">{{ summary.averageRawRiskScore | number:'1.1-1' }}</h2>
-          <p class="kpi-label">Score moyen</p>
+          <p class="kpi-label">{{ 'RISK_REGISTER.KPI_AVG_SCORE' | translate }}</p>
         </div>
       </div>
     </div>
@@ -81,7 +81,7 @@
         </div>
         <div class="kpi-content">
           <h2 class="kpi-value text-success">{{ summary.riskReductionRate | number:'1.0-0' }}%</h2>
-          <p class="kpi-label">Réduction</p>
+          <p class="kpi-label">{{ 'RISK_REGISTER.KPI_REDUCTION' | translate }}</p>
         </div>
       </div>
     </div>
@@ -91,17 +91,17 @@
   <ul class="nav nav-tabs mb-3">
     <li class="nav-item">
       <button class="nav-link" [class.active]="activeTab === 'list'" (click)="setTab('list')">
-        <i class="bi bi-list-ul me-1"></i>Liste
+        <i class="bi bi-list-ul me-1"></i>{{ 'RISK_REGISTER.TAB_LIST' | translate }}
       </button>
     </li>
     <li class="nav-item">
       <button class="nav-link" [class.active]="activeTab === 'heatmap'" (click)="setTab('heatmap')">
-        <i class="bi bi-grid-3x3 me-1"></i>Heatmap
+        <i class="bi bi-grid-3x3 me-1"></i>{{ 'RISK_REGISTER.TAB_HEATMAP' | translate }}
       </button>
     </li>
     <li class="nav-item">
       <button class="nav-link" [class.active]="activeTab === 'summary'" (click)="setTab('summary')">
-        <i class="bi bi-bar-chart me-1"></i>Répartition
+        <i class="bi bi-bar-chart me-1"></i>{{ 'RISK_REGISTER.TAB_DISTRIBUTION' | translate }}
       </button>
     </li>
   </ul>
@@ -117,16 +117,17 @@
       <table class="table table-hover mb-0">
         <thead>
           <tr>
-            <th>Scénario</th>
-            <th>Actif</th>
-            <th>Menace</th>
-            <th>Vulnérabilité</th>
-            <th>Score Brut</th>
-            <th>Niveau Brut</th>
-            <th>Score Résiduel</th>
-            <th>Niveau Résiduel</th>
-            <th>Statut Global</th>
-            <th>Responsable</th>
+            <th>{{ 'RISK_REGISTER.COL_SCENARIO' | translate }}</th>
+            <th>{{ 'RISK_REGISTER.COL_ASSET' | translate }}</th>
+            <th>{{ 'RISK_REGISTER.COL_THREAT' | translate }}</th>
+            <th>{{ 'RISK_REGISTER.COL_VULNERABILITY' | translate }}</th>
+            <th>{{ 'RISK_REGISTER.COL_RAW_SCORE' | translate }}</th>
+            <th>{{ 'RISK_REGISTER.COL_RAW_LEVEL' | translate }}</th>
+            <th>{{ 'RISK_REGISTER.COL_RESIDUAL_SCORE' | translate }}</th>
+            <th>{{ 'RISK_REGISTER.COL_RESIDUAL_LEVEL' | translate }}</th>
+            <th>{{ 'RISK_REGISTER.COL_TARGET_RISK' | translate }}</th>
+            <th>{{ 'RISK_REGISTER.COL_GLOBAL_STATUS' | translate }}</th>
+            <th>{{ 'RISK_REGISTER.COL_OWNER' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -158,6 +159,14 @@
               </span>
             </td>
             <td>
+              <ng-container *ngIf="entry.targetRiskScore != null; else noTarget">
+                <span class="risk-badge" [ngClass]="getTargetRiskScoreClass(entry.targetRiskScore)">
+                  {{ entry.targetRiskScore }} — {{ getTargetRiskScoreLabel(entry.targetRiskScore) }}
+                </span>
+              </ng-container>
+              <ng-template #noTarget><span class="text-muted small">—</span></ng-template>
+            </td>
+            <td>
               <span class="status-badge" [ngClass]="getStatusClass(entry.riskGlobalStatus)">
                 {{ entry.riskGlobalStatus }}
               </span>
@@ -169,9 +178,9 @@
             </td>
           </tr>
           <tr *ngIf="entries.length === 0">
-            <td colspan="10" class="text-center text-muted py-4">
+            <td colspan="11" class="text-center text-muted py-4">
               <i class="bi bi-inbox fs-3 d-block mb-2"></i>
-              Aucune entrée dans le registre
+              {{ 'RISK_REGISTER.NO_ENTRIES' | translate }}
             </td>
           </tr>
         </tbody>
@@ -181,11 +190,11 @@
 
   <!-- Tab: Heatmap -->
   <div *ngIf="!loading && activeTab === 'heatmap'" class="dashboard-card p-4">
-    <h5 class="mb-3">Matrice des Risques 5×5</h5>
+    <h5 class="mb-3">{{ 'RISK_REGISTER.HEATMAP_TITLE' | translate }}</h5>
     <div class="d-flex">
       <div class="d-flex align-items-center justify-content-center me-2"
            style="writing-mode: vertical-rl; transform: rotate(180deg); font-size: 12px; color: #6c757d; width: 20px;">
-        Probabilité →
+        {{ 'RISK_SCENARIOS.LIKELIHOOD' | translate }} →
       </div>
       <div class="flex-grow-1">
         <div *ngFor="let row of heatmapGrid; let i = index" class="d-flex mb-1">
@@ -215,7 +224,7 @@
           </div>
         </div>
         <div class="text-center mt-1" style="font-size: 12px; color: #6c757d; margin-left: 24px;">
-          Impact →
+          {{ 'RISK_SCENARIOS.IMPACT' | translate }} →
         </div>
       </div>
     </div>
@@ -245,7 +254,7 @@
   <div *ngIf="!loading && activeTab === 'summary' && summary" class="row g-3">
     <div class="col-md-6">
       <div class="dashboard-card p-4">
-        <h5 class="mb-3">Par Niveau de Risque Brut</h5>
+        <h5 class="mb-3">{{ 'RISK_REGISTER.BY_RAW_LEVEL' | translate }}</h5>
         <div *ngFor="let entry of getRiskLevelEntries()" class="mb-3">
           <div class="d-flex justify-content-between mb-1">
             <span class="risk-badge" [ngClass]="getRiskLevelClass(entry.key)">{{ entry.key }}</span>
@@ -259,13 +268,13 @@
           </div>
         </div>
         <p *ngIf="getRiskLevelEntries().length === 0" class="text-muted text-center">
-          Aucune donnée disponible
+          {{ 'COMMON.NO_DATA' | translate }}
         </p>
       </div>
     </div>
     <div class="col-md-6">
       <div class="dashboard-card p-4">
-        <h5 class="mb-3">Stratégies de Traitement</h5>
+        <h5 class="mb-3">{{ 'RISK_REGISTER.TREATMENT_STRATEGIES' | translate }}</h5>
         <div *ngFor="let entry of getStrategyEntries()" class="mb-3">
           <div class="d-flex justify-content-between mb-1">
             <span class="text-white">{{ entry.key }}</span>
@@ -278,7 +287,7 @@
           </div>
         </div>
         <p *ngIf="getStrategyEntries().length === 0" class="text-muted text-center">
-          Aucune donnée disponible
+          {{ 'COMMON.NO_DATA' | translate }}
         </p>
       </div>
     </div>

@@ -8,6 +8,8 @@ export interface TreatmentPlan {
   dueDate?: string;
   estimatedBudget?: number;
   progressPct?: number;
+  treatmentEffectiveness?: number;
+  targetRiskScore?: number;
   status?: string;
   createdAt: string;
   updatedAt: string;

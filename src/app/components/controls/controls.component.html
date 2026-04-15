@@ -3,15 +3,15 @@
   <!-- Header -->
   <div class="page-header d-flex justify-content-between align-items-center mb-4">
     <div>
-      <h2 class="mb-0">Contrôles</h2>
-      <p class="text-muted mb-0">{{ totalElements }} contrôle(s) enregistré(s)</p>
+      <h2 class="mb-0">{{ 'CONTROLS.TITLE' | translate }}</h2>
+      <p class="text-muted mb-0">{{ totalElements }} {{ 'CONTROLS.RECORDED' | translate }}</p>
     </div>
     <div class="d-flex gap-2">
-      <button class="btn btn-outline-secondary" (click)="exportCsv()" title="Export CSV">
-        <i class="bi bi-download me-1"></i>Export CSV
+      <button class="btn btn-outline-secondary" (click)="exportCsv()" [title]="'CONTROLS.EXPORT_CSV' | translate">
+        <i class="bi bi-download me-1"></i>{{ 'CONTROLS.EXPORT_CSV' | translate }}
       </button>
       <button class="btn btn-primary" (click)="openCreate()">
-        <i class="bi bi-plus-circle me-2"></i>Nouveau contrôle
+        <i class="bi bi-plus-circle me-2"></i>{{ 'CONTROLS.NEW_CONTROL' | translate }}
       </button>
     </div>
   </div>
@@ -36,13 +36,13 @@
       <table class="table table-hover mb-0">
         <thead>
           <tr>
-            <th>Référence ISO</th>
-            <th>Titre</th>
-            <th>Catégorie</th>
-            <th>Efficacy</th>
-            <th>Statut</th>
-            <th>Prochaine révision</th>
-            <th>Actions</th>
+            <th>{{ 'CONTROLS.ISO_REFERENCE' | translate }}</th>
+            <th>{{ 'COMMON.TITLE' | translate }}</th>
+            <th>{{ 'COMMON.CATEGORY' | translate }}</th>
+            <th>{{ 'CONTROLS.EFFICACY' | translate }}</th>
+            <th>{{ 'COMMON.STATUS' | translate }}</th>
+            <th>{{ 'CONTROLS.NEXT_REVIEW' | translate }}</th>
+            <th>{{ 'COMMON.ACTIONS' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -76,56 +76,56 @@
             <td>
               <div class="d-flex gap-1 flex-wrap">
 
-                <!-- Détail -->
+                <!-- Detail -->
                 <button class="btn btn-sm btn-outline-info"
-                  (click)="openDetail(control)" title="Détail">
+                  (click)="openDetail(control)" [title]="'COMMON.DETAILS' | translate">
                   <i class="bi bi-eye"></i>
                 </button>
 
-                <!-- PLANNED → Implémenter -->
+                <!-- PLANNED → Implement -->
                 <button class="btn btn-sm btn-outline-success"
-                  (click)="implementControl(control.id)" title="Implémenter"
+                  (click)="implementControl(control.id)" [title]="'CONTROLS.IMPLEMENT' | translate"
                   *ngIf="control.status === 'PLANNED' || !control.status">
                   <i class="bi bi-check-lg"></i>
                 </button>
 
-                <!-- IMPLEMENTED → Valider -->
+                <!-- IMPLEMENTED → Validate -->
                 <button class="btn btn-sm btn-outline-success"
-                  (click)="validateControl(control.id)" title="Valider"
+                  (click)="validateControl(control.id)" [title]="'COMMON.VALIDATE' | translate"
                   *ngIf="control.status === 'IMPLEMENTED'">
                   <i class="bi bi-patch-check"></i>
                 </button>
 
-                <!-- Réviser -->
+                <!-- Review -->
                 <button class="btn btn-sm btn-outline-info"
-                  (click)="openReview(control)" title="Réviser"
+                  (click)="openReview(control)" [title]="'CONTROLS.REVIEW' | translate"
                   *ngIf="control.status !== 'RETIRED'">
                   <i class="bi bi-clipboard-check"></i>
                 </button>
 
-                <!-- Historique -->
+                <!-- History -->
                 <button class="btn btn-sm btn-outline-secondary"
-                  (click)="openHistory(control)" title="Historique">
+                  (click)="openHistory(control)" [title]="'COMMON.HISTORY' | translate">
                   <i class="bi bi-clock-history"></i>
                 </button>
 
-                <!-- Modifier -->
+                <!-- Edit -->
                 <button class="btn btn-sm btn-outline-warning"
-                  (click)="openEdit(control)" title="Modifier"
+                  (click)="openEdit(control)" [title]="'COMMON.EDIT' | translate"
                   *ngIf="control.status !== 'RETIRED'">
                   <i class="bi bi-pencil"></i>
                 </button>
 
-                <!-- Retirer -->
+                <!-- Retire -->
                 <button class="btn btn-sm btn-outline-secondary"
-                  (click)="retireControl(control.id)" title="Retirer"
+                  (click)="retireControl(control.id)" [title]="'CONTROLS.RETIRE' | translate"
                   *ngIf="control.status !== 'RETIRED'">
                   <i class="bi bi-archive"></i>
                 </button>
 
-                <!-- Supprimer -->
+                <!-- Delete -->
                 <button class="btn btn-sm btn-outline-danger"
-                  (click)="deleteControl(control.id)" title="Supprimer"
+                  (click)="deleteControl(control.id)" [title]="'COMMON.DELETE' | translate"
                   *ngIf="control.status !== 'IMPLEMENTED'">
                   <i class="bi bi-trash"></i>
                 </button>
@@ -136,7 +136,7 @@
           <tr *ngIf="controls.length === 0">
             <td colspan="7" class="text-center text-muted py-4">
               <i class="bi bi-inbox fs-3 d-block mb-2"></i>
-              Aucun contrôle trouvé
+              {{ 'CONTROLS.NO_CONTROLS' | translate }}
             </td>
           </tr>
         </tbody>
@@ -146,7 +146,7 @@
 
 </div>
 
-<!-- ── Modal Détail ──────────────────────────────────── -->
+<!-- ── Modal Detail ──────────────────────────────────── -->
 <div class="modal fade" [class.show]="showDetailModal"
      [style.display]="showDetailModal ? 'block' : 'none'" *ngIf="showDetailModal">
   <div class="modal-dialog modal-lg">
@@ -174,7 +174,7 @@
         <!-- Owner + Scope -->
         <div class="row mb-3">
           <div class="col-md-6">
-            <label class="form-label text-muted small">Responsable</label>
+            <label class="form-label text-muted small">{{ 'CONTROLS.OWNER' | translate }}</label>
             <p class="mb-0" *ngIf="selectedControl.owner">
               <i class="bi bi-person me-1"></i>
               {{ selectedControl.owner.firstname }} {{ selectedControl.owner.lastname }}
@@ -183,7 +183,7 @@
             <p class="mb-0 text-muted small" *ngIf="!selectedControl.owner">—</p>
           </div>
           <div class="col-md-6">
-            <label class="form-label text-muted small">Périmètre (scope)</label>
+            <label class="form-label text-muted small">{{ 'CONTROLS.SCOPE' | translate }}</label>
             <p class="mb-0" *ngIf="selectedControl.scope">{{ selectedControl.scope }}</p>
             <p class="mb-0 text-muted small" *ngIf="!selectedControl.scope">—</p>
           </div>
@@ -191,20 +191,20 @@
 
         <!-- Description -->
         <div class="mb-3" *ngIf="selectedControl.description">
-          <label class="form-label text-muted small">Description</label>
+          <label class="form-label text-muted small">{{ 'COMMON.DESCRIPTION' | translate }}</label>
           <p class="mb-0">{{ selectedControl.description }}</p>
         </div>
 
         <!-- Linked scenarios -->
         <div class="mb-3">
-          <label class="form-label text-muted small">Scénarios liés</label>
+          <label class="form-label text-muted small">{{ 'CONTROLS.LINKED_SCENARIOS' | translate }}</label>
           <div class="d-flex flex-wrap gap-2">
             <span *ngFor="let s of selectedControl.scenarios"
               class="ctrl-scenario-badge">
               <i class="bi bi-clipboard-data me-1"></i>{{ s.name }}
             </span>
             <span *ngIf="!selectedControl.scenarios || selectedControl.scenarios.length === 0"
-              class="text-muted small">Aucun scénario lié</span>
+              class="text-muted small">{{ 'CONTROLS.NO_LINKED_SCENARIOS' | translate }}</span>
           </div>
         </div>
 
@@ -213,11 +213,11 @@
           class="border-top pt-3 mt-2">
           <div class="row">
             <div class="col-md-6" *ngIf="selectedControl.validatedBy">
-              <label class="form-label text-muted small">Validé par</label>
+              <label class="form-label text-muted small">{{ 'CONTROLS.VALIDATED_BY' | translate }}</label>
               <p class="mb-0">{{ selectedControl.validatedBy }}</p>
             </div>
             <div class="col-md-6" *ngIf="selectedControl.validatedAt">
-              <label class="form-label text-muted small">Validé le</label>
+              <label class="form-label text-muted small">{{ 'CONTROLS.VALIDATED_AT' | translate }}</label>
               <p class="mb-0">{{ selectedControl.validatedAt | date:'dd/MM/yyyy HH:mm' }}</p>
             </div>
           </div>
@@ -225,42 +225,42 @@
 
         <!-- Implementation notes -->
         <div class="mt-3" *ngIf="selectedControl.implementationNotes">
-          <label class="form-label text-muted small">Notes d'implémentation</label>
+          <label class="form-label text-muted small">{{ 'CONTROLS.IMPLEMENTATION_NOTES' | translate }}</label>
           <p class="mb-0">{{ selectedControl.implementationNotes }}</p>
         </div>
 
         <!-- Control characteristics -->
         <div class="border-top pt-3 mt-3"
           *ngIf="selectedControl.formalism || selectedControl.nature || selectedControl.timing || selectedControl.performance || selectedControl.efficacy">
-          <p class="text-muted small mb-2">Caractéristiques du contrôle</p>
+          <p class="text-muted small mb-2">{{ 'CONTROLS.CHARACTERISTICS' | translate }}</p>
           <div class="row g-2">
             <div class="col-md-4" *ngIf="selectedControl.formalism">
-              <label class="form-label text-muted small mb-0">Formalisme</label>
-              <p class="mb-0 small">{{ selectedControl.formalism === 'FORMAL' ? 'Oui' : 'Non' }}</p>
+              <label class="form-label text-muted small mb-0">{{ 'CONTROLS.FORMALISM' | translate }}</label>
+              <p class="mb-0 small">{{ selectedControl.formalism === 'FORMAL' ? ('COMMON.YES' | translate) : ('COMMON.NO' | translate) }}</p>
             </div>
             <div class="col-md-4" *ngIf="selectedControl.nature">
-              <label class="form-label text-muted small mb-0">Nature</label>
+              <label class="form-label text-muted small mb-0">{{ 'CONTROLS.NATURE' | translate }}</label>
               <p class="mb-0 small">{{ selectedControl.nature }}</p>
             </div>
             <div class="col-md-4" *ngIf="selectedControl.timing">
-              <label class="form-label text-muted small mb-0">Timing</label>
+              <label class="form-label text-muted small mb-0">{{ 'CONTROLS.TIMING' | translate }}</label>
               <p class="mb-0 small">{{ selectedControl.timing }}</p>
             </div>
             <div class="col-md-4" *ngIf="selectedControl.performance">
-              <label class="form-label text-muted small mb-0">Performance</label>
+              <label class="form-label text-muted small mb-0">{{ 'CONTROLS.PERFORMANCE' | translate }}</label>
               <p class="mb-0 small">{{ selectedControl.performance }}</p>
             </div>
             <div class="col-md-4">
-              <label class="form-label text-muted small mb-0">Traçabilité</label>
-              <p class="mb-0 small">{{ selectedControl.tracabilite ? 'Oui' : 'Non' }}</p>
+              <label class="form-label text-muted small mb-0">{{ 'CONTROLS.TRACEABILITY' | translate }}</label>
+              <p class="mb-0 small">{{ selectedControl.tracabilite ? ('COMMON.YES' | translate) : ('COMMON.NO' | translate) }}</p>
             </div>
             <div class="col-md-4">
-              <label class="form-label text-muted small mb-0">Conformité 4 yeux</label>
-              <p class="mb-0 small">{{ selectedControl.conformite4Yeux ? 'Oui' : 'Non' }}</p>
+              <label class="form-label text-muted small mb-0">{{ 'CONTROLS.FOUR_EYES' | translate }}</label>
+              <p class="mb-0 small">{{ selectedControl.conformite4Yeux ? ('COMMON.YES' | translate) : ('COMMON.NO' | translate) }}</p>
             </div>
           </div>
           <div class="mt-2" *ngIf="selectedControl.efficacy">
-            <label class="form-label text-muted small mb-1">Efficacy (calculé)</label><br>
+            <label class="form-label text-muted small mb-1">{{ 'CONTROLS.EFFICACY_COMPUTED' | translate }}</label><br>
             <span class="status-badge" [ngClass]="getEfficacyClass(selectedControl.efficacy)">
               {{ selectedControl.efficacy }}
             </span>
@@ -269,11 +269,11 @@
 
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showDetailModal = false">Fermer</button>
+        <button type="button" class="btn btn-secondary" (click)="showDetailModal = false">{{ 'COMMON.CLOSE' | translate }}</button>
         <button *ngIf="selectedControl?.status === 'IMPLEMENTED'"
           type="button" class="btn btn-outline-success"
           (click)="showDetailModal = false; validateControl(selectedControl!.id)">
-          <i class="bi bi-patch-check me-1"></i>Valider
+          <i class="bi bi-patch-check me-1"></i>{{ 'COMMON.VALIDATE' | translate }}
         </button>
       </div>
     </div>
@@ -281,14 +281,14 @@
 </div>
 <div class="modal-backdrop fade show" *ngIf="showDetailModal"></div>
 
-<!-- ── Modal Créer ──────────────────────────────────── -->
+<!-- ── Modal Create ──────────────────────────────────── -->
 <div class="modal fade" [class.show]="showCreateModal"
      [style.display]="showCreateModal ? 'block' : 'none'" *ngIf="showCreateModal">
   <div class="modal-dialog modal-lg modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">
-          <i class="bi bi-shield-check me-2"></i>Nouveau Contrôle
+          <i class="bi bi-shield-check me-2"></i>{{ 'CONTROLS.NEW_CONTROL' | translate }}
         </h5>
         <button type="button" class="btn-close" (click)="showCreateModal = false"></button>
       </div>
@@ -296,51 +296,51 @@
         <form [formGroup]="createForm">
           <div class="row mb-3">
             <div class="col-md-8">
-              <label class="form-label">Titre *</label>
+              <label class="form-label">{{ 'COMMON.TITLE' | translate }} *</label>
               <input type="text" class="form-control" formControlName="title"
-                placeholder="Titre du contrôle">
+                [placeholder]="'CONTROLS.TITLE_PLACEHOLDER' | translate">
             </div>
             <div class="col-md-4">
-              <label class="form-label">Référence ISO</label>
+              <label class="form-label">{{ 'CONTROLS.ISO_REFERENCE' | translate }}</label>
               <input type="text" class="form-control" formControlName="isoReference"
                 placeholder="Ex: ISO 27001 A.8.1">
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-label">Description</label>
+            <label class="form-label">{{ 'COMMON.DESCRIPTION' | translate }}</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
           <div class="mb-3">
-            <label class="form-label">Catégorie</label>
+            <label class="form-label">{{ 'COMMON.CATEGORY' | translate }}</label>
             <select class="form-select" formControlName="categoryId">
-              <option value="">-- Sélectionner --</option>
+              <option value="">{{ 'COMMON.SELECT' | translate }}</option>
               <option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</option>
             </select>
           </div>
 
-          <!-- Caractéristiques (calcul efficacy) -->
+          <!-- Characteristics (efficacy calculation) -->
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label">Formalisme</label>
+              <label class="form-label">{{ 'CONTROLS.FORMALISM' | translate }}</label>
               <select class="form-select" formControlName="formalism">
-                <option value="">-- Sélectionner --</option>
-                <option value="FORMAL">Oui</option>
-                <option value="NON_FORMAL">Non</option>
+                <option value="">{{ 'COMMON.SELECT' | translate }}</option>
+                <option value="FORMAL">{{ 'COMMON.YES' | translate }}</option>
+                <option value="NON_FORMAL">{{ 'COMMON.NO' | translate }}</option>
               </select>
             </div>
             <div class="col-md-4">
-              <label class="form-label">Nature</label>
+              <label class="form-label">{{ 'CONTROLS.NATURE' | translate }}</label>
               <select class="form-select" formControlName="nature">
-                <option value="">-- Sélectionner --</option>
+                <option value="">{{ 'COMMON.SELECT' | translate }}</option>
                 <option value="PREVENTIF">PREVENTIF</option>
                 <option value="DETECTIF">DETECTIF</option>
                 <option value="CORRECTIF">CORRECTIF</option>
               </select>
             </div>
             <div class="col-md-4">
-              <label class="form-label">Timing</label>
+              <label class="form-label">{{ 'CONTROLS.TIMING' | translate }}</label>
               <select class="form-select" formControlName="timing">
-                <option value="">-- Sélectionner --</option>
+                <option value="">{{ 'COMMON.SELECT' | translate }}</option>
                 <option value="AUTOMATIQUE">AUTOMATIQUE</option>
                 <option value="SEMI_AUTOMATIQUE">SEMI_AUTOMATIQUE</option>
                 <option value="MANUEL">MANUEL</option>
@@ -348,9 +348,9 @@
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-label">Performance</label>
+            <label class="form-label">{{ 'CONTROLS.PERFORMANCE' | translate }}</label>
             <select class="form-select" formControlName="performance">
-              <option value="">-- Sélectionner --</option>
+              <option value="">{{ 'COMMON.SELECT' | translate }}</option>
               <option value="PERFORMANT">PERFORMANT</option>
               <option value="MOYENNEMENT_PERFORMANT">MOYENNEMENT_PERFORMANT</option>
               <option value="NON_PERFORMANT">NON_PERFORMANT</option>
@@ -358,17 +358,17 @@
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Traçabilité</label>
+              <label class="form-label">{{ 'CONTROLS.TRACEABILITY' | translate }}</label>
               <select class="form-select" formControlName="tracabilite">
-                <option [ngValue]="true">Oui</option>
-                <option [ngValue]="false">Non</option>
+                <option [ngValue]="true">{{ 'COMMON.YES' | translate }}</option>
+                <option [ngValue]="false">{{ 'COMMON.NO' | translate }}</option>
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label">Conformité 4 yeux</label>
+              <label class="form-label">{{ 'CONTROLS.FOUR_EYES' | translate }}</label>
               <select class="form-select" formControlName="conformite4Yeux">
-                <option [ngValue]="true">Oui</option>
-                <option [ngValue]="false">Non</option>
+                <option [ngValue]="true">{{ 'COMMON.YES' | translate }}</option>
+                <option [ngValue]="false">{{ 'COMMON.NO' | translate }}</option>
               </select>
             </div>
           </div>
@@ -377,53 +377,53 @@
 
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Responsable (owner)</label>
+              <label class="form-label">{{ 'CONTROLS.OWNER' | translate }}</label>
               <select class="form-select" formControlName="ownerId">
-                <option value="">-- Aucun --</option>
+                <option value="">{{ 'CONTROLS.NONE' | translate }}</option>
                 <option *ngFor="let u of users" [value]="u.id">{{ u.firstname }} {{ u.lastname }}</option>
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label">Périmètre (scope)</label>
+              <label class="form-label">{{ 'CONTROLS.SCOPE' | translate }}</label>
               <input type="text" class="form-control" formControlName="scope"
-                placeholder="Ex: Serveurs DMZ, réseau interne...">
+                [placeholder]="'CONTROLS.SCOPE_PLACEHOLDER' | translate">
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-label">Actif lié</label>
+            <label class="form-label">{{ 'CONTROLS.LINKED_ASSET' | translate }}</label>
             <select class="form-select" formControlName="assetId">
-              <option value="">-- Sélectionner --</option>
+              <option value="">{{ 'COMMON.SELECT' | translate }}</option>
               <option *ngFor="let a of assets" [value]="a.id">{{ a.name }}</option>
             </select>
           </div>
           <div class="mb-3">
-            <label class="form-label">Scénarios liés</label>
+            <label class="form-label">{{ 'CONTROLS.LINKED_SCENARIOS' | translate }}</label>
             <select class="form-select" multiple formControlName="scenarioIds" size="5">
               <option *ngFor="let s of scenarios" [value]="s.id">{{ s.name }}</option>
             </select>
-            <div class="form-text">Ctrl+clic pour sélection multiple</div>
+            <div class="form-text">{{ 'CONTROLS.MULTI_SELECT_HINT' | translate }}</div>
           </div>
           <div class="mb-3">
-            <label class="form-label">Prochaine révision</label>
+            <label class="form-label">{{ 'CONTROLS.NEXT_REVIEW' | translate }}</label>
             <input type="date" class="form-control" formControlName="nextReviewDate">
           </div>
           <div class="mb-3">
-            <label class="form-label">Notes d'implémentation</label>
+            <label class="form-label">{{ 'CONTROLS.IMPLEMENTATION_NOTES' | translate }}</label>
             <textarea class="form-control" formControlName="implementationNotes" rows="2"></textarea>
           </div>
           <div class="mb-3">
-            <label class="form-label">URL de preuve</label>
+            <label class="form-label">{{ 'CONTROLS.EVIDENCE_URL' | translate }}</label>
             <input type="url" class="form-control" formControlName="evidenceUrl"
               placeholder="https://...">
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showCreateModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showCreateModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-primary" (click)="submitCreate()"
           [disabled]="createForm.invalid || loading">
           <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
-          Créer
+          {{ 'COMMON.CREATE' | translate }}
         </button>
       </div>
     </div>
@@ -431,14 +431,14 @@
 </div>
 <div class="modal-backdrop fade show" *ngIf="showCreateModal"></div>
 
-<!-- ── Modal Éditer ──────────────────────────────────── -->
+<!-- ── Modal Edit ──────────────────────────────────── -->
 <div class="modal fade" [class.show]="showEditModal"
      [style.display]="showEditModal ? 'block' : 'none'" *ngIf="showEditModal">
   <div class="modal-dialog modal-lg modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">
-          <i class="bi bi-pencil me-2"></i>Modifier — {{ selectedControl?.title }}
+          <i class="bi bi-pencil me-2"></i>{{ 'COMMON.EDIT' | translate }} — {{ selectedControl?.title }}
         </h5>
         <button type="button" class="btn-close" (click)="showEditModal = false"></button>
       </div>
@@ -446,49 +446,49 @@
         <form [formGroup]="editForm">
           <div class="row mb-3">
             <div class="col-md-8">
-              <label class="form-label">Titre</label>
+              <label class="form-label">{{ 'COMMON.TITLE' | translate }}</label>
               <input type="text" class="form-control" formControlName="title">
             </div>
             <div class="col-md-4">
-              <label class="form-label">Référence ISO</label>
+              <label class="form-label">{{ 'CONTROLS.ISO_REFERENCE' | translate }}</label>
               <input type="text" class="form-control" formControlName="isoReference">
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-label">Description</label>
+            <label class="form-label">{{ 'COMMON.DESCRIPTION' | translate }}</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
           <div class="mb-3">
-            <label class="form-label">Catégorie</label>
+            <label class="form-label">{{ 'COMMON.CATEGORY' | translate }}</label>
             <select class="form-select" formControlName="categoryId">
-              <option value="">-- Sélectionner --</option>
+              <option value="">{{ 'COMMON.SELECT' | translate }}</option>
               <option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</option>
             </select>
           </div>
 
-          <!-- Caractéristiques (calcul efficacy) -->
+          <!-- Characteristics (efficacy calculation) -->
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label">Formalisme</label>
+              <label class="form-label">{{ 'CONTROLS.FORMALISM' | translate }}</label>
               <select class="form-select" formControlName="formalism">
-                <option value="">-- Sélectionner --</option>
-                <option value="FORMAL">Oui</option>
-                <option value="NON_FORMAL">Non</option>
+                <option value="">{{ 'COMMON.SELECT' | translate }}</option>
+                <option value="FORMAL">{{ 'COMMON.YES' | translate }}</option>
+                <option value="NON_FORMAL">{{ 'COMMON.NO' | translate }}</option>
               </select>
             </div>
             <div class="col-md-4">
-              <label class="form-label">Nature</label>
+              <label class="form-label">{{ 'CONTROLS.NATURE' | translate }}</label>
               <select class="form-select" formControlName="nature">
-                <option value="">-- Sélectionner --</option>
+                <option value="">{{ 'COMMON.SELECT' | translate }}</option>
                 <option value="PREVENTIF">PREVENTIF</option>
                 <option value="DETECTIF">DETECTIF</option>
                 <option value="CORRECTIF">CORRECTIF</option>
               </select>
             </div>
             <div class="col-md-4">
-              <label class="form-label">Timing</label>
+              <label class="form-label">{{ 'CONTROLS.TIMING' | translate }}</label>
               <select class="form-select" formControlName="timing">
-                <option value="">-- Sélectionner --</option>
+                <option value="">{{ 'COMMON.SELECT' | translate }}</option>
                 <option value="AUTOMATIQUE">AUTOMATIQUE</option>
                 <option value="SEMI_AUTOMATIQUE">SEMI_AUTOMATIQUE</option>
                 <option value="MANUEL">MANUEL</option>
@@ -496,9 +496,9 @@
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-label">Performance</label>
+            <label class="form-label">{{ 'CONTROLS.PERFORMANCE' | translate }}</label>
             <select class="form-select" formControlName="performance">
-              <option value="">-- Sélectionner --</option>
+              <option value="">{{ 'COMMON.SELECT' | translate }}</option>
               <option value="PERFORMANT">PERFORMANT</option>
               <option value="MOYENNEMENT_PERFORMANT">MOYENNEMENT_PERFORMANT</option>
               <option value="NON_PERFORMANT">NON_PERFORMANT</option>
@@ -506,17 +506,17 @@
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Traçabilité</label>
+              <label class="form-label">{{ 'CONTROLS.TRACEABILITY' | translate }}</label>
               <select class="form-select" formControlName="tracabilite">
-                <option [ngValue]="true">Oui</option>
-                <option [ngValue]="false">Non</option>
+                <option [ngValue]="true">{{ 'COMMON.YES' | translate }}</option>
+                <option [ngValue]="false">{{ 'COMMON.NO' | translate }}</option>
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label">Conformité 4 yeux</label>
+              <label class="form-label">{{ 'CONTROLS.FOUR_EYES' | translate }}</label>
               <select class="form-select" formControlName="conformite4Yeux">
-                <option [ngValue]="true">Oui</option>
-                <option [ngValue]="false">Non</option>
+                <option [ngValue]="true">{{ 'COMMON.YES' | translate }}</option>
+                <option [ngValue]="false">{{ 'COMMON.NO' | translate }}</option>
               </select>
             </div>
           </div>
@@ -525,43 +525,43 @@
 
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Responsable (owner)</label>
+              <label class="form-label">{{ 'CONTROLS.OWNER' | translate }}</label>
               <select class="form-select" formControlName="ownerId">
-                <option value="">-- Aucun --</option>
+                <option value="">{{ 'CONTROLS.NONE' | translate }}</option>
                 <option *ngFor="let u of users" [value]="u.id">{{ u.firstname }} {{ u.lastname }}</option>
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label">Périmètre (scope)</label>
+              <label class="form-label">{{ 'CONTROLS.SCOPE' | translate }}</label>
               <input type="text" class="form-control" formControlName="scope">
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-label">Scénarios liés</label>
+            <label class="form-label">{{ 'CONTROLS.LINKED_SCENARIOS' | translate }}</label>
             <select class="form-select" multiple formControlName="scenarioIds" size="5">
               <option *ngFor="let s of scenarios" [value]="s.id">{{ s.name }}</option>
             </select>
-            <div class="form-text">Ctrl+clic pour sélection multiple</div>
+            <div class="form-text">{{ 'CONTROLS.MULTI_SELECT_HINT' | translate }}</div>
           </div>
           <div class="mb-3">
-            <label class="form-label">Prochaine révision</label>
+            <label class="form-label">{{ 'CONTROLS.NEXT_REVIEW' | translate }}</label>
             <input type="date" class="form-control" formControlName="nextReviewDate">
           </div>
           <div class="mb-3">
-            <label class="form-label">Notes d'implémentation</label>
+            <label class="form-label">{{ 'CONTROLS.IMPLEMENTATION_NOTES' | translate }}</label>
             <textarea class="form-control" formControlName="implementationNotes" rows="2"></textarea>
           </div>
           <div class="mb-3">
-            <label class="form-label">URL de preuve</label>
+            <label class="form-label">{{ 'CONTROLS.EVIDENCE_URL' | translate }}</label>
             <input type="url" class="form-control" formControlName="evidenceUrl">
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showEditModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showEditModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-warning" (click)="submitEdit()" [disabled]="loading">
           <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
-          Modifier
+          {{ 'COMMON.EDIT' | translate }}
         </button>
       </div>
     </div>
@@ -569,50 +569,50 @@
 </div>
 <div class="modal-backdrop fade show" *ngIf="showEditModal"></div>
 
-<!-- ── Modal Réviser ──────────────────────────────────── -->
+<!-- ── Modal Review ──────────────────────────────────── -->
 <div class="modal fade" [class.show]="showReviewModal"
      [style.display]="showReviewModal ? 'block' : 'none'" *ngIf="showReviewModal">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">
-          <i class="bi bi-clipboard-check me-2"></i>Réviser — {{ selectedControl?.title }}
+          <i class="bi bi-clipboard-check me-2"></i>{{ 'CONTROLS.REVIEW' | translate }} — {{ selectedControl?.title }}
         </h5>
         <button type="button" class="btn-close" (click)="showReviewModal = false"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="reviewForm">
           <div class="mb-3">
-            <label class="form-label">Efficacité *</label>
+            <label class="form-label">{{ 'CONTROLS.EFFECTIVENESS' | translate }} *</label>
             <select class="form-select" formControlName="effectiveness">
               <option *ngFor="let e of effectivenessOptions" [value]="e">{{ e }}</option>
             </select>
           </div>
           <div class="mb-3">
-            <label class="form-label">Nouveau statut *</label>
+            <label class="form-label">{{ 'CONTROLS.NEW_STATUS' | translate }} *</label>
             <select class="form-select" formControlName="status">
               <option *ngFor="let s of statusOptions" [value]="s">{{ s }}</option>
             </select>
           </div>
           <div class="mb-3">
-            <label class="form-label">Prochaine révision</label>
+            <label class="form-label">{{ 'CONTROLS.NEXT_REVIEW' | translate }}</label>
             <input type="date" class="form-control" formControlName="nextReviewDate">
           </div>
           <div class="mb-3">
-            <label class="form-label">Notes d'implémentation</label>
+            <label class="form-label">{{ 'CONTROLS.IMPLEMENTATION_NOTES' | translate }}</label>
             <textarea class="form-control" formControlName="implementationNotes" rows="2"></textarea>
           </div>
           <div class="mb-3">
-            <label class="form-label">URL de preuve</label>
+            <label class="form-label">{{ 'CONTROLS.EVIDENCE_URL' | translate }}</label>
             <input type="url" class="form-control" formControlName="evidenceUrl">
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showReviewModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showReviewModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-info" (click)="submitReview()" [disabled]="loading">
           <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
-          Valider la révision
+          {{ 'CONTROLS.VALIDATE_REVIEW' | translate }}
         </button>
       </div>
     </div>
@@ -620,27 +620,27 @@
 </div>
 <div class="modal-backdrop fade show" *ngIf="showReviewModal"></div>
 
-<!-- ── Modal Historique ──────────────────────────────────── -->
+<!-- ── Modal History ──────────────────────────────────── -->
 <div class="modal fade" [class.show]="showHistoryModal"
      [style.display]="showHistoryModal ? 'block' : 'none'" *ngIf="showHistoryModal">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">
-          <i class="bi bi-clock-history me-2"></i>Historique — {{ selectedControl?.title }}
+          <i class="bi bi-clock-history me-2"></i>{{ 'COMMON.HISTORY' | translate }} — {{ selectedControl?.title }}
         </h5>
         <button type="button" class="btn-close" (click)="showHistoryModal = false"></button>
       </div>
       <div class="modal-body">
         <div *ngIf="history.length === 0" class="text-center text-muted py-4">
           <i class="bi bi-inbox fs-3 d-block mb-2"></i>
-          Aucun historique disponible
+          {{ 'COMMON.NO_HISTORY' | translate }}
         </div>
         <table *ngIf="history.length > 0" class="table table-sm">
           <thead>
             <tr>
-              <th>Date</th>
-              <th>Résumé</th>
+              <th>{{ 'COMMON.DATE' | translate }}</th>
+              <th>{{ 'COMMON.SUMMARY' | translate }}</th>
             </tr>
           </thead>
           <tbody>
@@ -652,7 +652,7 @@
         </table>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showHistoryModal = false">Fermer</button>
+        <button type="button" class="btn btn-secondary" (click)="showHistoryModal = false">{{ 'COMMON.CLOSE' | translate }}</button>
       </div>
     </div>
   </div>

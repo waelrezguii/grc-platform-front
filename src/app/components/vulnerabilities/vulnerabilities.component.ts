@@ -3,6 +3,8 @@ import { HttpClient } from '@angular/common/http';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { VulnerabilityService } from '../../core/services/vulnerability.service';
 import { AssetService } from '../../core/services/asset.service';
+import { ArchiveRulesService } from '../../core/services/archive-rules.service';
+import { AuthService } from '../../core/services/auth.service';
 import { Vulnerability } from '../../core/models/vulnerability.model';
 import { Asset } from '../../core/models/asset.model';
 
@@ -37,9 +39,13 @@ export class VulnerabilitiesComponent implements OnInit {
   sources = ['MANUAL', 'CVE', 'SCAN'];
   statuses = ['OPEN', 'IN_TREATMENT', 'RESOLVED', 'ACCEPTED'];
 
+  get isSuperAdmin(): boolean { return this.authService.isSuperAdmin(); }
+
   constructor(
     private vulnService: VulnerabilityService,
     private assetService: AssetService,
+    private archiveRulesService: ArchiveRulesService,
+    public authService: AuthService,
     private fb: FormBuilder,
     private http: HttpClient
   ) {}
@@ -200,6 +206,22 @@ export class VulnerabilitiesComponent implements OnInit {
         setTimeout(() => this.successMessage = '', 3000);
       },
       error: () => this.error = 'Erreur suppression.'
+    });
+  }
+
+  unarchiveVuln(id: string): void {
+    if (!confirm('Restaurer cette vulnérabilité depuis les archives ?')) return;
+    this.archiveRulesService.unarchive({ entityType: 'VULNERABILITY', entityId: id }).subscribe({
+      next: () => {
+        this.successMessage = 'Vulnérabilité désarchivée.';
+        this.loadVulnerabilities();
+        setTimeout(() => this.successMessage = '', 3000);
+      },
+      error: (err) => {
+        if (err.status === 400) this.error = 'Enregistrement non archivé.';
+        else if (err.status === 404) this.error = 'Enregistrement introuvable.';
+        else this.error = 'Erreur lors du désarchivage.';
+      }
     });
   }
 

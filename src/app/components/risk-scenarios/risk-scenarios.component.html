@@ -3,19 +3,19 @@
   <!-- Header -->
   <div class="page-header d-flex justify-content-between align-items-center mb-4">
     <div>
-      <h2 class="mb-0">Scénarios de Risque</h2>
+      <h2 class="mb-0">{{ 'RISK_SCENARIOS.TITLE' | translate }}</h2>
       <p class="text-muted mb-0">
-        {{ totalElements }} scénario(s)
-        <span *ngIf="showArchived" class="badge bg-secondary ms-1">Archivés</span>
+        {{ totalElements }} {{ 'RISK_SCENARIOS.SCENARIO_COUNT' | translate }}
+        <span *ngIf="showArchived" class="badge bg-secondary ms-1">{{ 'RISK_SCENARIOS.ARCHIVED_BADGE' | translate }}</span>
       </p>
     </div>
     <div class="d-flex gap-2">
       <button class="btn" [ngClass]="showArchived ? 'btn-secondary' : 'btn-outline-secondary'"
-        (click)="toggleArchived()" title="Afficher/masquer les archives">
-        <i class="bi bi-archive me-1"></i>{{ showArchived ? 'Masquer archivés' : 'Voir archivés' }}
+        (click)="toggleArchived()" [title]="'RISK_SCENARIOS.TOGGLE_ARCHIVE_TITLE' | translate">
+        <i class="bi bi-archive me-1"></i>{{ showArchived ? ('RISK_SCENARIOS.HIDE_ARCHIVED' | translate) : ('RISK_SCENARIOS.SHOW_ARCHIVED' | translate) }}
       </button>
       <button class="btn btn-primary" (click)="openCreate()">
-        <i class="bi bi-plus-circle me-2"></i>Nouveau scénario
+        <i class="bi bi-plus-circle me-2"></i>{{ 'RISK_SCENARIOS.NEW_SCENARIO' | translate }}
       </button>
     </div>
   </div>
@@ -40,20 +40,20 @@
       <table class="table table-hover mb-0">
         <thead>
           <tr>
-            <th>Nom</th>
-            <th>Score Brut</th>
-            <th>Score Résiduel</th>
-            <th>Priorité</th>
-            <th>Statut</th>
-            <th>Prochaine revue</th>
-            <th>Actions</th>
+            <th>{{ 'COMMON.NAME' | translate }}</th>
+            <th>{{ 'RISK_SCENARIOS.RAW_SCORE' | translate }}</th>
+            <th>{{ 'RISK_SCENARIOS.RESIDUAL_SCORE' | translate }}</th>
+            <th>{{ 'RISK_SCENARIOS.PRIORITY' | translate }}</th>
+            <th>{{ 'COMMON.STATUS' | translate }}</th>
+            <th>{{ 'RISK_SCENARIOS.NEXT_REVIEW' | translate }}</th>
+            <th>{{ 'COMMON.ACTIONS' | translate }}</th>
           </tr>
         </thead>
         <tbody>
           <tr *ngFor="let scenario of scenarios" [class.opacity-50]="scenario.archived">
             <td class="fw-medium">
               {{ scenario.name }}
-              <span *ngIf="scenario.archived" class="badge bg-secondary ms-1">Archivé</span>
+              <span *ngIf="scenario.archived" class="badge bg-secondary ms-1">{{ 'RISK_SCENARIOS.ARCHIVED_BADGE' | translate }}</span>
             </td>
             <td>
               <span class="risk-badge" [ngClass]="getRiskScoreClass(scenario.rawRiskScore)">
@@ -90,39 +90,45 @@
             <td>
               <div class="d-flex gap-1" *ngIf="!scenario.archived">
                 <button class="btn btn-sm btn-outline-secondary" (click)="openIncidents(scenario)"
-                  title="Incidents">
+                  [title]="'COMMON.INCIDENTS' | translate">
                   <i class="bi bi-exclamation-circle"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-secondary" (click)="openHistory(scenario)"
-                  title="Historique">
+                  [title]="'COMMON.HISTORY' | translate">
                   <i class="bi bi-clock-history"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-info" (click)="submitScenario(scenario.id)"
-                  title="Soumettre" *ngIf="scenario.status === 'DRAFT'">
+                  [title]="'COMMON.SUBMIT' | translate" *ngIf="scenario.status === 'DRAFT'">
                   <i class="bi bi-send"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-success" (click)="validateScenario(scenario.id)"
-                  title="Valider" *ngIf="scenario.status === 'UNDER_REVIEW'">
+                  [title]="'COMMON.VALIDATE' | translate" *ngIf="scenario.status === 'UNDER_REVIEW'">
                   <i class="bi bi-check-lg"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-warning" (click)="openReview(scenario)"
-                  title="Revue" *ngIf="scenario.status === 'VALIDATED'">
+                  [title]="'RISK_SCENARIOS.REVIEW' | translate" *ngIf="scenario.status === 'VALIDATED'">
                   <i class="bi bi-arrow-repeat"></i>
                 </button>
-                <button class="btn btn-sm btn-outline-warning" (click)="openEdit(scenario)" title="Modifier">
+                <button class="btn btn-sm btn-outline-warning" (click)="openEdit(scenario)" [title]="'COMMON.EDIT' | translate">
                   <i class="bi bi-pencil"></i>
                 </button>
-                <button class="btn btn-sm btn-outline-danger" (click)="deleteScenario(scenario.id)" title="Supprimer">
+                <button class="btn btn-sm btn-outline-danger" (click)="deleteScenario(scenario.id)" [title]="'COMMON.DELETE' | translate">
                   <i class="bi bi-trash"></i>
                 </button>
               </div>
-              <span *ngIf="scenario.archived" class="text-muted small">Lecture seule</span>
+              <div *ngIf="scenario.archived" class="d-flex gap-1 align-items-center">
+                <span class="text-muted small">{{ 'RISK_SCENARIOS.READ_ONLY' | translate }}</span>
+                <button *ngIf="isSuperAdmin" class="btn btn-sm btn-outline-success"
+                  (click)="unarchiveScenario(scenario.id)" [title]="'RISK_SCENARIOS.UNARCHIVE' | translate">
+                  <i class="bi bi-archive"></i>
+                </button>
+              </div>
             </td>
           </tr>
           <tr *ngIf="scenarios.length === 0">
             <td colspan="7" class="text-center text-muted py-4">
               <i class="bi bi-inbox fs-3 d-block mb-2"></i>
-              Aucun scénario trouvé
+              {{ 'RISK_SCENARIOS.NO_SCENARIOS' | translate }}
             </td>
           </tr>
         </tbody>
@@ -139,100 +145,96 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">
-          <i class="bi bi-clipboard-data me-2"></i>Nouveau Scénario de Risque
+          <i class="bi bi-clipboard-data me-2"></i>{{ 'RISK_SCENARIOS.NEW_SCENARIO_MODAL_TITLE' | translate }}
         </h5>
         <button type="button" class="btn-close" (click)="showCreateModal = false"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="createForm">
           <div class="mb-3">
-            <label class="form-label">Nom *</label>
-            <input type="text" class="form-control" formControlName="name" placeholder="Nom du scénario">
+            <label class="form-label">{{ 'COMMON.NAME' | translate }} *</label>
+            <input type="text" class="form-control" formControlName="name" [placeholder]="'RISK_SCENARIOS.NAME_PLACEHOLDER' | translate">
           </div>
           <div class="mb-3">
-            <label class="form-label">Description</label>
+            <label class="form-label">{{ 'COMMON.DESCRIPTION' | translate }}</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label">Actif *</label>
+              <label class="form-label">{{ 'RISK_SCENARIOS.ASSET' | translate }} *</label>
               <select class="form-select" formControlName="assetId">
-                <option value="">-- Sélectionner --</option>
+                <option value="">{{ 'COMMON.SELECT_PLACEHOLDER' | translate }}</option>
                 <option *ngFor="let a of assets" [value]="a.id">{{ a.name }}</option>
               </select>
             </div>
             <div class="col-md-4">
-              <label class="form-label">Menace *</label>
+              <label class="form-label">{{ 'RISK_SCENARIOS.THREAT' | translate }} *</label>
               <select class="form-select" formControlName="threatId">
-                <option value="">-- Sélectionner --</option>
+                <option value="">{{ 'COMMON.SELECT_PLACEHOLDER' | translate }}</option>
                 <option *ngFor="let t of threats" [value]="t.id">{{ t.name }}</option>
               </select>
             </div>
             <div class="col-md-4">
-              <label class="form-label">Vulnérabilité *</label>
+              <label class="form-label">{{ 'RISK_SCENARIOS.VULNERABILITY' | translate }} *</label>
               <select class="form-select" formControlName="vulnerabilityId">
-                <option value="">-- Sélectionner --</option>
+                <option value="">{{ 'COMMON.SELECT_PLACEHOLDER' | translate }}</option>
                 <option *ngFor="let v of vulnerabilities" [value]="v.id">{{ v.title }}</option>
               </select>
             </div>
           </div>
 
           <div class="score-section mb-3">
-            <h6 class="section-title">Risque Brut</h6>
+            <h6 class="section-title">{{ 'RISK_SCENARIOS.RAW_RISK' | translate }}</h6>
             <div class="row">
               <div class="col-md-6">
-                <label class="form-label">Probabilité (1-5) *</label>
+                <label class="form-label">{{ 'RISK_SCENARIOS.LIKELIHOOD' | translate }} (1-5) *</label>
                 <input type="number" class="form-control" formControlName="likelihood" min="1" max="5">
               </div>
               <div class="col-md-6">
-                <label class="form-label">Impact (1-5) *</label>
+                <label class="form-label">{{ 'RISK_SCENARIOS.IMPACT' | translate }} (1-5) *</label>
                 <input type="number" class="form-control" formControlName="impact" min="1" max="5">
               </div>
             </div>
           </div>
 
           <div class="score-section mb-3">
-            <h6 class="section-title">Risque Résiduel</h6>
-            <div class="row">
-              <div class="col-md-6">
-                <label class="form-label">Probabilité résiduelle (1-5) *</label>
-                <input type="number" class="form-control" formControlName="residualLikelihood" min="1" max="5">
-              </div>
-              <div class="col-md-6">
-                <label class="form-label">Impact résiduel (1-5) *</label>
-                <input type="number" class="form-control" formControlName="residualImpact" min="1" max="5">
-              </div>
+            <h6 class="section-title">{{ 'RISK_SCENARIOS.CONTROL_EVALUATION' | translate }}</h6>
+            <div class="mb-0">
+              <label class="form-label">{{ 'RISK_SCENARIOS.CONTROL_EFFECTIVENESS' | translate }} *</label>
+              <select class="form-select" formControlName="controlEvaluation">
+                <option *ngFor="let c of controlEvaluations" [value]="c.value">{{ c.label }}</option>
+              </select>
             </div>
           </div>
 
           <div class="score-section mb-3">
-            <h6 class="section-title">Qualification</h6>
+            <h6 class="section-title">{{ 'RISK_SCENARIOS.QUALIFICATION' | translate }}</h6>
             <div class="mb-3">
-              <label class="form-label">Justification de l'impact</label>
+              <label class="form-label">{{ 'RISK_SCENARIOS.IMPACT_JUSTIFICATION' | translate }}</label>
               <textarea class="form-control" formControlName="impactJustification" rows="2"
-                placeholder="Décrire les impacts potentiels sur l'organisation..."></textarea>
+                [placeholder]="'RISK_SCENARIOS.IMPACT_JUSTIFICATION_PLACEHOLDER' | translate"></textarea>
             </div>
             <div class="mb-3">
-              <label class="form-label">Exposition réglementaire</label>
+              <label class="form-label">{{ 'RISK_SCENARIOS.REGULATORY_EXPOSURE' | translate }}</label>
               <select class="form-select" formControlName="regulatoryExposure">
-                <option [ngValue]="null">-- Sélectionner --</option>
+                <option [ngValue]="null">{{ 'COMMON.SELECT_PLACEHOLDER' | translate }}</option>
                 <option *ngFor="let r of regulatoryExposures" [value]="r.value">{{ r.label }}</option>
               </select>
             </div>
             <div class="mb-0">
-              <label class="form-label">Leçons apprises</label>
+              <label class="form-label">{{ 'RISK_SCENARIOS.LESSONS_LEARNED' | translate }}</label>
               <textarea class="form-control" formControlName="lessonsLearned" rows="2"
-                placeholder="Retours d'expérience sur des incidents similaires..."></textarea>
+                [placeholder]="'RISK_SCENARIOS.LESSONS_LEARNED_PLACEHOLDER' | translate"></textarea>
             </div>
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showCreateModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showCreateModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-primary" (click)="submitCreate()"
           [disabled]="createForm.invalid || loading">
           <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
-          Créer
+          {{ 'COMMON.CREATE' | translate }}
         </button>
       </div>
     </div>
@@ -247,71 +249,68 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">
-          <i class="bi bi-pencil me-2"></i>Modifier — {{ selectedScenario?.name }}
+          <i class="bi bi-pencil me-2"></i>{{ 'COMMON.EDIT' | translate }} — {{ selectedScenario?.name }}
         </h5>
         <button type="button" class="btn-close" (click)="showEditModal = false"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="editForm">
           <div class="mb-3">
-            <label class="form-label">Nom</label>
+            <label class="form-label">{{ 'COMMON.NAME' | translate }}</label>
             <input type="text" class="form-control" formControlName="name">
           </div>
           <div class="mb-3">
-            <label class="form-label">Description</label>
+            <label class="form-label">{{ 'COMMON.DESCRIPTION' | translate }}</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
           <div class="score-section mb-3">
-            <h6 class="section-title">Risque Brut</h6>
+            <h6 class="section-title">{{ 'RISK_SCENARIOS.RAW_RISK' | translate }}</h6>
             <div class="row">
               <div class="col-md-6">
-                <label class="form-label">Probabilité (1-5)</label>
+                <label class="form-label">{{ 'RISK_SCENARIOS.LIKELIHOOD' | translate }} (1-5)</label>
                 <input type="number" class="form-control" formControlName="likelihood" min="1" max="5">
               </div>
               <div class="col-md-6">
-                <label class="form-label">Impact (1-5)</label>
+                <label class="form-label">{{ 'RISK_SCENARIOS.IMPACT' | translate }} (1-5)</label>
                 <input type="number" class="form-control" formControlName="impact" min="1" max="5">
               </div>
             </div>
           </div>
           <div class="score-section mb-3">
-            <h6 class="section-title">Risque Résiduel</h6>
-            <div class="row">
-              <div class="col-md-6">
-                <label class="form-label">Probabilité résiduelle (1-5)</label>
-                <input type="number" class="form-control" formControlName="residualLikelihood" min="1" max="5">
-              </div>
-              <div class="col-md-6">
-                <label class="form-label">Impact résiduel (1-5)</label>
-                <input type="number" class="form-control" formControlName="residualImpact" min="1" max="5">
-              </div>
+            <h6 class="section-title">{{ 'RISK_SCENARIOS.CONTROL_EVALUATION' | translate }}</h6>
+            <div class="mb-0">
+              <label class="form-label">{{ 'RISK_SCENARIOS.CONTROL_EFFECTIVENESS' | translate }}</label>
+              <select class="form-select" formControlName="controlEvaluation">
+                <option [ngValue]="null">{{ 'RISK_SCENARIOS.UNCHANGED' | translate }}</option>
+                <option *ngFor="let c of controlEvaluations" [value]="c.value">{{ c.label }}</option>
+              </select>
             </div>
           </div>
           <div class="score-section mb-0">
-            <h6 class="section-title">Qualification</h6>
+            <h6 class="section-title">{{ 'RISK_SCENARIOS.QUALIFICATION' | translate }}</h6>
             <div class="mb-3">
-              <label class="form-label">Justification de l'impact</label>
+              <label class="form-label">{{ 'RISK_SCENARIOS.IMPACT_JUSTIFICATION' | translate }}</label>
               <textarea class="form-control" formControlName="impactJustification" rows="2"></textarea>
             </div>
             <div class="mb-3">
-              <label class="form-label">Exposition réglementaire</label>
+              <label class="form-label">{{ 'RISK_SCENARIOS.REGULATORY_EXPOSURE' | translate }}</label>
               <select class="form-select" formControlName="regulatoryExposure">
-                <option [ngValue]="null">-- Sélectionner --</option>
+                <option [ngValue]="null">{{ 'COMMON.SELECT_PLACEHOLDER' | translate }}</option>
                 <option *ngFor="let r of regulatoryExposures" [value]="r.value">{{ r.label }}</option>
               </select>
             </div>
             <div class="mb-0">
-              <label class="form-label">Leçons apprises</label>
+              <label class="form-label">{{ 'RISK_SCENARIOS.LESSONS_LEARNED' | translate }}</label>
               <textarea class="form-control" formControlName="lessonsLearned" rows="2"></textarea>
             </div>
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showEditModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showEditModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-warning" (click)="submitEdit()" [disabled]="loading">
           <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
-          Modifier
+          {{ 'COMMON.EDIT' | translate }}
         </button>
       </div>
     </div>
@@ -326,29 +325,29 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">
-          <i class="bi bi-arrow-repeat me-2"></i>Revue — {{ selectedScenario?.name }}
+          <i class="bi bi-arrow-repeat me-2"></i>{{ 'RISK_SCENARIOS.REVIEW' | translate }} — {{ selectedScenario?.name }}
         </h5>
         <button type="button" class="btn-close" (click)="showReviewModal = false"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="reviewForm">
           <div class="mb-3">
-            <label class="form-label">Notes de revue *</label>
+            <label class="form-label">{{ 'RISK_SCENARIOS.REVIEW_NOTES' | translate }} *</label>
             <textarea class="form-control" formControlName="notes" rows="4"
-              placeholder="Observations, conclusions, changements constatés..."></textarea>
+              [placeholder]="'RISK_SCENARIOS.REVIEW_NOTES_PLACEHOLDER' | translate"></textarea>
           </div>
           <div class="mb-3">
-            <label class="form-label">Prochaine revue prévue</label>
+            <label class="form-label">{{ 'RISK_SCENARIOS.NEXT_REVIEW_PLANNED' | translate }}</label>
             <input type="date" class="form-control" formControlName="nextReviewDue">
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showReviewModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showReviewModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-warning" (click)="submitReview()"
           [disabled]="reviewForm.invalid || loading">
           <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
-          <i class="bi bi-check-lg me-1"></i>Enregistrer
+          <i class="bi bi-check-lg me-1"></i>{{ 'COMMON.SAVE' | translate }}
         </button>
       </div>
     </div>
@@ -363,14 +362,14 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">
-          <i class="bi bi-exclamation-circle me-2"></i>Incidents — {{ selectedScenario?.name }}
+          <i class="bi bi-exclamation-circle me-2"></i>{{ 'COMMON.INCIDENTS' | translate }} — {{ selectedScenario?.name }}
         </h5>
         <button type="button" class="btn-close" (click)="showIncidentsModal = false"></button>
       </div>
       <div class="modal-body">
         <div class="d-flex justify-content-end mb-3">
           <button class="btn btn-sm btn-primary" (click)="openCreateIncident()">
-            <i class="bi bi-plus me-1"></i>Nouvel incident
+            <i class="bi bi-plus me-1"></i>{{ 'RISK_SCENARIOS.NEW_INCIDENT' | translate }}
           </button>
         </div>
         <div *ngIf="incidentsLoading" class="text-center py-3">
@@ -378,7 +377,7 @@
         </div>
         <div *ngIf="!incidentsLoading">
           <div *ngIf="incidents.length === 0" class="text-center text-muted py-4">
-            <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucun incident enregistré
+            <i class="bi bi-inbox fs-3 d-block mb-2"></i>{{ 'RISK_SCENARIOS.NO_INCIDENTS' | translate }}
           </div>
           <div *ngFor="let inc of incidents" class="incident-card mb-2">
             <div class="d-flex justify-content-between align-items-start">
@@ -389,7 +388,7 @@
                 </div>
                 <div *ngIf="inc.description" class="text-muted small">{{ inc.description }}</div>
                 <div *ngIf="inc.actualImpact" class="text-muted small">
-                  <strong>Impact réel :</strong> {{ inc.actualImpact }}
+                  <strong>{{ 'RISK_SCENARIOS.ACTUAL_IMPACT' | translate }} :</strong> {{ inc.actualImpact }}
                 </div>
               </div>
               <div class="d-flex align-items-center gap-2">
@@ -406,7 +405,7 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showIncidentsModal = false">Fermer</button>
+        <button type="button" class="btn btn-secondary" (click)="showIncidentsModal = false">{{ 'COMMON.CLOSE' | translate }}</button>
       </div>
     </div>
   </div>
@@ -421,49 +420,49 @@
       <div class="modal-header">
         <h5 class="modal-title">
           <i class="bi bi-exclamation-circle me-2"></i>
-          {{ editingIncident ? 'Modifier l\'incident' : 'Nouvel incident' }}
+          {{ editingIncident ? ('RISK_SCENARIOS.EDIT_INCIDENT' | translate) : ('RISK_SCENARIOS.NEW_INCIDENT' | translate) }}
         </h5>
         <button type="button" class="btn-close" (click)="showIncidentFormModal = false"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="incidentForm">
           <div class="mb-3">
-            <label class="form-label">Titre *</label>
+            <label class="form-label">{{ 'RISK_SCENARIOS.INCIDENT_TITLE' | translate }} *</label>
             <input type="text" class="form-control" formControlName="title">
           </div>
           <div class="mb-3">
-            <label class="form-label">Description</label>
+            <label class="form-label">{{ 'COMMON.DESCRIPTION' | translate }}</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
           <div class="mb-3">
-            <label class="form-label">Sévérité *</label>
+            <label class="form-label">{{ 'RISK_SCENARIOS.SEVERITY' | translate }} *</label>
             <select class="form-select" formControlName="severity">
               <option *ngFor="let s of incidentSeverities" [value]="s">{{ s }}</option>
             </select>
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Date/heure occurrence *</label>
+              <label class="form-label">{{ 'RISK_SCENARIOS.OCCURRED_AT' | translate }} *</label>
               <input type="datetime-local" class="form-control" formControlName="occurredAt">
             </div>
             <div class="col-md-6">
-              <label class="form-label">Date/heure résolution</label>
+              <label class="form-label">{{ 'RISK_SCENARIOS.RESOLVED_AT' | translate }}</label>
               <input type="datetime-local" class="form-control" formControlName="resolvedAt">
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-label">Impact réel</label>
+            <label class="form-label">{{ 'RISK_SCENARIOS.ACTUAL_IMPACT' | translate }}</label>
             <textarea class="form-control" formControlName="actualImpact" rows="2"
-              placeholder="Description de l'impact constaté..."></textarea>
+              [placeholder]="'RISK_SCENARIOS.ACTUAL_IMPACT_PLACEHOLDER' | translate"></textarea>
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showIncidentFormModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showIncidentFormModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-primary" (click)="submitIncident()"
           [disabled]="incidentForm.invalid || loading">
           <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
-          {{ editingIncident ? 'Modifier' : 'Créer' }}
+          {{ editingIncident ? ('COMMON.EDIT' | translate) : ('COMMON.CREATE' | translate) }}
         </button>
       </div>
     </div>
@@ -478,22 +477,22 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">
-          <i class="bi bi-clock-history me-2"></i>Historique — {{ selectedScenario?.name }}
+          <i class="bi bi-clock-history me-2"></i>{{ 'COMMON.HISTORY' | translate }} — {{ selectedScenario?.name }}
         </h5>
         <button type="button" class="btn-close" (click)="showHistoryModal = false"></button>
       </div>
       <div class="modal-body">
         <div *ngIf="history.length === 0" class="text-center text-muted py-4">
-          <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucun historique disponible
+          <i class="bi bi-inbox fs-3 d-block mb-2"></i>{{ 'RISK_SCENARIOS.NO_HISTORY' | translate }}
         </div>
         <div class="table-responsive" *ngIf="history.length > 0">
           <table class="table table-sm mb-0">
             <thead>
               <tr>
                 <th>#</th>
-                <th>Date</th>
-                <th>Auteur</th>
-                <th>Résumé</th>
+                <th>{{ 'RISK_SCENARIOS.HISTORY_DATE' | translate }}</th>
+                <th>{{ 'RISK_SCENARIOS.HISTORY_AUTHOR' | translate }}</th>
+                <th>{{ 'RISK_SCENARIOS.HISTORY_SUMMARY' | translate }}</th>
                 <th></th>
               </tr>
             </thead>
@@ -505,7 +504,7 @@
                 <td><small>{{ h.changeSummary }}</small></td>
                 <td>
                   <button class="btn btn-sm btn-outline-info" (click)="viewSnapshot(h.id)">
-                    <i class="bi bi-eye me-1"></i>Snapshot
+                    <i class="bi bi-eye me-1"></i>{{ 'RISK_SCENARIOS.SNAPSHOT' | translate }}
                   </button>
                 </td>
               </tr>
@@ -514,7 +513,7 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showHistoryModal = false">Fermer</button>
+        <button type="button" class="btn btn-secondary" (click)="showHistoryModal = false">{{ 'COMMON.CLOSE' | translate }}</button>
       </div>
     </div>
   </div>
@@ -528,63 +527,63 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">
-          <i class="bi bi-camera me-2"></i>Snapshot historique
+          <i class="bi bi-camera me-2"></i>{{ 'RISK_SCENARIOS.SNAPSHOT_TITLE' | translate }}
         </h5>
         <button type="button" class="btn-close" (click)="showSnapshotModal = false"></button>
       </div>
       <div class="modal-body" *ngIf="snapshotData">
         <div class="row mb-2" *ngIf="snapshotData.name">
-          <div class="col-md-3 text-muted small">Nom</div>
+          <div class="col-md-3 text-muted small">{{ 'COMMON.NAME' | translate }}</div>
           <div class="col-md-9">{{ snapshotData.name }}</div>
         </div>
         <div class="row mb-2" *ngIf="snapshotData.status">
-          <div class="col-md-3 text-muted small">Statut</div>
+          <div class="col-md-3 text-muted small">{{ 'COMMON.STATUS' | translate }}</div>
           <div class="col-md-9">
             <span class="status-badge" [ngClass]="getStatusClass(snapshotData.status)">{{ snapshotData.status }}</span>
           </div>
         </div>
         <div class="row mb-2" *ngIf="snapshotData.likelihood != null">
-          <div class="col-md-3 text-muted small">Probabilité</div>
+          <div class="col-md-3 text-muted small">{{ 'RISK_SCENARIOS.LIKELIHOOD' | translate }}</div>
           <div class="col-md-9">{{ snapshotData.likelihood }} / 5</div>
         </div>
         <div class="row mb-2" *ngIf="snapshotData.impact != null">
-          <div class="col-md-3 text-muted small">Impact</div>
+          <div class="col-md-3 text-muted small">{{ 'RISK_SCENARIOS.IMPACT' | translate }}</div>
           <div class="col-md-9">{{ snapshotData.impact }} / 5</div>
         </div>
         <div class="row mb-2" *ngIf="snapshotData.rawRiskScore != null">
-          <div class="col-md-3 text-muted small">Score brut</div>
+          <div class="col-md-3 text-muted small">{{ 'RISK_SCENARIOS.RAW_SCORE' | translate }}</div>
           <div class="col-md-9">
             <span class="risk-badge" [ngClass]="getRiskScoreClass(snapshotData.rawRiskScore)">{{ snapshotData.rawRiskScore }}</span>
           </div>
         </div>
         <div class="row mb-2" *ngIf="snapshotData.priorityScore != null">
-          <div class="col-md-3 text-muted small">Score priorité</div>
+          <div class="col-md-3 text-muted small">{{ 'RISK_SCENARIOS.PRIORITY_SCORE' | translate }}</div>
           <div class="col-md-9">
             <span class="risk-badge" [ngClass]="getPriorityLevelClass(snapshotData.priorityLevel ?? '')">{{ snapshotData.priorityLevel }}</span>
             <small class="ms-1">{{ snapshotData.priorityScore | number:'1.0-0' }}</small>
           </div>
         </div>
         <div class="row mb-2" *ngIf="snapshotData.impactJustification">
-          <div class="col-md-3 text-muted small">Justification impact</div>
+          <div class="col-md-3 text-muted small">{{ 'RISK_SCENARIOS.IMPACT_JUSTIFICATION' | translate }}</div>
           <div class="col-md-9">{{ snapshotData.impactJustification }}</div>
         </div>
         <div class="row mb-2" *ngIf="snapshotData.regulatoryExposure != null">
-          <div class="col-md-3 text-muted small">Exposition régl.</div>
+          <div class="col-md-3 text-muted small">{{ 'RISK_SCENARIOS.REGULATORY_EXPOSURE_SHORT' | translate }}</div>
           <div class="col-md-9">{{ snapshotData.regulatoryExposure }}</div>
         </div>
         <div class="row mb-2" *ngIf="snapshotData.lessonsLearned">
-          <div class="col-md-3 text-muted small">Leçons apprises</div>
+          <div class="col-md-3 text-muted small">{{ 'RISK_SCENARIOS.LESSONS_LEARNED' | translate }}</div>
           <div class="col-md-9">{{ snapshotData.lessonsLearned }}</div>
         </div>
         <div class="mt-3 pt-3 border-top">
           <details>
-            <summary class="text-muted small" style="cursor:pointer">Données brutes JSON</summary>
+            <summary class="text-muted small" style="cursor:pointer">{{ 'RISK_SCENARIOS.RAW_JSON' | translate }}</summary>
             <pre class="snapshot-json mt-2">{{ snapshotData | json }}</pre>
           </details>
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showSnapshotModal = false">Fermer</button>
+        <button type="button" class="btn btn-secondary" (click)="showSnapshotModal = false">{{ 'COMMON.CLOSE' | translate }}</button>
       </div>
     </div>
   </div>

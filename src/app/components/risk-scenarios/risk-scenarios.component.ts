@@ -4,6 +4,8 @@ import { RiskScenarioService } from '../../core/services/risk-scenario.service';
 import { AssetService } from '../../core/services/asset.service';
 import { ThreatService } from '../../core/services/threat.service';
 import { VulnerabilityService } from '../../core/services/vulnerability.service';
+import { ArchiveRulesService } from '../../core/services/archive-rules.service';
+import { AuthService } from '../../core/services/auth.service';
 import { RiskScenario, ScenarioIncident } from '../../core/models/risk-scenario.model';
 import { Asset } from '../../core/models/asset.model';
 import { Threat } from '../../core/models/threat.model';
@@ -51,6 +53,11 @@ export class RiskScenariosComponent implements OnInit {
   incidentForm!: FormGroup;
 
   scaleValues = [1, 2, 3, 4, 5];
+  controlEvaluations = [
+    { value: 1, label: '1 - Efficace' },
+    { value: 2, label: '2 - Insuffisant' },
+    { value: 3, label: '3 - Inexistant' }
+  ];
   incidentSeverities = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
   regulatoryExposures = [
     { value: 1, label: '1 - Faible' },
@@ -59,11 +66,15 @@ export class RiskScenariosComponent implements OnInit {
     { value: 4, label: '4 - Critique' }
   ];
 
+  get isSuperAdmin(): boolean { return this.authService.isSuperAdmin(); }
+
   constructor(
     private scenarioService: RiskScenarioService,
     private assetService: AssetService,
     private threatService: ThreatService,
     private vulnService: VulnerabilityService,
+    private archiveRulesService: ArchiveRulesService,
+    public authService: AuthService,
     private fb: FormBuilder
   ) {}
 
@@ -84,8 +95,7 @@ export class RiskScenariosComponent implements OnInit {
       vulnerabilityId:       ['', Validators.required],
       likelihood:            [3, [Validators.required, Validators.min(1), Validators.max(5)]],
       impact:                [3, [Validators.required, Validators.min(1), Validators.max(5)]],
-      residualLikelihood:    [2, [Validators.required, Validators.min(1), Validators.max(5)]],
-      residualImpact:        [2, [Validators.required, Validators.min(1), Validators.max(5)]],
+      controlEvaluation:     [2, [Validators.required, Validators.min(1), Validators.max(3)]],
       impactJustification:   [''],
       lessonsLearned:        [''],
       regulatoryExposure:    [null]
@@ -96,8 +106,7 @@ export class RiskScenariosComponent implements OnInit {
       description:           [''],
       likelihood:            [1, [Validators.min(1), Validators.max(5)]],
       impact:                [1, [Validators.min(1), Validators.max(5)]],
-      residualLikelihood:    [1, [Validators.min(1), Validators.max(5)]],
-      residualImpact:        [1, [Validators.min(1), Validators.max(5)]],
+      controlEvaluation:     [null, [Validators.min(1), Validators.max(3)]],
       impactJustification:   [''],
       lessonsLearned:        [''],
       regulatoryExposure:    [null]
@@ -159,8 +168,7 @@ export class RiskScenariosComponent implements OnInit {
 
   openCreate(): void {
     this.createForm.reset({
-      likelihood: 3, impact: 3,
-      residualLikelihood: 2, residualImpact: 2
+      likelihood: 3, impact: 3, controlEvaluation: 2
     });
     this.showCreateModal = true;
   }
@@ -172,8 +180,7 @@ export class RiskScenariosComponent implements OnInit {
       description:         scenario.description,
       likelihood:          scenario.likelihood,
       impact:              scenario.impact,
-      residualLikelihood:  scenario.residualLikelihood,
-      residualImpact:      scenario.residualImpact,
+      controlEvaluation:   scenario.controlEvaluation ?? null,
       impactJustification: scenario.impactJustification ?? '',
       lessonsLearned:      scenario.lessonsLearned ?? '',
       regulatoryExposure:  scenario.regulatoryExposure ?? null
@@ -381,6 +388,22 @@ export class RiskScenariosComponent implements OnInit {
     });
   }
 
+  unarchiveScenario(id: string): void {
+    if (!confirm('Restaurer ce scénario depuis les archives ?')) return;
+    this.archiveRulesService.unarchive({ entityType: 'RISK_SCENARIO', entityId: id }).subscribe({
+      next: () => {
+        this.successMessage = 'Scénario désarchivé.';
+        this.loadScenarios();
+        setTimeout(() => this.successMessage = '', 3000);
+      },
+      error: (err) => {
+        if (err.status === 400) this.error = 'Enregistrement non archivé.';
+        else if (err.status === 404) this.error = 'Enregistrement introuvable.';
+        else this.error = 'Erreur lors du désarchivage.';
+      }
+    });
+  }
+
   isOverdue(dateStr: string | undefined): boolean {
     if (!dateStr) return false;
     return new Date(dateStr) < new Date();
@@ -410,8 +433,8 @@ export class RiskScenariosComponent implements OnInit {
 
   getRiskScoreClass(score: number): string {
     if (score >= 20) return 'badge-critical';
-    if (score >= 12) return 'badge-high';
-    if (score >= 6)  return 'badge-medium';
+    if (score >= 13) return 'badge-high';
+    if (score >= 7)  return 'badge-medium';
     return 'badge-low';
   }
 

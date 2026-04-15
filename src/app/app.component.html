@@ -19,106 +19,118 @@
 
         <!-- Dashboard -->
         <a class="nav-link ms-1" routerLink="/dashboard" routerLinkActive="active">
-          <i class="bi bi-speedometer2 me-1"></i><span>Dashboard</span>
+          <i class="bi bi-speedometer2 me-1"></i><span>{{ 'NAV.DASHBOARD' | translate }}</span>
         </a>
 
-        <!-- Assets -->
+        <!-- Assets — any logged-in user -->
         <a class="nav-link ms-1" routerLink="/assets" routerLinkActive="active">
-          <i class="bi bi-hdd-network me-1"></i><span>Assets</span>
+          <i class="bi bi-hdd-network me-1"></i><span>{{ 'NAV.ASSETS' | translate }}</span>
         </a>
 
-        <!-- Vulnerabilities -->
-        <a class="nav-link ms-1" routerLink="/vulnerabilities" routerLinkActive="active">
-          <i class="bi bi-bug me-1"></i><span>Vulnerabilities</span>
+        <!-- Vulnerabilities — RSSI, SUPER_ADMIN -->
+        <a class="nav-link ms-1" routerLink="/vulnerabilities" routerLinkActive="active"
+           *ngIf="authService.hasRole('RSSI','SUPER_ADMIN')">
+          <i class="bi bi-bug me-1"></i><span>{{ 'NAV.VULNERABILITIES' | translate }}</span>
         </a>
 
-        <!-- Menaces dropdown -->
+        <!-- Threats dropdown -->
         <div class="nav-item dropdown ms-1"
              (mouseenter)="hoverOpen('menaces')"
              (mouseleave)="hoverClose()">
           <span class="nav-link dropdown-toggle" [class.active]="isGroupActive(['threats','threat-watch','scanners'])">
-            <i class="bi bi-exclamation-triangle me-1"></i><span>Menaces</span>
+            <i class="bi bi-exclamation-triangle me-1"></i><span>{{ 'NAV.THREATS' | translate }}</span>
           </span>
           <ul class="dropdown-menu" [class.show]="openDropdown === 'menaces'">
             <li><a class="dropdown-item" routerLink="/threats" routerLinkActive="active">
-              <i class="bi bi-exclamation-triangle me-2"></i>Threats</a></li>
-            <li><a class="dropdown-item" routerLink="/threat-watch" routerLinkActive="active">
-              <i class="bi bi-eye me-2"></i>Threat Watch</a></li>
-            <li><a class="dropdown-item" routerLink="/scanners" routerLinkActive="active">
-              <i class="bi bi-radar me-2"></i>Scanners</a></li>
+              <i class="bi bi-exclamation-triangle me-2"></i>{{ 'NAV.THREATS' | translate }}</a></li>
+            <li *ngIf="authService.hasRole('RSSI','SUPER_ADMIN')">
+              <a class="dropdown-item" routerLink="/threat-watch" routerLinkActive="active">
+                <i class="bi bi-eye me-2"></i>{{ 'NAV.THREAT_WATCH' | translate }}</a></li>
+            <li *ngIf="authService.hasRole('SUPER_ADMIN')">
+              <a class="dropdown-item" routerLink="/scanners" routerLinkActive="active">
+                <i class="bi bi-radar me-2"></i>{{ 'NAV.SCANNERS' | translate }}</a></li>
           </ul>
         </div>
 
-        <!-- Risques dropdown -->
+        <!-- Risks dropdown — MANAGER, SUPER_ADMIN -->
         <div class="nav-item dropdown ms-1"
+             *ngIf="authService.hasRole('MANAGER','SUPER_ADMIN')"
              (mouseenter)="hoverOpen('risques')"
              (mouseleave)="hoverClose()">
           <span class="nav-link dropdown-toggle" [class.active]="isGroupActive(['risk-scenarios','risk-register','assessments','kri','impact-evaluations'])">
-            <i class="bi bi-graph-up-arrow me-1"></i><span>Risques</span>
+            <i class="bi bi-graph-up-arrow me-1"></i><span>{{ 'NAV.RISKS' | translate }}</span>
           </span>
           <ul class="dropdown-menu" [class.show]="openDropdown === 'risques'">
             <li><a class="dropdown-item" routerLink="/risk-scenarios" routerLinkActive="active">
-              <i class="bi bi-clipboard-data me-2"></i>Risk Scenarios</a></li>
+              <i class="bi bi-clipboard-data me-2"></i>{{ 'NAV.RISK_SCENARIOS' | translate }}</a></li>
             <li><a class="dropdown-item" routerLink="/risk-register" routerLinkActive="active">
-              <i class="bi bi-graph-up me-2"></i>Risk Register</a></li>
+              <i class="bi bi-graph-up me-2"></i>{{ 'NAV.RISK_REGISTER' | translate }}</a></li>
             <li><a class="dropdown-item" routerLink="/assessments" routerLinkActive="active">
-              <i class="bi bi-clipboard-check me-2"></i>Assessments</a></li>
+              <i class="bi bi-clipboard-check me-2"></i>{{ 'NAV.ASSESSMENTS' | translate }}</a></li>
             <li><a class="dropdown-item" routerLink="/kri" routerLinkActive="active">
-              <i class="bi bi-speedometer2 me-2"></i>KRI</a></li>
+              <i class="bi bi-speedometer2 me-2"></i>{{ 'NAV.KRI' | translate }}</a></li>
             <li><a class="dropdown-item" routerLink="/impact-evaluations" routerLinkActive="active">
-              <i class="bi bi-bar-chart-steps me-2"></i>Impact Evaluations</a></li>
+              <i class="bi bi-bar-chart-steps me-2"></i>{{ 'NAV.IMPACT_EVALUATIONS' | translate }}</a></li>
           </ul>
         </div>
 
-        <!-- Traitement dropdown -->
+        <!-- Treatment dropdown — Treatment Plans: MANAGER/SUPER_ADMIN; Controls: RSSI/SUPER_ADMIN -->
         <div class="nav-item dropdown ms-1"
+             *ngIf="authService.hasRole('MANAGER','RSSI','SUPER_ADMIN')"
              (mouseenter)="hoverOpen('traitement')"
              (mouseleave)="hoverClose()">
           <span class="nav-link dropdown-toggle" [class.active]="isGroupActive(['treatment-plans','controls'])">
-            <i class="bi bi-bandaid me-1"></i><span>Traitement</span>
+            <i class="bi bi-bandaid me-1"></i><span>{{ 'NAV.TREATMENT' | translate }}</span>
           </span>
           <ul class="dropdown-menu" [class.show]="openDropdown === 'traitement'">
-            <li><a class="dropdown-item" routerLink="/treatment-plans" routerLinkActive="active">
-              <i class="bi bi-bandaid me-2"></i>Treatment Plans</a></li>
-            <li><a class="dropdown-item" routerLink="/controls" routerLinkActive="active">
-              <i class="bi bi-shield-check me-2"></i>Controls</a></li>
+            <li *ngIf="authService.hasRole('MANAGER','SUPER_ADMIN')">
+              <a class="dropdown-item" routerLink="/treatment-plans" routerLinkActive="active">
+                <i class="bi bi-bandaid me-2"></i>{{ 'NAV.TREATMENT_PLANS' | translate }}</a></li>
+            <li *ngIf="authService.hasRole('RSSI','SUPER_ADMIN')">
+              <a class="dropdown-item" routerLink="/controls" routerLinkActive="active">
+                <i class="bi bi-shield-check me-2"></i>{{ 'NAV.CONTROLS' | translate }}</a></li>
           </ul>
         </div>
 
-        <!-- Conformité dropdown -->
+        <!-- Compliance dropdown — Governance: any; Compliance: RSSI/SUPER_ADMIN; Audit: AUDITEUR/SUPER_ADMIN -->
         <div class="nav-item dropdown ms-1"
              (mouseenter)="hoverOpen('conformite')"
              (mouseleave)="hoverClose()">
           <span class="nav-link dropdown-toggle" [class.active]="isGroupActive(['governance','compliance','audit'])">
-            <i class="bi bi-check-circle me-1"></i><span>Conformité</span>
+            <i class="bi bi-check-circle me-1"></i><span>{{ 'NAV.COMPLIANCE' | translate }}</span>
           </span>
           <ul class="dropdown-menu" [class.show]="openDropdown === 'conformite'">
             <li><a class="dropdown-item" routerLink="/governance" routerLinkActive="active">
-              <i class="bi bi-building me-2"></i>Governance</a></li>
-            <li><a class="dropdown-item" routerLink="/compliance" routerLinkActive="active">
-              <i class="bi bi-check-circle me-2"></i>Compliance</a></li>
-            <li><a class="dropdown-item" routerLink="/audit" routerLinkActive="active">
-              <i class="bi bi-clipboard-check me-2"></i>Audit</a></li>
+              <i class="bi bi-building me-2"></i>{{ 'NAV.GOVERNANCE' | translate }}</a></li>
+            <li *ngIf="authService.hasRole('RSSI','SUPER_ADMIN')">
+              <a class="dropdown-item" routerLink="/compliance" routerLinkActive="active">
+                <i class="bi bi-check-circle me-2"></i>{{ 'NAV.COMPLIANCE' | translate }}</a></li>
+            <li *ngIf="authService.hasRole('AUDITEUR','SUPER_ADMIN')">
+              <a class="dropdown-item" routerLink="/audit" routerLinkActive="active">
+                <i class="bi bi-clipboard-check me-2"></i>{{ 'NAV.AUDIT' | translate }}</a></li>
           </ul>
         </div>
 
-        <!-- Reports -->
-        <a class="nav-link ms-1" routerLink="/reports" routerLinkActive="active">
-          <i class="bi bi-file-earmark-bar-graph me-1"></i><span>Reports</span>
+        <!-- Reports — MANAGER, SUPER_ADMIN -->
+        <a class="nav-link ms-1" routerLink="/reports" routerLinkActive="active"
+           *ngIf="authService.hasRole('MANAGER','SUPER_ADMIN')">
+          <i class="bi bi-file-earmark-bar-graph me-1"></i><span>{{ 'NAV.REPORTS' | translate }}</span>
         </a>
 
-        <!-- Configuration dropdown -->
+        <!-- Configuration dropdown — Priority Config: MANAGER/SUPER_ADMIN; Archive Rules: SUPER_ADMIN -->
         <div class="nav-item dropdown ms-1"
+             *ngIf="authService.hasRole('MANAGER','SUPER_ADMIN')"
              (mouseenter)="hoverOpen('config')"
              (mouseleave)="hoverClose()">
           <span class="nav-link dropdown-toggle" [class.active]="isGroupActive(['priority-config','archive-rules'])">
-            <i class="bi bi-sliders me-1"></i><span>Configuration</span>
+            <i class="bi bi-sliders me-1"></i><span>{{ 'NAV.CONFIGURATION' | translate }}</span>
           </span>
           <ul class="dropdown-menu" [class.show]="openDropdown === 'config'">
             <li><a class="dropdown-item" routerLink="/priority-config" routerLinkActive="active">
-              <i class="bi bi-sliders me-2"></i>Priority Config</a></li>
-            <li><a class="dropdown-item" routerLink="/archive-rules" routerLinkActive="active">
-              <i class="bi bi-archive me-2"></i>Archive Rules</a></li>
+              <i class="bi bi-sliders me-2"></i>{{ 'NAV.PRIORITY_CONFIG' | translate }}</a></li>
+            <li *ngIf="authService.hasRole('SUPER_ADMIN')">
+              <a class="dropdown-item" routerLink="/archive-rules" routerLinkActive="active">
+                <i class="bi bi-archive me-2"></i>{{ 'NAV.ARCHIVE_RULES' | translate }}</a></li>
           </ul>
         </div>
 
@@ -150,7 +162,7 @@
           <ul class="dropdown-menu dropdown-menu-end" [ngClass]="{'show': openDropdown === 'userMenu'}">
             <li>
               <a class="dropdown-item" (click)="logout()">
-                <i class="bi bi-box-arrow-right me-2"></i>Logout
+                <i class="bi bi-box-arrow-right me-2"></i>{{ 'NAV.LOGOUT' | translate }}
               </a>
             </li>
           </ul>

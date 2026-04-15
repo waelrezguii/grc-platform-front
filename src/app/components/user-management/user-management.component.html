@@ -3,11 +3,11 @@
   <!-- Header -->
   <div class="page-header d-flex justify-content-between align-items-center mb-4">
     <div>
-      <h2 class="mb-0">User Management</h2>
-      <p class="text-muted mb-0">{{ users.length }} user(s) registered</p>
+      <h2 class="mb-0">{{ 'USER_MANAGEMENT.TITLE' | translate }}</h2>
+      <p class="text-muted mb-0">{{ users.length }} {{ 'USER_MANAGEMENT.USERS_REGISTERED' | translate }}</p>
     </div>
     <button class="btn btn-primary" (click)="openCreateModal()">
-      <i class="bi bi-person-plus me-2"></i>New User
+      <i class="bi bi-person-plus me-2"></i>{{ 'USER_MANAGEMENT.NEW_USER' | translate }}
     </button>
   </div>
 
@@ -32,23 +32,23 @@
       <table class="table table-hover mb-0">
         <thead>
           <tr>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Role</th>
-            <th>Status</th>
-            <th>Last Login</th>
-            <th>Actions</th>
+            <th>{{ 'USER_MANAGEMENT.COL_NAME' | translate }}</th>
+            <th>{{ 'USER_MANAGEMENT.COL_EMAIL' | translate }}</th>
+            <th>{{ 'USER_MANAGEMENT.COL_ROLE' | translate }}</th>
+            <th>{{ 'USER_MANAGEMENT.COL_STATUS' | translate }}</th>
+            <th>{{ 'USER_MANAGEMENT.COL_LAST_LOGIN' | translate }}</th>
+            <th>{{ 'COMMON.ACTIONS' | translate }}</th>
           </tr>
         </thead>
         <tbody>
           <tr *ngIf="users.length === 0">
-            <td colspan="6" class="text-center text-muted py-4">No users found.</td>
+            <td colspan="6" class="text-center text-muted py-4">{{ 'COMMON.NO_DATA' | translate }}</td>
           </tr>
           <tr *ngFor="let user of users">
             <td class="fw-medium">
               {{ user.firstname }} {{ user.lastname }}
               <span *ngIf="user.mustChangePassword" class="um-temp-badge ms-2">
-                <i class="bi bi-key me-1"></i>Temp pwd
+                <i class="bi bi-key me-1"></i>{{ 'USER_MANAGEMENT.TEMP_PASSWORD' | translate }}
               </span>
             </td>
             <td class="text-muted">{{ user.email }}</td>
@@ -57,24 +57,26 @@
             </td>
             <td>
               <span class="status-badge" [ngClass]="user.isActive ? 'badge-active' : 'badge-default'">
-                {{ user.isActive ? 'Active' : 'Inactive' }}
+                {{ user.isActive ? ('USER_MANAGEMENT.ACTIVE' | translate) : ('USER_MANAGEMENT.INACTIVE' | translate) }}
               </span>
             </td>
             <td class="text-muted small">
-              {{ user.lastLogin ? (user.lastLogin | date:'dd/MM/yyyy HH:mm') : 'Never' }}
+              {{ user.lastLogin ? (user.lastLogin | date:'dd/MM/yyyy HH:mm') : ('USER_MANAGEMENT.NEVER' | translate) }}
             </td>
             <td>
               <div class="d-flex gap-2">
-                <button class="btn btn-sm btn-outline-info" (click)="openEditModal(user)" title="Edit">
+                <button class="btn btn-sm btn-outline-info" (click)="openEditModal(user)"
+                        [title]="'COMMON.EDIT' | translate">
                   <i class="bi bi-pencil"></i>
                 </button>
                 <button class="btn btn-sm"
                         [ngClass]="user.isActive ? 'btn-outline-warning' : 'btn-outline-success'"
                         (click)="toggleStatus(user)"
-                        [title]="user.isActive ? 'Deactivate' : 'Activate'">
+                        [title]="user.isActive ? ('USER_MANAGEMENT.DEACTIVATE' | translate) : ('USER_MANAGEMENT.ACTIVATE' | translate)">
                   <i class="bi" [ngClass]="user.isActive ? 'bi-pause-circle' : 'bi-play-circle'"></i>
                 </button>
-                <button class="btn btn-sm btn-outline-danger" (click)="deleteUser(user)" title="Delete">
+                <button class="btn btn-sm btn-outline-danger" (click)="deleteUser(user)"
+                        [title]="'COMMON.DELETE' | translate">
                   <i class="bi bi-trash"></i>
                 </button>
               </div>
@@ -91,7 +93,7 @@
     <div class="um-modal__box" (click)="$event.stopPropagation()">
 
       <div class="um-modal__header">
-        <h5 class="mb-0"><i class="bi bi-person-plus me-2"></i>Create New User</h5>
+        <h5 class="mb-0"><i class="bi bi-person-plus me-2"></i>{{ 'USER_MANAGEMENT.CREATE_USER' | translate }}</h5>
         <button class="btn-close btn-close-white" (click)="closeCreateModal()"></button>
       </div>
 
@@ -100,62 +102,65 @@
 
           <div class="row g-3">
             <div class="col-6">
-              <label class="form-label">First Name <span class="text-danger">*</span></label>
-              <input formControlName="firstname" type="text" class="form-control" placeholder="John">
+              <label class="form-label">{{ 'USER_MANAGEMENT.FIRST_NAME' | translate }} <span class="text-danger">*</span></label>
+              <input formControlName="firstname" type="text" class="form-control"
+                     [placeholder]="'USER_MANAGEMENT.FIRST_NAME_PLACEHOLDER' | translate">
               <div *ngIf="createForm.get('firstname')?.invalid && createForm.get('firstname')?.touched"
-                   class="um-field-error">First name is required.</div>
+                   class="um-field-error">{{ 'USER_MANAGEMENT.FIRST_NAME_REQUIRED' | translate }}</div>
             </div>
             <div class="col-6">
-              <label class="form-label">Last Name <span class="text-danger">*</span></label>
-              <input formControlName="lastname" type="text" class="form-control" placeholder="Doe">
+              <label class="form-label">{{ 'USER_MANAGEMENT.LAST_NAME' | translate }} <span class="text-danger">*</span></label>
+              <input formControlName="lastname" type="text" class="form-control"
+                     [placeholder]="'USER_MANAGEMENT.LAST_NAME_PLACEHOLDER' | translate">
               <div *ngIf="createForm.get('lastname')?.invalid && createForm.get('lastname')?.touched"
-                   class="um-field-error">Last name is required.</div>
+                   class="um-field-error">{{ 'USER_MANAGEMENT.LAST_NAME_REQUIRED' | translate }}</div>
             </div>
           </div>
 
           <div class="mt-3">
             <label class="form-label">
-              Email <span class="text-danger">*</span>
-              <span class="text-muted fw-normal ms-1">(must be &#64;stb.com)</span>
+              {{ 'USER_MANAGEMENT.EMAIL' | translate }} <span class="text-danger">*</span>
+              <span class="text-muted fw-normal ms-1">({{ 'USER_MANAGEMENT.EMAIL_DOMAIN_HINT' | translate }})</span>
             </label>
-            <input formControlName="email" type="email" class="form-control" placeholder="john.doe@stb.com">
+            <input formControlName="email" type="email" class="form-control"
+                   [placeholder]="'USER_MANAGEMENT.EMAIL_PLACEHOLDER' | translate">
             <div *ngIf="createForm.get('email')?.errors?.['required'] && createForm.get('email')?.touched"
-                 class="um-field-error">Email is required.</div>
+                 class="um-field-error">{{ 'USER_MANAGEMENT.EMAIL_REQUIRED' | translate }}</div>
             <div *ngIf="createForm.get('email')?.errors?.['email'] && createForm.get('email')?.touched"
-                 class="um-field-error">Enter a valid email address.</div>
+                 class="um-field-error">{{ 'USER_MANAGEMENT.EMAIL_INVALID' | translate }}</div>
             <div *ngIf="createForm.get('email')?.errors?.['invalidDomain'] && createForm.get('email')?.touched"
-                 class="um-field-error">Email must belong to the &#64;stb.com domain.</div>
+                 class="um-field-error">{{ 'USER_MANAGEMENT.EMAIL_DOMAIN_ERROR' | translate }}</div>
           </div>
 
           <div class="mt-3">
-            <label class="form-label">Role <span class="text-danger">*</span></label>
+            <label class="form-label">{{ 'USER_MANAGEMENT.ROLE' | translate }} <span class="text-danger">*</span></label>
             <select formControlName="role" class="form-select">
-              <option value="">-- Select a role --</option>
+              <option value="">{{ 'USER_MANAGEMENT.SELECT_ROLE' | translate }}</option>
               <option *ngFor="let r of availableRoles" [value]="r">{{ r }}</option>
             </select>
             <div *ngIf="createForm.get('role')?.invalid && createForm.get('role')?.touched"
-                 class="um-field-error">Role is required.</div>
+                 class="um-field-error">{{ 'USER_MANAGEMENT.ROLE_REQUIRED' | translate }}</div>
           </div>
 
           <div class="mt-3">
-            <label class="form-label">Phone Number</label>
-            <input formControlName="phoneNumber" type="text" class="form-control" placeholder="+21612345678">
+            <label class="form-label">{{ 'USER_MANAGEMENT.PHONE' | translate }}</label>
+            <input formControlName="phoneNumber" type="text" class="form-control"
+                   [placeholder]="'USER_MANAGEMENT.PHONE_PLACEHOLDER' | translate">
           </div>
 
           <div class="um-info-box mt-3">
             <i class="bi bi-info-circle me-2"></i>
-            A temporary password will be automatically generated and sent to the user by email.
-            The user will be required to change it on first login.
+            {{ 'USER_MANAGEMENT.TEMP_PASSWORD_INFO' | translate }}
           </div>
 
         </form>
       </div>
 
       <div class="um-modal__footer">
-        <button type="button" class="btn btn-outline-secondary" (click)="closeCreateModal()">Cancel</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="closeCreateModal()">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="submit" form="createForm" class="btn btn-primary" [disabled]="loading">
           <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
-          {{ loading ? 'Creating...' : 'Create User' }}
+          {{ loading ? ('USER_MANAGEMENT.CREATING' | translate) : ('USER_MANAGEMENT.CREATE_USER' | translate) }}
         </button>
       </div>
 
@@ -168,7 +173,7 @@
     <div class="um-modal__box" (click)="$event.stopPropagation()">
 
       <div class="um-modal__header">
-        <h5 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Edit User</h5>
+        <h5 class="mb-0"><i class="bi bi-pencil-square me-2"></i>{{ 'USER_MANAGEMENT.EDIT_USER' | translate }}</h5>
         <button class="btn-close btn-close-white" (click)="closeEditModal()"></button>
       </div>
 
@@ -177,29 +182,29 @@
 
           <div class="row g-3">
             <div class="col-6">
-              <label class="form-label">First Name</label>
+              <label class="form-label">{{ 'USER_MANAGEMENT.FIRST_NAME' | translate }}</label>
               <input formControlName="firstname" type="text" class="form-control">
             </div>
             <div class="col-6">
-              <label class="form-label">Last Name</label>
+              <label class="form-label">{{ 'USER_MANAGEMENT.LAST_NAME' | translate }}</label>
               <input formControlName="lastname" type="text" class="form-control">
             </div>
           </div>
 
           <div class="mt-3">
-            <label class="form-label">Email</label>
+            <label class="form-label">{{ 'USER_MANAGEMENT.EMAIL' | translate }}</label>
             <input formControlName="email" type="email" class="form-control" readonly>
           </div>
 
           <div class="mt-3">
-            <label class="form-label">Phone Number</label>
+            <label class="form-label">{{ 'USER_MANAGEMENT.PHONE' | translate }}</label>
             <input formControlName="phoneNumber" type="text" class="form-control">
           </div>
 
           <div class="mt-3">
-            <label class="form-label">Role</label>
+            <label class="form-label">{{ 'USER_MANAGEMENT.ROLE' | translate }}</label>
             <select formControlName="role" class="form-select">
-              <option value="">-- Select a role --</option>
+              <option value="">{{ 'USER_MANAGEMENT.SELECT_ROLE' | translate }}</option>
               <option *ngFor="let r of availableRoles" [value]="r">{{ r }}</option>
             </select>
           </div>
@@ -208,10 +213,10 @@
       </div>
 
       <div class="um-modal__footer">
-        <button type="button" class="btn btn-outline-secondary" (click)="closeEditModal()">Cancel</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="closeEditModal()">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="submit" form="editForm" class="btn btn-primary" [disabled]="loading">
           <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
-          {{ loading ? 'Saving...' : 'Save Changes' }}
+          {{ loading ? ('USER_MANAGEMENT.SAVING' | translate) : ('USER_MANAGEMENT.SAVE_CHANGES' | translate) }}
         </button>
       </div>
 

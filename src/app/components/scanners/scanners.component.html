@@ -3,11 +3,11 @@
   <!-- Header -->
   <div class="page-header d-flex justify-content-between align-items-center mb-4">
     <div>
-      <h2 class="mb-0">Scanners de Vulnérabilités</h2>
-      <p class="text-muted mb-0">{{ scanners.length }} scanner(s) configuré(s)</p>
+      <h2 class="mb-0">{{ 'SCANNERS.TITLE' | translate }}</h2>
+      <p class="text-muted mb-0">{{ scanners.length }} {{ 'SCANNERS.CONFIGURED_COUNT' | translate }}</p>
     </div>
     <button class="btn btn-primary" (click)="openCreate()">
-      <i class="bi bi-plus-circle me-2"></i>Ajouter un scanner
+      <i class="bi bi-plus-circle me-2"></i>{{ 'SCANNERS.ADD_SCANNER' | translate }}
     </button>
   </div>
 
@@ -24,12 +24,12 @@
   <ul class="nav nav-tabs scanner-tabs mb-4">
     <li class="nav-item">
       <button class="nav-link" [class.active]="activeTab === 'scanners'" (click)="switchTab('scanners')">
-        <i class="bi bi-radar me-1"></i>Scanners
+        <i class="bi bi-radar me-1"></i>{{ 'SCANNERS.TAB_SCANNERS' | translate }}
       </button>
     </li>
     <li class="nav-item">
       <button class="nav-link" [class.active]="activeTab === 'logs'" (click)="switchTab('logs')">
-        <i class="bi bi-journal-text me-1"></i>Tous les logs
+        <i class="bi bi-journal-text me-1"></i>{{ 'SCANNERS.TAB_ALL_LOGS' | translate }}
       </button>
     </li>
   </ul>
@@ -46,7 +46,7 @@
       <!-- Empty state -->
       <div *ngIf="scanners.length === 0" class="text-center text-muted py-5">
         <i class="bi bi-radar fs-1 d-block mb-3"></i>
-        <p>Aucun scanner configuré. Cliquez sur "Ajouter un scanner" pour commencer.</p>
+        <p>{{ 'SCANNERS.EMPTY' | translate }}</p>
       </div>
 
       <!-- Scanner cards -->
@@ -73,7 +73,7 @@
                   (change)="toggleEnabled(scanner)"
                   id="toggle-{{scanner.id}}">
                 <label class="form-check-label small text-muted" [for]="'toggle-' + scanner.id">
-                  {{ scanner.enabled ? 'Activé' : 'Désactivé' }}
+                  {{ scanner.enabled ? ('SCANNERS.ENABLED' | translate) : ('SCANNERS.DISABLED' | translate) }}
                 </label>
               </div>
             </div>
@@ -82,9 +82,9 @@
             <div class="text-muted small mb-3">
               <i class="bi bi-clock me-1"></i>
               <span *ngIf="scanner.lastSyncAt">
-                Dernier sync : {{ scanner.lastSyncAt | date:'dd/MM/yyyy HH:mm' }}
+                {{ 'SCANNERS.LAST_SYNC' | translate }} : {{ scanner.lastSyncAt | date:'dd/MM/yyyy HH:mm' }}
               </span>
-              <span *ngIf="!scanner.lastSyncAt">Jamais synchronisé</span>
+              <span *ngIf="!scanner.lastSyncAt">{{ 'SCANNERS.NEVER_SYNCED' | translate }}</span>
             </div>
 
             <!-- Actions -->
@@ -94,15 +94,18 @@
                 [disabled]="isSyncing(scanner.id)">
                 <span *ngIf="isSyncing(scanner.id)" class="spinner-border spinner-border-sm me-1"></span>
                 <i *ngIf="!isSyncing(scanner.id)" class="bi bi-arrow-repeat me-1"></i>
-                {{ isSyncing(scanner.id) ? 'Sync...' : 'Sync Now' }}
+                {{ isSyncing(scanner.id) ? ('SCANNERS.SYNCING' | translate) : ('SCANNERS.SYNC_NOW' | translate) }}
               </button>
-              <button class="btn btn-sm btn-outline-info" (click)="openLogs(scanner)" title="Logs">
+              <button class="btn btn-sm btn-outline-info" (click)="openLogs(scanner)"
+                      [title]="'SCANNERS.LOGS' | translate">
                 <i class="bi bi-journal-text"></i>
               </button>
-              <button class="btn btn-sm btn-outline-warning" (click)="openEdit(scanner)" title="Modifier">
+              <button class="btn btn-sm btn-outline-warning" (click)="openEdit(scanner)"
+                      [title]="'COMMON.EDIT' | translate">
                 <i class="bi bi-pencil"></i>
               </button>
-              <button class="btn btn-sm btn-outline-danger" (click)="deleteScanner(scanner.id)" title="Supprimer">
+              <button class="btn btn-sm btn-outline-danger" (click)="deleteScanner(scanner.id)"
+                      [title]="'COMMON.DELETE' | translate">
                 <i class="bi bi-trash"></i>
               </button>
             </div>
@@ -116,7 +119,7 @@
         <div class="logs-panel__header d-flex justify-content-between align-items-center mb-3">
           <h6 class="mb-0">
             <i class="bi bi-journal-text me-2"></i>
-            Logs — {{ selectedScanner.name }}
+            {{ 'SCANNERS.LOGS' | translate }} — {{ selectedScanner.name }}
           </h6>
           <button class="btn btn-sm btn-outline-secondary" (click)="closeLogs()">
             <i class="bi bi-x-lg"></i>
@@ -129,20 +132,20 @@
 
         <div *ngIf="!logsLoading">
           <div *ngIf="scannerLogs.length === 0" class="text-center text-muted py-3">
-            <i class="bi bi-inbox me-1"></i>Aucun log disponible
+            <i class="bi bi-inbox me-1"></i>{{ 'COMMON.NO_DATA' | translate }}
           </div>
           <div class="table-responsive" *ngIf="scannerLogs.length > 0">
             <table class="table table-sm mb-0">
               <thead>
                 <tr>
-                  <th>Démarré</th>
-                  <th>Terminé</th>
-                  <th>Statut</th>
-                  <th class="text-center">Trouvés</th>
-                  <th class="text-center">Importés</th>
-                  <th class="text-center">Mis à jour</th>
-                  <th class="text-center">Ignorés</th>
-                  <th>Erreur</th>
+                  <th>{{ 'SCANNERS.COL_STARTED' | translate }}</th>
+                  <th>{{ 'SCANNERS.COL_COMPLETED' | translate }}</th>
+                  <th>{{ 'SCANNERS.COL_STATUS' | translate }}</th>
+                  <th class="text-center">{{ 'SCANNERS.COL_FOUND' | translate }}</th>
+                  <th class="text-center">{{ 'SCANNERS.COL_IMPORTED' | translate }}</th>
+                  <th class="text-center">{{ 'SCANNERS.COL_UPDATED' | translate }}</th>
+                  <th class="text-center">{{ 'SCANNERS.COL_SKIPPED' | translate }}</th>
+                  <th>{{ 'SCANNERS.COL_ERROR' | translate }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -174,7 +177,7 @@
     </div>
   </div>
 
-  <!-- ── Tab: Tous les logs ──────────────────────────────────── -->
+  <!-- ── Tab: All Logs ──────────────────────────────────── -->
   <div *ngIf="activeTab === 'logs'">
 
     <div *ngIf="allLogsLoading" class="d-flex justify-content-center my-5">
@@ -183,21 +186,21 @@
 
     <div *ngIf="!allLogsLoading" class="dashboard-card">
       <div *ngIf="allLogs.length === 0" class="text-center text-muted py-4">
-        <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucun log enregistré
+        <i class="bi bi-inbox fs-3 d-block mb-2"></i>{{ 'COMMON.NO_DATA' | translate }}
       </div>
       <div class="table-responsive" *ngIf="allLogs.length > 0">
         <table class="table table-hover mb-0">
           <thead>
             <tr>
-              <th>Scanner</th>
-              <th>Démarré</th>
-              <th>Terminé</th>
-              <th>Statut</th>
-              <th class="text-center">Trouvés</th>
-              <th class="text-center">Importés</th>
-              <th class="text-center">Mis à jour</th>
-              <th class="text-center">Ignorés</th>
-              <th>Erreur</th>
+              <th>{{ 'SCANNERS.TAB_SCANNERS' | translate }}</th>
+              <th>{{ 'SCANNERS.COL_STARTED' | translate }}</th>
+              <th>{{ 'SCANNERS.COL_COMPLETED' | translate }}</th>
+              <th>{{ 'SCANNERS.COL_STATUS' | translate }}</th>
+              <th class="text-center">{{ 'SCANNERS.COL_FOUND' | translate }}</th>
+              <th class="text-center">{{ 'SCANNERS.COL_IMPORTED' | translate }}</th>
+              <th class="text-center">{{ 'SCANNERS.COL_UPDATED' | translate }}</th>
+              <th class="text-center">{{ 'SCANNERS.COL_SKIPPED' | translate }}</th>
+              <th>{{ 'SCANNERS.COL_ERROR' | translate }}</th>
             </tr>
           </thead>
           <tbody>
@@ -230,60 +233,61 @@
 
 </div>
 
-<!-- ── Modal Créer ──────────────────────────────────── -->
+<!-- ── Create Modal ──────────────────────────────────── -->
 <div class="modal fade" [class.show]="showCreateModal"
      [style.display]="showCreateModal ? 'block' : 'none'" *ngIf="showCreateModal">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title"><i class="bi bi-radar me-2"></i>Nouveau Scanner</h5>
+        <h5 class="modal-title"><i class="bi bi-radar me-2"></i>{{ 'SCANNERS.NEW_SCANNER' | translate }}</h5>
         <button type="button" class="btn-close" (click)="showCreateModal = false"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="createForm">
           <div class="mb-3">
-            <label class="form-label">Nom *</label>
-            <input type="text" class="form-control" formControlName="name" placeholder="Ex: Nessus Production">
+            <label class="form-label">{{ 'COMMON.NAME' | translate }} *</label>
+            <input type="text" class="form-control" formControlName="name"
+                   [placeholder]="'SCANNERS.NAME_PLACEHOLDER' | translate">
           </div>
           <div class="mb-3">
-            <label class="form-label">Type *</label>
+            <label class="form-label">{{ 'SCANNERS.TYPE' | translate }} *</label>
             <select class="form-select" formControlName="type">
               <option *ngFor="let t of scannerTypes" [value]="t">{{ t }}</option>
             </select>
           </div>
           <div class="mb-3">
-            <label class="form-label">URL de base *</label>
+            <label class="form-label">{{ 'SCANNERS.BASE_URL' | translate }} *</label>
             <input type="url" class="form-control" formControlName="baseUrl"
-              placeholder="https://scanner.example.com:8834">
+              [placeholder]="'SCANNERS.BASE_URL_PLACEHOLDER' | translate">
           </div>
           <div class="mb-3">
-            <label class="form-label">API Key / Token</label>
+            <label class="form-label">{{ 'SCANNERS.API_KEY' | translate }}</label>
             <input type="password" class="form-control" formControlName="apiKey"
-              placeholder="Nessus: clé API...">
+              [placeholder]="'SCANNERS.API_KEY_PLACEHOLDER' | translate">
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Nom d'utilisateur</label>
+              <label class="form-label">{{ 'SCANNERS.USERNAME' | translate }}</label>
               <input type="text" class="form-control" formControlName="username"
-                placeholder="Qualys / OpenVAS">
+                [placeholder]="'SCANNERS.USERNAME_PLACEHOLDER' | translate">
             </div>
             <div class="col-md-6">
-              <label class="form-label">Mot de passe</label>
+              <label class="form-label">{{ 'SCANNERS.PASSWORD' | translate }}</label>
               <input type="password" class="form-control" formControlName="password">
             </div>
           </div>
           <div class="form-check form-switch">
             <input class="form-check-input" type="checkbox" formControlName="enabled" id="create-enabled">
-            <label class="form-check-label" for="create-enabled">Activé</label>
+            <label class="form-check-label" for="create-enabled">{{ 'SCANNERS.ENABLED' | translate }}</label>
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showCreateModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showCreateModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-primary" (click)="submitCreate()"
           [disabled]="createForm.invalid || loading">
           <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
-          Créer
+          {{ 'COMMON.CREATE' | translate }}
         </button>
       </div>
     </div>
@@ -291,57 +295,57 @@
 </div>
 <div class="modal-backdrop fade show" *ngIf="showCreateModal"></div>
 
-<!-- ── Modal Éditer ──────────────────────────────────── -->
+<!-- ── Edit Modal ──────────────────────────────────── -->
 <div class="modal fade" [class.show]="showEditModal"
      [style.display]="showEditModal ? 'block' : 'none'" *ngIf="showEditModal">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Modifier — {{ selectedScanner?.name }}</h5>
+        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>{{ 'COMMON.EDIT' | translate }} — {{ selectedScanner?.name }}</h5>
         <button type="button" class="btn-close" (click)="showEditModal = false"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="editForm">
           <div class="mb-3">
-            <label class="form-label">Nom *</label>
+            <label class="form-label">{{ 'COMMON.NAME' | translate }} *</label>
             <input type="text" class="form-control" formControlName="name">
           </div>
           <div class="mb-3">
-            <label class="form-label">Type *</label>
+            <label class="form-label">{{ 'SCANNERS.TYPE' | translate }} *</label>
             <select class="form-select" formControlName="type">
               <option *ngFor="let t of scannerTypes" [value]="t">{{ t }}</option>
             </select>
           </div>
           <div class="mb-3">
-            <label class="form-label">URL de base *</label>
+            <label class="form-label">{{ 'SCANNERS.BASE_URL' | translate }} *</label>
             <input type="url" class="form-control" formControlName="baseUrl">
           </div>
           <div class="mb-3">
-            <label class="form-label">API Key / Token <small class="text-muted">(laisser vide pour ne pas modifier)</small></label>
+            <label class="form-label">{{ 'SCANNERS.API_KEY' | translate }} <small class="text-muted">({{ 'SCANNERS.LEAVE_BLANK_TO_KEEP' | translate }})</small></label>
             <input type="password" class="form-control" formControlName="apiKey">
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Nom d'utilisateur <small class="text-muted">(optionnel)</small></label>
+              <label class="form-label">{{ 'SCANNERS.USERNAME' | translate }} <small class="text-muted">({{ 'COMMON.OPTIONAL' | translate }})</small></label>
               <input type="text" class="form-control" formControlName="username">
             </div>
             <div class="col-md-6">
-              <label class="form-label">Mot de passe <small class="text-muted">(optionnel)</small></label>
+              <label class="form-label">{{ 'SCANNERS.PASSWORD' | translate }} <small class="text-muted">({{ 'COMMON.OPTIONAL' | translate }})</small></label>
               <input type="password" class="form-control" formControlName="password">
             </div>
           </div>
           <div class="form-check form-switch">
             <input class="form-check-input" type="checkbox" formControlName="enabled" id="edit-enabled">
-            <label class="form-check-label" for="edit-enabled">Activé</label>
+            <label class="form-check-label" for="edit-enabled">{{ 'SCANNERS.ENABLED' | translate }}</label>
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showEditModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showEditModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-warning" (click)="submitEdit()"
           [disabled]="editForm.invalid || loading">
           <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
-          Modifier
+          {{ 'COMMON.EDIT' | translate }}
         </button>
       </div>
     </div>

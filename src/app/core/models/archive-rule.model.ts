@@ -28,6 +28,12 @@ export interface ArchiveRule {
   updatedAt: string;
 }
 
+/** Request body for POST /api/archive-rules/unarchive */
+export interface UnarchiveRequest {
+  entityType: ArchivableEntityType;
+  entityId: string;
+}
+
 /** Request body for POST/PATCH /api/archive-rules */
 export interface ArchiveRuleRequest {
   entityType: ArchivableEntityType;

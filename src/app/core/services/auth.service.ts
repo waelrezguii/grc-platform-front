@@ -44,4 +44,13 @@ export class AuthService {
   getRole(): string {
     return this.getCurrentUser()?.role ?? '';
   }
+
+  /** Returns true when the logged-in user's role is one of the supplied roles */
+  hasRole(...roles: string[]): boolean {
+    return roles.includes(this.getRole());
+  }
+
+  isSuperAdmin(): boolean {
+    return this.getRole() === 'SUPER_ADMIN';
+  }
 }

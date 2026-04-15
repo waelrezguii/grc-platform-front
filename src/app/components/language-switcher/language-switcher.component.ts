@@ -1,6 +1,10 @@
 import { Component, OnInit, EventEmitter, Output } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
+import { HttpClient } from '@angular/common/http';
 import { TranslateHelperService } from '../../core/services/translate-helper.service';
+import { AuthService } from '../../core/services/auth.service';
+import { catchError } from 'rxjs/operators';
+import { of } from 'rxjs';
 
 @Component({
   selector: 'app-language-switcher',
@@ -11,30 +15,58 @@ export class LanguageSwitcherComponent implements OnInit {
   currentLang: string = '';
   @Output() languageChanged = new EventEmitter<string>();
 
+  private readonly API_URL = 'http://localhost:8080';
+
   constructor(
     private translateService: TranslateService,
-    public translateHelper: TranslateHelperService
+    public translateHelper: TranslateHelperService,
+    private authService: AuthService,
+    private http: HttpClient
   ) {
     this.currentLang = translateService.currentLang || translateService.getDefaultLang() || 'en';
   }
 
-  ngOnInit(): void {
-    setTimeout(() => {
-      this.translateHelper.debugTranslations();
-    }, 2000);
-  }
+  ngOnInit(): void {}
 
   switchLanguage(lang: string): void {
-    const normalized = lang.toLowerCase().startsWith('fr') ? 'fr' : lang.toLowerCase().startsWith('en') ? 'en' : 'en';
+    const normalized = this.normalizeLang(lang);
 
-    // Preload target language to avoid raw keys, then switch
     this.translateService.getTranslation(normalized).subscribe({
       next: () => {
         this.translateService.use(normalized);
         this.currentLang = normalized;
         localStorage.setItem('preferredLanguage', normalized);
+        this.applyRtl(normalized);
         this.languageChanged.emit(normalized);
+        this.patchUserLanguage(normalized);
       }
     });
   }
-} 
+
+  private normalizeLang(lang: string): string {
+    const l = lang.toLowerCase();
+    if (l.startsWith('fr')) return 'fr';
+    if (l.startsWith('ar')) return 'ar';
+    return 'en';
+  }
+
+  private applyRtl(lang: string): void {
+    if (lang === 'ar') {
+      document.documentElement.setAttribute('dir', 'rtl');
+      document.documentElement.setAttribute('lang', 'ar');
+    } else {
+      document.documentElement.setAttribute('dir', 'ltr');
+      document.documentElement.setAttribute('lang', lang);
+    }
+  }
+
+  private patchUserLanguage(lang: string): void {
+    const user = this.authService.getCurrentUser();
+    if (!user?.email) return;
+
+    const backendLang = lang.toUpperCase(); // 'EN' | 'FR' | 'AR'
+    this.http.patch(`${this.API_URL}/api/users/`, { email: user.email, language: backendLang })
+      .pipe(catchError(() => of(null)))
+      .subscribe();
+  }
+}

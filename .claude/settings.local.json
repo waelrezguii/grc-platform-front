@@ -7,7 +7,14 @@
       "Bash(xargs grep:*)",
       "Bash(/dev/null find:*)",
       "Bash(npx ng:*)",
-      "Bash(npx tsc:*)"
+      "Bash(npx tsc:*)",
+      "Bash(node -e \"require\\('./src/assets/i18n/en.json'\\)\")",
+      "Bash(node -e \"require\\('./src/assets/i18n/fr.json'\\)\")",
+      "Bash(node -e \"require\\('./src/assets/i18n/ar.json'\\)\")",
+      "Bash(node -e \"try{JSON.parse\\(require\\('fs'\\).readFileSync\\('src/assets/i18n/en.json','utf8'\\)\\); console.log\\('en.json OK'\\)}catch\\(e\\){console.log\\('en.json ERROR:',e.message\\)}\")",
+      "Bash(node -e \"try{JSON.parse\\(require\\('fs'\\).readFileSync\\('src/assets/i18n/fr.json','utf8'\\)\\); console.log\\('fr.json OK'\\)}catch\\(e\\){console.log\\('fr.json ERROR:',e.message\\)}\")",
+      "Bash(node -e \"try{JSON.parse\\(require\\('fs'\\).readFileSync\\('src/assets/i18n/ar.json','utf8'\\)\\); console.log\\('ar.json OK'\\)}catch\\(e\\){console.log\\('ar.json ERROR:',e.message\\)}\")",
+      "Bash(node -e ':*)"
     ]
   }
 }

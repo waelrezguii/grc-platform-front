@@ -1,17 +1,23 @@
-<div class="language-switcher dropdown">
-  <button class="btn btn-dark-theme btn-sm rounded-circle p-1" type="button" id="languageDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-    <i class="bi bi-globe fs-5"></i>
+<div class="language-switcher d-flex align-items-center gap-1">
+  <button
+    class="btn btn-lang btn-sm"
+    [class.active]="currentLang === 'fr'"
+    (click)="switchLanguage('fr')"
+    title="Français">
+    FR
   </button>
-  <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="languageDropdown">
-    <li>
-      <button class="dropdown-item text-white" [class.active]="currentLang === 'en'" (click)="switchLanguage('en')">
-        {{ 'LANGUAGE.ENGLISH' | translate }}
-      </button>
-    </li>
-    <li>
-      <button class="dropdown-item text-white" [class.active]="currentLang === 'fr'" (click)="switchLanguage('fr')">
-        {{ 'LANGUAGE.FRENCH' | translate }}
-      </button>
-    </li>
-  </ul>
+  <button
+    class="btn btn-lang btn-sm"
+    [class.active]="currentLang === 'en'"
+    (click)="switchLanguage('en')"
+    title="English">
+    EN
+  </button>
+  <button
+    class="btn btn-lang btn-sm btn-lang--ar"
+    [class.active]="currentLang === 'ar'"
+    (click)="switchLanguage('ar')"
+    title="العربية">
+    ع
+  </button>
 </div>

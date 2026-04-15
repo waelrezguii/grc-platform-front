@@ -23,7 +23,7 @@ export class UserManagementComponent implements OnInit {
 
   selectedUser: UserResponse | null = null;
 
-  availableRoles = ['ADMIN', 'ANALYST', 'SECURITY_REFERENT', 'AUDITOR', 'RISK_MANAGER'];
+  availableRoles = ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'RSSI', 'AUDITEUR', 'USER'];
   allowedDomain = '@stb.com';
 
   constructor(private userService: UserService, private fb: FormBuilder) {

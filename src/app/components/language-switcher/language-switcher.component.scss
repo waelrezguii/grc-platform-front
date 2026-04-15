@@ -1,56 +1,30 @@
 .language-switcher {
-  .btn-dark-theme {
-    background: rgba(0, 150, 136, 0.2); // Cyber green background to match navbar theme
-    color: rgba(255, 255, 255, 0.9); // Light text
-    border: 1px solid rgba(0, 150, 136, 0.4);
-    width: 32px;
-    height: 32px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    
+  .btn-lang {
+    background: rgba(0, 150, 136, 0.15);
+    color: rgba(255, 255, 255, 0.75);
+    border: 1px solid rgba(0, 150, 136, 0.3);
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 6px;
+    letter-spacing: 0.04em;
+    transition: background 0.18s, color 0.18s, border-color 0.18s;
+
     &:hover {
-      background: rgba(0, 150, 136, 0.3); // Slightly lighter on hover
-      transform: translateY(-2px);
-      box-shadow: 0 4px 16px rgba(0, 150, 136, 0.4);
-      border-color: rgba(0, 150, 136, 0.6);
+      background: rgba(0, 150, 136, 0.28);
+      color: #fff;
+      border-color: rgba(0, 150, 136, 0.55);
     }
-    
-    &:active {
-      transform: translateY(0);
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-      background: rgba(0, 150, 136, 0.25);
-    }
-  }
-  
-  .dropdown-menu {
-    padding: 0.75rem 0;
-    margin-top: 0.5rem;
-    border: none;
-    background: rgba(0, 0, 0, 0.8) !important; // Dark dropdown
-    backdrop-filter: blur(30px) !important;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
-    border-radius: 12px;
-    border: 1px solid rgba(0, 150, 136, 0.2);
-    z-index: 1060;
-  }
-  
-  .dropdown-item {
-    padding: 0.6rem 1.25rem;
-    transition: all 0.2s;
-    border-radius: 8px;
-    margin: 0 0.5rem;
-    color: rgba(255, 255, 255, 0.8) !important;
-    
-    &:hover {
-      background: rgba(0, 150, 136, 0.15) !important;
-      color: #26b9a9 !important;
-      transform: translateX(4px);
-    }
-    
+
     &.active {
-      background-color: #009688;
-      color: #ffffff;
+      background: rgba(0, 150, 136, 0.55);
+      color: #fff;
+      border-color: #009688;
+    }
+
+    &--ar {
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+      font-size: 0.8rem;
     }
   }
 }

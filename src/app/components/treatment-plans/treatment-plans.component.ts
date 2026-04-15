@@ -24,6 +24,8 @@ export class TreatmentPlansComponent implements OnInit {
   showEditModal = false;
   showActionsModal = false;
   showAddActionModal = false;
+  showEffectivenessModal = false;
+  selectedEffectiveness: number | null = null;
 
   selectedPlan: TreatmentPlan | null = null;
 
@@ -37,6 +39,11 @@ export class TreatmentPlansComponent implements OnInit {
 
   treatmentStrategies = ['REDUCE', 'ACCEPT', 'TRANSFER', 'AVOID'];
   priorities = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
+  treatmentEffectivenessOptions = [
+    { value: 1, label: '1 - Efficace' },
+    { value: 2, label: '2 - Insuffisant' },
+    { value: 3, label: '3 - Inexistant' }
+  ];
 
   constructor(
     private planService: TreatmentPlanService,
@@ -52,23 +59,25 @@ export class TreatmentPlansComponent implements OnInit {
 
   initForms(): void {
     this.createForm = this.fb.group({
-      title:             ['', Validators.required],
-      description:       [''],
-      scenarioId:        ['', Validators.required],
-      assessmentId:      [''],
-      treatmentStrategy: ['REDUCE', Validators.required],
-      dueDate:           [''],
-      estimatedBudget:   [null],
-      progressPct:       [0, [Validators.min(0), Validators.max(100)]]
+      title:                  ['', Validators.required],
+      description:            [''],
+      scenarioId:             ['', Validators.required],
+      assessmentId:           [''],
+      treatmentStrategy:      ['REDUCE', Validators.required],
+      dueDate:                [''],
+      estimatedBudget:        [null],
+      progressPct:            [0, [Validators.min(0), Validators.max(100)]],
+      treatmentEffectiveness: [null]
     });
 
     this.editForm = this.fb.group({
-      title:             [''],
-      description:       [''],
-      treatmentStrategy: [''],
-      dueDate:           [''],
-      estimatedBudget:   [null],
-      progressPct:       [0, [Validators.min(0), Validators.max(100)]]
+      title:                  [''],
+      description:            [''],
+      treatmentStrategy:      [''],
+      dueDate:                [''],
+      estimatedBudget:        [null],
+      progressPct:            [0, [Validators.min(0), Validators.max(100)]],
+      treatmentEffectiveness: [null]
     });
 
     this.actionForm = this.fb.group({
@@ -111,12 +120,13 @@ export class TreatmentPlansComponent implements OnInit {
   openEdit(plan: TreatmentPlan): void {
     this.selectedPlan = plan;
     this.editForm.patchValue({
-      title:             plan.title,
-      description:       plan.description,
-      treatmentStrategy: plan.treatmentStrategy,
-      dueDate:           plan.dueDate?.substring(0, 10),
-      estimatedBudget:   plan.estimatedBudget,
-      progressPct:       plan.progressPct
+      title:                  plan.title,
+      description:            plan.description,
+      treatmentStrategy:      plan.treatmentStrategy,
+      dueDate:                plan.dueDate?.substring(0, 10),
+      estimatedBudget:        plan.estimatedBudget,
+      progressPct:            plan.progressPct,
+      treatmentEffectiveness: plan.treatmentEffectiveness ?? null
     });
     this.showEditModal = true;
   }
@@ -239,6 +249,56 @@ export class TreatmentPlansComponent implements OnInit {
       case 'MEDIUM':   return 'badge-medium';
       case 'LOW':      return 'badge-low';
       default:         return 'badge-default';
+    }
+  }
+
+  getTargetRiskScoreClass(score: number | undefined): string {
+    switch (score) {
+      case 1: return 'badge-low';
+      case 2: return 'badge-medium';
+      case 3: return 'badge-high';
+      case 4: return 'badge-critical';
+      case 5: return 'badge-critical';
+      default: return 'badge-default';
+    }
+  }
+
+  getTargetRiskScoreLabel(score: number | undefined): string {
+    switch (score) {
+      case 1: return 'Mineur';
+      case 2: return 'Notable';
+      case 3: return 'Fort';
+      case 4: return 'Très fort';
+      case 5: return 'Critique';
+      default: return '—';
+    }
+  }
+
+  openEffectiveness(plan: TreatmentPlan): void {
+    this.selectedPlan = plan;
+    this.selectedEffectiveness = plan.treatmentEffectiveness ?? null;
+    this.showEffectivenessModal = true;
+  }
+
+  submitEffectiveness(): void {
+    if (!this.selectedPlan) return;
+    this.planService.update(this.selectedPlan.id, { treatmentEffectiveness: this.selectedEffectiveness }).subscribe({
+      next: () => {
+        this.successMessage = 'Efficacité mise à jour.';
+        this.showEffectivenessModal = false;
+        this.loadPlans();
+        setTimeout(() => this.successMessage = '', 3000);
+      },
+      error: () => this.error = 'Erreur mise à jour efficacité.'
+    });
+  }
+
+  getTreatmentEffectivenessLabel(value: number | undefined): string {
+    switch (value) {
+      case 1: return 'Efficace';
+      case 2: return 'Insuffisant';
+      case 3: return 'Inexistant';
+      default: return '—';
     }
   }
   approvePlan(id: string): void {

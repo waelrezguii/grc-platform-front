@@ -16,10 +16,11 @@ export interface RiskRegisterEntry {
   impact: number;
   rawRiskScore: number;
   rawRiskLevel: string;
-  residualLikelihood: number;
-  residualImpact: number;
+  residualLikelihood?: number;
+  residualImpact?: number;
   residualRiskScore: number;
   residualRiskLevel: string;
+  targetRiskScore?: number;
   riskGlobalStatus: string;
   treatmentStrategy?: string;
   treatmentPlanId?: string;

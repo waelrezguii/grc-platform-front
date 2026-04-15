@@ -1,6 +1,8 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { RiskRegisterService } from '../../core/services/risk-register.service';
+import { TreatmentPlanService } from '../../core/services/treatment-plan.service';
 import { RiskRegisterEntry } from '../../core/models/risk-register.model';
+import { TreatmentPlan } from '../../core/models/treatment-plan.model';
 import { RiskSummary, HeatmapCell } from '../../core/models/dashboard.model';
 import { Chart, registerables } from 'chart.js';
 
@@ -26,8 +28,12 @@ export class RiskRegisterComponent implements OnInit, OnDestroy {
   pageSize = 20;
 
   heatmapChart: any = null;
+  private plansMap: Map<string, TreatmentPlan> = new Map();
 
-  constructor(private riskRegisterService: RiskRegisterService) {}
+  constructor(
+    private riskRegisterService: RiskRegisterService,
+    private treatmentPlanService: TreatmentPlanService
+  ) {}
 
   ngOnInit(): void {
     this.loadAll();
@@ -47,20 +53,31 @@ export class RiskRegisterComponent implements OnInit, OnDestroy {
   }
 
   loadEntries(): void {
-  this.riskRegisterService.getAll(this.currentPage, this.pageSize).subscribe({
-    next: (data) => {
-      console.log('Entries:', data);
-      this.entries = data.content;
-      this.totalElements = data.totalElements;
-      this.loading = false;
-    },
-    error: (err) => {
-      console.error('Error:', err);
-      this.error = 'Erreur chargement registre.';
-      this.loading = false;
-    }
-  });
-}
+    this.riskRegisterService.getAll(this.currentPage, this.pageSize).subscribe({
+      next: (data) => {
+        this.entries = data.content;
+        this.totalElements = data.totalElements;
+        this.loading = false;
+        this.enrichWithTargetRiskScore();
+      },
+      error: () => {
+        this.error = 'Erreur chargement registre.';
+        this.loading = false;
+      }
+    });
+  }
+
+  private enrichWithTargetRiskScore(): void {
+    this.treatmentPlanService.getAll(0, 200).subscribe({
+      next: (data) => {
+        data.content.forEach(plan => this.plansMap.set(plan.scenarioId, plan));
+        this.entries = this.entries.map(entry => ({
+          ...entry,
+          targetRiskScore: this.plansMap.get(entry.scenarioId)?.targetRiskScore ?? entry.targetRiskScore
+        }));
+      }
+    });
+  }
 
   loadSummary(): void {
     this.riskRegisterService.getSummary().subscribe({
@@ -115,6 +132,28 @@ export class RiskRegisterComponent implements OnInit, OnDestroy {
       case 'MEDIUM':   return 'badge-medium';
       case 'LOW':      return 'badge-low';
       default:         return 'badge-default';
+    }
+  }
+
+  getTargetRiskScoreClass(score: number | undefined): string {
+    switch (score) {
+      case 1: return 'badge-low';
+      case 2: return 'badge-medium';
+      case 3: return 'badge-high';
+      case 4: return 'badge-critical';
+      case 5: return 'badge-critical';
+      default: return 'badge-default';
+    }
+  }
+
+  getTargetRiskScoreLabel(score: number | undefined): string {
+    switch (score) {
+      case 1: return 'Mineur';
+      case 2: return 'Notable';
+      case 3: return 'Fort';
+      case 4: return 'Très fort';
+      case 5: return 'Critique';
+      default: return '—';
     }
   }
 

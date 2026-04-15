@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { ArchiveRule, ArchiveRuleRequest } from '../models/archive-rule.model';
+import { ArchiveRule, ArchiveRuleRequest, UnarchiveRequest } from '../models/archive-rule.model';
 
 @Injectable({ providedIn: 'root' })
 export class ArchiveRulesService {
@@ -42,5 +42,14 @@ export class ArchiveRulesService {
    */
   run(id: string): Observable<ArchiveRule> {
     return this.http.post<ArchiveRule>(`${this.base}/${id}/run`, {});
+  }
+
+  /**
+   * POST /api/archive-rules/unarchive
+   * Restores an archived record back to its pre-archive state.
+   * Returns 204 No Content on success.
+   */
+  unarchive(req: UnarchiveRequest): Observable<void> {
+    return this.http.post<void>(`${this.base}/unarchive`, req);
   }
 }

@@ -69,18 +69,143 @@
     "FILTER_BY_LEVEL": "Filter by Risk Level",
     "FILTER_BY_ASSET": "Filter by Asset",
     "ALL_LEVELS": "All Levels",
-    "ALL_ASSETS": "All Assets"
+    "ALL_ASSETS": "All Assets",
+    "SUBTITLE": "GRC Platform — Overview",
+    "LOADING_RISKS": "Loading risk data...",
+    "LOADING_ASSETS": "Loading asset data...",
+    "LOADING_VULNERABILITIES": "Loading vulnerability data...",
+    "LOADING_THREATS": "Loading threat data...",
+    "LOADING_CONTROLS": "Loading control data...",
+    "LOADING_GOVERNANCE": "Loading governance data...",
+    "LOADING_COMPLIANCE": "Loading compliance data...",
+    "LOADING_AUDIT": "Loading audit data...",
+    "LOADING_KPI": "Loading KPIs...",
+    "COMING_SOON": "This dashboard will be available soon.",
+    "RISK_REDUCTION": "Reduction",
+    "NO_PRIORITY_DATA": "No priority score calculated",
+    "KPI": {
+      "TOTAL_RISKS": "Total Risks",
+      "OPEN_RISKS": "Open Risks",
+      "TREATED_RISKS": "Treated Risks",
+      "ACCEPTED_RISKS": "Accepted Risks",
+      "IN_TREATMENT": "In Treatment",
+      "AVG_RAW_SCORE": "Average Raw Score",
+      "AVG_RESIDUAL_SCORE": "Average Residual Score",
+      "REDUCTION_RATE": "Reduction Rate",
+      "OVERDUE_REVIEWS": "Overdue Reviews",
+      "CRITICAL_PRIORITY": "Critical Priority",
+      "TOTAL_ASSETS": "Total Assets",
+      "ACTIVE_ASSETS": "Active Assets",
+      "MAINTENANCE_ASSETS": "In Maintenance",
+      "ACQUISITION_ASSETS": "In Acquisition",
+      "EXPIRING_ASSETS": "Expiring Soon",
+      "OVERDUE_ASSETS": "Overdue",
+      "KRI_SECTION_TITLE": "Key Risk Indicators (KRI)",
+      "KRI_NORMAL": "Normal",
+      "KRI_WARNING": "Warning",
+      "KRI_BREACH": "Breach",
+      "TOTAL_KRI": "Total KRI",
+      "DOMAIN_HEALTH_TITLE": "Global Domain Health",
+      "GRC_HEALTH_RADAR": "GRC Health Radar",
+      "RADAR_SCORE_NOTE": "Score = % of items in target state per domain",
+      "DOMAIN_SCORES": "Score by Domain",
+      "KRI_STATUS_CHART": "KRI Status",
+      "NO_KRI": "No KRI registered",
+      "MANAGE_KRI": "Manage KRIs →",
+      "MULTI_DOMAIN_SNAPSHOT": "Multi-domain Snapshot",
+      "SNAPSHOT_RISKS": "Risks",
+      "SNAPSHOT_ASSETS": "Assets",
+      "SNAPSHOT_VULNS": "Vulnerabilities",
+      "SNAPSHOT_CRITICAL": "Critical",
+      "SNAPSHOT_CONTROLS": "Controls",
+      "SNAPSHOT_IMPLEMENTED": "Implemented",
+      "SNAPSHOT_AUDIT": "Audit",
+      "SNAPSHOT_OPEN_FINDINGS": "Open Findings",
+      "SNAPSHOT_COMPLIANCE": "Compliance",
+      "SNAPSHOT_COMPLETED_EVALS": "Completed Evaluations",
+      "SNAPSHOT_GOVERNANCE": "Governance",
+      "SNAPSHOT_APPROVED_POLICIES": "Approved Policies",
+      "KRI_BREACHED_TITLE": "KRI in Breach",
+      "KRI_WARNING_TITLE": "KRI in Warning",
+      "COL_CURRENT_VALUE": "Current Value",
+      "COL_WARNING_THRESHOLD": "Warning Threshold",
+      "COL_BREACH_THRESHOLD": "Breach Threshold",
+      "COL_DIRECTION": "Direction",
+      "COL_LAST_EVAL": "Last Evaluation",
+      "DIRECTION_ABOVE": "↑ Above",
+      "DIRECTION_BELOW": "↓ Below",
+      "ALL_KRI_NORMAL": "All KRIs are normal",
+      "NO_BREACH_OR_WARNING": "No active breach or warning."
+    },
+    "CHART": {
+      "TREATMENT_STRATEGIES": "Treatment Strategies",
+      "RISKS_BY_STATUS": "Risks by Status",
+      "RISKS_BY_LEVEL": "Risks by Level",
+      "TOP_RISKY_ASSETS": "Top Risky Assets",
+      "RISK_MATRIX": "Risk Matrix — Likelihood × Impact",
+      "RAW_VS_RESIDUAL": "Raw vs Residual Risk by Level",
+      "PRIORITY_SCORE": "Priority Score",
+      "LIFECYCLE": "Lifecycle",
+      "EXPIRING_30_DAYS": "Assets expiring in 30 days"
+    },
+    "MATRIX": {
+      "LOW": "Low",
+      "MEDIUM": "Medium",
+      "HIGH": "High",
+      "CRITICAL": "Critical",
+      "LIKELIHOOD": "Likelihood",
+      "MORE": "more"
+    },
+    "TABLE": {
+      "NO_RISKY_ASSETS": "No risky assets",
+      "NO_SCENARIOS": "No risk scenarios",
+      "TOP_SCENARIOS": "Top Scenarios — Highest Raw Risk Score",
+      "COL_SCENARIO": "Scenario",
+      "COL_ASSET": "Asset",
+      "COL_THREAT": "Threat",
+      "COL_RAW": "Raw",
+      "COL_RAW_LEVEL": "Raw Level",
+      "COL_RESIDUAL": "Residual",
+      "COL_RESIDUAL_LEVEL": "Residual Level",
+      "COL_STRATEGY": "Strategy",
+      "COL_NAME": "Name",
+      "COL_RISK_LEVEL": "Risk Level",
+      "COL_STATUS": "Status",
+      "COL_ACTIONS": "Actions",
+      "COL_REF": "Reference",
+      "COL_CATEGORY": "Category",
+      "COL_LIFECYCLE": "Lifecycle",
+      "COL_END_OF_LIFE": "End of Life",
+      "NO_EXPIRING": "No assets expiring in the next 30 days"
+    },
+    "LINK": {
+      "VIEW_ALL_ASSETS": "View all assets →",
+      "VIEW_FULL_REGISTER": "View full register →"
+    },
+    "AUDIT": {
+      "NO_OPEN_FINDINGS": "No open findings",
+      "VIEW_ALL_FINDINGS": "View all findings →",
+      "PRIORITY_RECOMMENDATIONS": "Priority Recommendations",
+      "NO_RECOMMENDATIONS": "No recommendations in progress",
+      "VIEW_ALL_RECOMMENDATIONS": "View all recommendations →",
+      "RECENT_CAMPAIGNS": "Recent Campaigns",
+      "NO_CAMPAIGNS": "No campaigns registered",
+      "VIEW_ALL_CAMPAIGNS": "View all campaigns →",
+      "FINDINGS_STATUS": "Findings Status",
+      "CAMPAIGNS_BY_STATUS": "Campaigns by Status",
+      "MANAGE_CAMPAIGNS": "Manage campaigns →",
+      "OPEN_FINDINGS_TITLE": "Open Findings"
+    }
   },
   "THREATS": {
     "TITLE": "Threats Management",
     "SUBTITLE": "Track and manage potential threats to your assets",
-    "DESCRIPTION": "A threat is a potential cause of an incident that may result in harm to a system or organization. Manage your threats here.",
+    "DESCRIPTION": "Description",
     "ADD_NEW": "Add New Threat",
     "SEARCH": "Search",
     "SEARCH_PLACEHOLDER": "Search by name or description",
     "ALL": "All",
     "NAME": "Name",
-    "DESCRIPTION": "Description",
     "SOURCE": "Source Type",
     "SOURCE_TYPE": "Source Type",
     "CATEGORY": "Category",
@@ -91,21 +216,18 @@
     "ASSETS": "Affected Assets",
     "LAST_UPDATED": "Last Updated",
     "ACTIONS": "Actions",
-    
     "TOP_THREATS_BY_LIKELIHOOD": "Top Threats by Likelihood",
     "RECENTLY_UPDATED": "Recently Updated Threats",
     "NO_ACTIVE_THREATS": "No active threats found",
     "NO_RECENT_THREATS": "No recent activity",
     "NO_THREATS_FOUND": "No threats found",
     "NO_RESULTS": "Try adjusting your filters or create a new threat",
-    
     "EDIT": "Edit Threat",
     "DELETE": "Delete Threat",
     "DELETE_CONFIRM_TITLE": "Confirm Deletion",
     "DELETE_CONFIRM_MESSAGE": "Are you sure you want to delete this threat? This action cannot be undone.",
     "DELETE_SUCCESS": "Threat deleted successfully",
     "DELETE_ERROR": "Error deleting threat",
-    
     "SINCE_LAST_UPDATE": "since last update",
     "SORT_BY": "Sort By",
     "SORT_BY_NAME": "Name",
@@ -113,9 +235,7 @@
     "SORT_BY_STATUS": "Status",
     "SORT_BY_UPDATED": "Last Updated",
     "CLEAR_ALL": "Clear All Filters",
-    
     "ERROR_LOADING": "There was an error loading threats. Please try again.",
-    
     "FORM": {
       "CREATE_TITLE": "Add New Threat",
       "TITLE_NEW": "Add New Threat",
@@ -212,7 +332,6 @@
     "FORM": {
       "NEW_TITLE": "New Risk Scenario",
       "EDIT_TITLE": "Edit Risk Scenario",
-      "SUBTITLE": "Define a risk scenario by associating a threat, vulnerability, and assets",
       "SUBTITLE": "Define a risk scenario by associating a threat, vulnerability, and assets",
       "NAME": "Scenario Name",
       "DESCRIPTION": "Scenario Description",
@@ -511,7 +630,7 @@
       "TYPE_DOCUMENT_PHYSIQUE": "Physical Document",
       "TYPE_FOURNISSEUR": "Supplier",
       "TYPE_RESSOURCE_HUMAINE": "Human Resource",
-      "TYPE_LOCAL": "Premises",
+      "TYPE_LOCAL": "Premises Type",
       "TYPE_REQUIRED": "Type is required",
       "TYPE_HELP": "Select the appropriate asset type for your organization",
       "CATEGORY": "Asset Category *",
@@ -560,7 +679,6 @@
       "NOM_PRENOM_PLACEHOLDER": "Enter full name",
       "NOM_LOCAL": "Premises Name",
       "NOM_LOCAL_PLACEHOLDER": "Enter premises name",
-      "TYPE_LOCAL": "Premises Type",
       "SELECT_TYPE_LOCAL": "Select premises type",
       "TYPE_LOCAL_SIEGE": "Headquarters",
       "TYPE_LOCAL_SITE_REGIONAL": "Regional Site",
@@ -626,42 +744,9 @@
       "4": "Medium-High",
       "5": "High"
     },
-    "CONFIDENTIALITY": {
-      "LEVEL_5": "Top Secret",
-      "LEVEL_4": "Secret",
-      "LEVEL_3": "Confidential",
-      "LEVEL_2": "Internal",
-      "LEVEL_1": "Public",
-      "DESC_5": "Extremely sensitive information whose disclosure would cause irreversible damage to the company's reputation. Accessible only to a very small number of people, under exceptional conditions and with rigorous authorizations.",
-      "DESC_4": "Information of great strategic importance whose disclosure would cause serious, prolonged or lasting harm to the company. Accessible to a very limited number of specifically designated people.",
-      "DESC_3": "Important information whose disclosure could alter the reputation or disrupt the internal operations of the company. Accessible to a restricted number of people based on clearly defined access needs.",
-      "DESC_2": "Sensitive information intended only for internal use, the disclosure of which does not directly affect security but may disrupt the company's internal operations, on a need-to-know basis.",
-      "DESC_1": "Non-sensitive information that can be freely disseminated without harm outside the company. Accessible to the public without restriction."
-    },
-    "INTEGRITY": {
-      "LEVEL_5": "Critical",
-      "LEVEL_4": "Very High",
-      "LEVEL_3": "High",
-      "LEVEL_2": "Notable",
-      "LEVEL_1": "Minor",
-      "DESC_5": "Integrity is essential, any modification, alteration or destruction of data could lead to catastrophic consequences (financial, regulatory, operational).",
-      "DESC_4": "Integrity is very important, errors or alterations can have a significant impact on operations, but the consequences are manageable in the medium term.",
-      "DESC_3": "Integrity is important but a partial alteration would only have a limited impact on operations with the possibility of quick correction.",
-      "DESC_2": "Integrity is desirable but not critical, an accidental modification only has a minor impact on internal processes.",
-      "DESC_1": "Integrity is of low importance, an alteration will not have a measurable impact on operations or compliance."
-    },
-    "AVAILABILITY": {
-      "LEVEL_5": "≤ 1 Hour",
-      "LEVEL_4": "≤ 4 Hours",
-      "LEVEL_3": "≤ 1 Day",
-      "LEVEL_2": "≤ 5 Days",
-      "LEVEL_1": "> 5 Days",
-      "DESC_5": "Maximum allowable interruption duration less than or equal to 1 hour: any interruption beyond one hour is considered unacceptable.",
-      "DESC_4": "Maximum allowable interruption duration less than or equal to 4 hours: any interruption beyond 4 hours is considered unacceptable.",
-      "DESC_3": "Maximum allowable interruption duration less than or equal to 1 day: any interruption beyond 1 day is considered unacceptable.",
-      "DESC_2": "Maximum allowable interruption duration less than or equal to 5 days: any interruption beyond 5 days is considered unacceptable.",
-      "DESC_1": "Maximum allowable interruption duration greater than 5 days: prolonged unavailability does not directly affect key operations."
-    },
+    "CONFIDENTIALITY": "Confidentiality",
+    "INTEGRITY": "Integrity",
+    "AVAILABILITY": "Availability",
     "AFFECTED_BY_VULNERABILITY": "Assets Affected by Vulnerability",
     "AFFECTS_FOLLOWING": "This vulnerability affects the following assets",
     "ASSET": "asset(s)",
@@ -670,9 +755,6 @@
     "TYPE": "Type",
     "CATEGORY": "Category",
     "DESCRIPTION": "Description",
-    "CONFIDENTIALITY": "Confidentiality",
-    "INTEGRITY": "Integrity",
-    "AVAILABILITY": "Availability",
     "UNKNOWN": "Unknown",
     "CRITICAL_ASSETS": "Critical Assets",
     "VERY_HIGH_ASSETS": "Very High Risk Assets",
@@ -707,15 +789,14 @@
     "PENDING_CONTROLS": "Pending Controls",
     "COVERAGE_BY_CRITICALITY": "Coverage by Criticality",
     "RECENTLY_MODIFIED": "Recently Modified Assets",
-    "ACTION": "Action",
+    "ACTION": {
+      "EDIT": "Edit"
+    },
     "DATE": "Date",
     "USER": "User",
     "NO_RECENT_CHANGES": "No recent changes",
     "ADD_ASSET": "Add Asset",
-    "CRITICAL": "Critical",
-    "ACTION": {
-      "EDIT": "Edit"
-    }
+    "CRITICAL": "Critical"
   },
   "TOP_ASSETS": {
     "TITLE": "Most Vulnerable Assets",
@@ -791,7 +872,7 @@
     "PROFILE": "Profile",
     "SETTINGS": "Settings",
     "LOGOUT": "Logout",
-    "LOADING": "Loading...",
+    "LOADING": "Loading",
     "FILTER": "Filter",
     "FILTER_PLACEHOLDER": "Enter search terms...",
     "FILTER_AND_SEARCH": "Filter and Search",
@@ -809,11 +890,8 @@
     "STATUS": "Status",
     "ACTIONS": "Actions",
     "VALIDATION": {
+      "REQUIRED": "This field is required",
       "REQUIRED_FIELD": "This field is required",
-      "MINIMUM_LENGTH": "Minimum length is {{length}} characters",
-      "MAXIMUM_LENGTH": "Maximum length is {{length}} characters",
-      "INVALID_EMAIL": "Please enter a valid email address",
-      "PASSWORDS_DONT_MATCH": "Passwords don't match",
       "INVALID_FORMAT": "Invalid format",
       "MIN_LENGTH": "Minimum length is {{value}} characters",
       "MAX_LENGTH": "Maximum length is {{value}} characters"
@@ -828,33 +906,35 @@
     "SORT": "Sort",
     "EXPORT": "Export",
     "IMPORT": "Import",
-    "ACTIONS": "Actions",
     "BACK": "Back",
     "NEXT": "Next",
     "SUBMIT": "Submit",
-    "VALIDATION": {
-      "REQUIRED": "This field is required",
-      "REQUIRED_FIELD": "This field is required",
-      "INVALID_FORMAT": "Invalid format",
-      "MIN_LENGTH": "Minimum length is {{value}} characters",
-      "MAX_LENGTH": "Maximum length is {{value}} characters"
-    },
     "LOADING_DATA": "Loading data...",
-    "ALL": "All",
-    "SEARCH": "Search",
-    "LOADING": "Loading",
-    "CANCEL": "Cancel",
-    "DELETE": "Delete",
-    "CLEAR_FILTERS": "Clear Filters",
-    "ACTIONS": "Actions"
+    "NO_DATA": "No data found",
+    "DETAILS": "Details",
+    "HISTORY": "History",
+    "REFRESH": "Refresh",
+    "ADD": "Add",
+    "CREATE": "Create",
+    "OPTIONAL": "optional",
+    "PAGE": "Page",
+    "DATE": "Date",
+    "TITLE": "Title",
+    "TYPE": "Type",
+    "SEVERITY": "Severity",
+    "PRIORITY": "Priority",
+    "DUE_DATE": "Due Date",
+    "SCOPE": "Scope",
+    "PLANNED_START": "Planned Start",
+    "PLANNED_END": "Planned End",
+    "DOMAIN": "Domain",
+    "METRIC": "Metric",
+    "VALUE": "Value",
+    "TOTAL": "Total",
+    "CATEGORY": "Category"
   },
   "RISKS": {
     "NAME": "Name",
-    "SEVERITY": "Severity",
-    "FREQUENCY": "Frequency",
-    "LEVEL": "Risk Level",
-    "STATUS": "Status",
-    "ASSETS": "Assets",
     "SEVERITY": {
       "MINOR": "Minor",
       "NOTABLE": "Notable",
@@ -869,13 +949,6 @@
       "LIKELY": "Likely",
       "ALMOST_CERTAIN": "Almost Certain"
     },
-    "STATUS": {
-      "OPEN": "Open",
-      "IN_TREATMENT": "In Treatment",
-      "MITIGATED": "Mitigated",
-      "ACCEPTED": "Accepted",
-      "CLOSED": "Closed"
-    },
     "LEVEL": {
       "LOW": "Low",
       "MEDIUM": "Medium",
@@ -884,6 +957,14 @@
       "CRITICAL": "Critical",
       "UNKNOWN": "Unknown"
     },
+    "STATUS": {
+      "OPEN": "Open",
+      "IN_TREATMENT": "In Treatment",
+      "MITIGATED": "Mitigated",
+      "ACCEPTED": "Accepted",
+      "CLOSED": "Closed"
+    },
+    "ASSETS": "Assets",
     "TRACKING": {
       "TITLE": "Risk Tracking",
       "SUBTITLE": "Monitor and track changes in risk status over time",
@@ -924,7 +1005,12 @@
       "TARGET_RISK": "Target Risk",
       "SOURCE_REQUIRED": "Source risk is required",
       "TARGET_REQUIRED": "Target risk is required",
-      "TYPE": "Correlation Type",
+      "TYPE": {
+        "CAUSAL": "Causal",
+        "AMPLIFYING": "Amplifying",
+        "MITIGATING": "Mitigating",
+        "RELATED": "Related"
+      },
       "STRENGTH": "Correlation Strength",
       "DESCRIPTION": "Description",
       "MOST_CONNECTED": "Most Connected Risks",
@@ -940,13 +1026,7 @@
       "SELF_CORRELATION_ERROR": "A risk cannot be correlated with itself",
       "NO_DATA_TITLE": "No Risk Correlations Found",
       "NO_DATA_MESSAGE": "There are currently no correlations between risks in the system.",
-      "USE_FORM": "Use the form on the right to create your first risk correlation.",
-      "TYPE": {
-        "CAUSAL": "Causal",
-        "AMPLIFYING": "Amplifying", 
-        "MITIGATING": "Mitigating",
-        "RELATED": "Related"
-      }
+      "USE_FORM": "Use the form on the right to create your first risk correlation."
     }
   },
   "TREATMENT": {
@@ -1119,7 +1199,6 @@
       "CREATE_SUCCESS": "Mitigation plan created successfully",
       "UPDATE_SUCCESS": "Mitigation plan updated successfully"
     },
-    
     "LIST": {
       "TITLE": "Mitigation Plans",
       "ADD_PLAN": "Add Mitigation Plan",
@@ -1130,7 +1209,6 @@
       "COMMENTS": "Comments",
       "UPDATE_STATUS": "Update Status"
     },
-    
     "STATUS": {
       "PLANNED": "Planned",
       "IN_PROGRESS": "In Progress",
@@ -1138,93 +1216,52 @@
       "DELAYED": "Delayed",
       "CANCELLED": "Cancelled"
     },
-    
     "DELETE": {
       "TITLE": "Delete Mitigation Plan",
       "CONFIRM": "Are you sure you want to delete the mitigation plan '{{name}}'?",
       "SUCCESS": "Mitigation plan deleted successfully",
       "ERROR": "Failed to delete mitigation plan"
     },
-    
     "STATUS_UPDATE": {
       "SUCCESS": "Mitigation plan status updated successfully",
       "ERROR": "Failed to update mitigation plan status"
     }
   },
   "CONTROLS": {
-    "DASHBOARD_TITLE": "Control Dashboard",
-    "ALL_CONTROLS": "All Controls",
-    "TEST_HISTORY": "Test History",
-    "TEST_HISTORY_DESCRIPTION": "View the history of control tests and their results",
-    "DASHBOARD": "Dashboard",
-    "EFFECTIVENESS_STATS": "Control Effectiveness",
-    "TYPE_STATS": "Control Types",
-    "OVERVIEW": "Controls Overview",
-    "EFFECTIVE": "Effective",
-    "INSUFFICIENT": "Insufficient",
-    "NON_EXISTENT": "Non-Existent",
-    "MANUAL": "Manual",
-    "SEMI_AUTOMATIC": "Semi-Automatic",
-    "AUTOMATIC": "Automatic",
-    "TOTAL": "Total",
-    "TOTAL_CONTROLS": "Total Controls",
-    "PENDING_TESTS": "Pending Tests",
-    "EFFECTIVENESS_RATE": "Effectiveness Rate",
-    "AUTOMATION_RATE": "Automation Rate",
-    "OVERALL_COMPLIANCE": "Overall Compliance",
-    "UPCOMING_TESTS": "Upcoming Control Tests",
-    "NO_UPCOMING_TESTS": "No upcoming tests scheduled",
-    "ADD_NEW_CONTROL": "Add New Control",
-    "RECORD_TEST": "Record Test",
-    "RECORD_TEST_BUTTON": "Record Test Results",
-
-    "NAME": "Name",
-    "DESCRIPTION": "Description",
-    "EFFECTIVENESS": "Effectiveness",
-    "LAST_TESTED": "Last Tested",
-    "NEXT_TEST_DATE": "Next Test Date",
-    "ACTIONS": "Actions",
-    "CONTROL_NAME": "Control Name",
-    "TEST_DATE": "Test Date",
-    "TEST_RESULT": "Test Result",
-    "TESTER": "Tester",
-    "CONTROL_ID": "Control ID",
-    "TESTER_NAME": "Tester Name",
-    "NOTES": "Notes",
-    
-    "TEST_RESULTS": {
-      "PASS": "Pass",
-      "PARTIAL": "Partial",
-      "FAIL": "Fail",
-      "INCONCLUSIVE": "Inconclusive"
+    "TITLE": "Controls Management",
+    "SUBTITLE": "Manage and monitor security controls across your organization",
+    "ADD_BUTTON": "Add New Control",
+    "SEARCH": "Search controls...",
+    "NO_CONTROLS": "No controls found",
+    "NO_CONTROLS_HINT": "Click the 'Add New Control' button to create one",
+    "STATISTICS": {
+      "EFFECTIVENESS_DISTRIBUTION": "Effectiveness Distribution",
+      "CONTROL_TYPE_DISTRIBUTION": "Control Type Distribution"
     },
-
-    "EDIT_CONTROL": "Edit Control",
-    "ADD_CONTROL": "Add Control",
-    "BASIC_INFO": "Basic Information",
-    "CALCULATED_VALUE": "Value (0-1)",
-    "VALUE_HINT": "The calculated value of this control's effectiveness (0-1)",
-    "VALUE_ERROR": "Value must be between 0 and 1",
-    "ASSOCIATED_RISK": "Associated Risk",
-    "RISK_HINT": "Link this control to a specific risk",
-    
-    "CLASSIFICATION": "Control Classification",
-    "CONTROL_TYPE": "Control Type",
-    "CONTROL_TIMING": "Control Timing",
-    "PERFORMANCE_LEVEL": "Performance Level",
-    "EFFECTIVENESS_HINT": "Calculated based on documentation, traceability and performance",
-    
-    "ATTRIBUTES": "Control Attributes",
-    "HAS_DOCUMENTATION": "Has Documentation",
-    "IS_TRACEABLE": "Is Traceable",
-    "COMPLIES_WITH_FOUR_EYES": "Complies With Four Eyes Principle",
-    
-    "TEST_SUCCESS": "Test results recorded successfully",
-    "TEST_ERROR": "Error recording test results",
-    "CREATE_SUCCESS": "Control created successfully",
-    "CREATE_ERROR": "Error creating control",
-    "UPDATE_SUCCESS": "Control updated successfully",
-    "UPDATE_ERROR": "Error updating control"
+    "EFFECTIVENESS": {
+      "EFFECTIVE": "Effective",
+      "INSUFFICIENT": "Insufficient",
+      "NON_EXISTENT": "Non-Existent"
+    },
+    "CONTROL_TYPE": {
+      "MANUAL": "Manual",
+      "SEMI_AUTOMATIC": "Semi-Automatic",
+      "AUTOMATIC": "Automatic"
+    },
+    "PERFORMANCE": {
+      "PERFORMING": "Performing",
+      "PARTIALLY_PERFORMING": "Partially Performing",
+      "NON_PERFORMING": "Non-Performing"
+    },
+    "TABLE": {
+      "NAME": "Name",
+      "DESCRIPTION": "Description",
+      "EFFECTIVENESS": "Effectiveness",
+      "CONTROL_TYPE": "Control Type",
+      "PERFORMANCE": "Performance",
+      "LAST_UPDATED": "Last Updated",
+      "ACTIONS": "Actions"
+    }
   },
   "COMPLIANCE": {
     "TITLE": "Compliance Management",
@@ -1259,14 +1296,13 @@
       "NO_REQUIREMENTS": "No compliance requirements found"
     },
     "REQUIREMENTS": {
-      "TITLE": "Compliance Requirements",
+      "TITLE": "Title",
       "SUBTITLE": "Manage compliance requirements across different frameworks",
       "ADD_NEW": "Add New Requirement",
       "SEARCH_PLACEHOLDER": "Search by title, standard, or clause",
       "NO_REQUIREMENTS": "No compliance requirements found",
       "NO_REQUIREMENTS_AVAILABLE": "No compliance requirements available",
       "ID": "ID",
-      "TITLE": "Title",
       "STANDARD": "Standard",
       "FRAMEWORK": "Framework",
       "CLAUSE": "Clause",
@@ -1321,7 +1357,6 @@
     "LOADING_ENTRIES": "Loading SoA entries...",
     "FILTER_LABEL": "Filter controls",
     "FILTER_PLACEHOLDER": "Search by ID, title, or description",
-    
     "ACTIONS": {
       "INITIALIZE": "Initialize SoA",
       "AUTO_LINK": "Auto-link Controls",
@@ -1331,14 +1366,12 @@
       "SAVE": "Save",
       "CANCEL": "Cancel"
     },
-    
     "SUCCESS": {
       "INITIALIZED": "SoA initialized with {{count}} controls",
       "AUTO_LINKED": "Successfully linked {{count}} controls",
       "ENTRY_UPDATED": "SoA entry updated successfully",
       "ENTRY_CREATED": "SoA entry created successfully"
     },
-    
     "ERRORS": {
       "LOADING_STATS": "Error loading SoA statistics",
       "LOADING_ENTRIES": "Error loading SoA entries",
@@ -1350,7 +1383,6 @@
       "CREATING_ENTRY": "Error creating SoA entry",
       "MISSING_ANNEX_CONTROL": "Missing Annex Control reference"
     },
-    
     "STATISTICS": {
       "TITLE": "SoA Summary",
       "TOTAL_CONTROLS": "Total Controls",
@@ -1360,7 +1392,6 @@
       "IMPLEMENTATION_PROGRESS": "Implementation Progress",
       "STATUS_BREAKDOWN": "Status Breakdown"
     },
-    
     "STATUS": {
       "NOT_STARTED": "Not Started",
       "IN_PROGRESS": "In Progress",
@@ -1368,13 +1399,11 @@
       "EXCLUDED": "Excluded",
       "UNDER_REVIEW": "Under Review"
     },
-    
     "IMPLEMENTATION": {
       "IMPLEMENTED": "Implemented",
       "NOT_IMPLEMENTED": "Not Implemented",
       "NOT_APPLICABLE": "Not Applicable"
     },
-    
     "TABLE": {
       "ANNEX_ID": "Control ID",
       "TITLE": "Title",
@@ -1387,7 +1416,6 @@
       "NO_DATA": "No SoA entries found",
       "NO_MATCHING_DATA": "No matching entries found for:"
     },
-    
     "FORM": {
       "NEW_TITLE": "New SoA Entry",
       "EDIT_TITLE": "Edit SoA Entry",
@@ -1409,7 +1437,6 @@
       "NO_LINKED_CONTROL": "No linked control",
       "EDITING_NOT_IMPLEMENTED": "Editing functionality is not fully implemented yet"
     },
-    
     "DETAILS": {
       "CONTROL_INFO": "Control Information",
       "DESCRIPTION": "Description",
@@ -1434,40 +1461,288 @@
       "LAST_REVIEWED": "Last Reviewed"
     }
   },
-  "CONTROLS": {
-    "TITLE": "Controls Management",
-    "SUBTITLE": "Manage and monitor security controls across your organization",
-    "ADD_BUTTON": "Add New Control",
-    "SEARCH": "Search controls...",
-    "NO_CONTROLS": "No controls found",
-    "NO_CONTROLS_HINT": "Click the 'Add New Control' button to create one",
-    "STATISTICS": {
-      "EFFECTIVENESS_DISTRIBUTION": "Effectiveness Distribution",
-      "CONTROL_TYPE_DISTRIBUTION": "Control Type Distribution"
-    },
-    "EFFECTIVENESS": {
-      "EFFECTIVE": "Effective",
-      "INSUFFICIENT": "Insufficient",
-      "NON_EXISTENT": "Non-Existent"
-    },
-    "CONTROL_TYPE": {
-      "MANUAL": "Manual",
-      "SEMI_AUTOMATIC": "Semi-Automatic",
-      "AUTOMATIC": "Automatic"
-    },
-    "PERFORMANCE": {
-      "PERFORMING": "Performing",
-      "PARTIALLY_PERFORMING": "Partially Performing",
-      "NON_PERFORMING": "Non-Performing"
-    },
-    "TABLE": {
-      "NAME": "Name",
-      "DESCRIPTION": "Description",
-      "EFFECTIVENESS": "Effectiveness",
-      "CONTROL_TYPE": "Control Type",
-      "PERFORMANCE": "Performance",
-      "LAST_UPDATED": "Last Updated",
-      "ACTIONS": "Actions"
+  "NOTIFICATIONS": {
+    "TITLE": "Notifications",
+    "TOTAL": "notification(s) total",
+    "MARK_ALL_READ": "Mark All as Read",
+    "TAB_ALL": "All",
+    "TAB_UNREAD": "Unread",
+    "TAB_READ": "Read",
+    "NO_NOTIFICATIONS": "No notifications found",
+    "ALL_CAUGHT_UP": "You're all caught up!",
+    "MARK_AS_READ": "Mark as read",
+    "READ_LABEL": "Read",
+    "DELETE_NOTIFICATION": "Delete Notification",
+    "DELETE_CONFIRM": "Are you sure you want to delete this notification? This action cannot be undone."
+  },
+  "REPORTS": {
+    "TITLE": "Reports",
+    "SUBTITLE": "Generate, manage and download GRC reports as PDF",
+    "GENERATE_REPORT": "Generate Report",
+    "GENERATE_NEW": "Generate New Report",
+    "FILTER_TYPE": "Type",
+    "FILTER_STATUS": "Status",
+    "ALL_TYPES": "All types",
+    "ALL_STATUSES": "All statuses",
+    "EMPTY_HINT": "Generate your first report using the button above.",
+    "DOWNLOAD_PDF": "Download PDF",
+    "REGENERATE": "Regenerate",
+    "GENERATING": "Generating…",
+    "REPORT_TYPE": "Report Type",
+    "CUSTOM_TITLE": "Custom Title",
+    "TITLE_PLACEHOLDER": "Auto-generated if left blank",
+    "ASSESSMENT_ID": "Assessment ID",
+    "ASSESSMENT_ID_PLACEHOLDER": "Scope to a specific assessment",
+    "ORGANISATION_ID": "Organisation ID",
+    "ORGANISATION_ID_PLACEHOLDER": "Scope to a specific organisation",
+    "SELECT_TYPE": "— Select a type —",
+    "REPORT_DETAILS": "Report Details",
+    "GENERATED_BY": "Generated By",
+    "CREATED_AT": "Created",
+    "GENERATED_AT": "Generated At",
+    "ERROR": "Error",
+    "PAYLOAD": "Payload",
+    "DELETE_REPORT": "Delete Report",
+    "DELETE_CONFIRM": "Are you sure you want to delete this report? The generated PDF will be permanently removed."
+  },
+  "USER_MANAGEMENT": {
+    "TITLE": "User Management",
+    "USERS_REGISTERED": "user(s) registered",
+    "NEW_USER": "New User",
+    "CREATE_USER": "Create New User",
+    "EDIT_USER": "Edit User",
+    "COL_NAME": "Name",
+    "COL_EMAIL": "Email",
+    "COL_ROLE": "Role",
+    "COL_STATUS": "Status",
+    "COL_LAST_LOGIN": "Last Login",
+    "ACTIVE": "Active",
+    "INACTIVE": "Inactive",
+    "NEVER": "Never",
+    "TEMP_PASSWORD": "Temp pwd",
+    "DEACTIVATE": "Deactivate",
+    "ACTIVATE": "Activate",
+    "FIRST_NAME": "First Name",
+    "FIRST_NAME_PLACEHOLDER": "John",
+    "FIRST_NAME_REQUIRED": "First name is required.",
+    "LAST_NAME": "Last Name",
+    "LAST_NAME_PLACEHOLDER": "Doe",
+    "LAST_NAME_REQUIRED": "Last name is required.",
+    "EMAIL": "Email",
+    "EMAIL_PLACEHOLDER": "john.doe@stb.com",
+    "EMAIL_DOMAIN_HINT": "must be @stb.com",
+    "EMAIL_REQUIRED": "Email is required.",
+    "EMAIL_INVALID": "Enter a valid email address.",
+    "EMAIL_DOMAIN_ERROR": "Email must belong to the @stb.com domain.",
+    "ROLE": "Role",
+    "SELECT_ROLE": "-- Select a role --",
+    "ROLE_REQUIRED": "Role is required.",
+    "PHONE": "Phone Number",
+    "PHONE_PLACEHOLDER": "+21612345678",
+    "TEMP_PASSWORD_INFO": "A temporary password will be automatically generated and sent to the user by email. The user will be required to change it on first login.",
+    "CREATING": "Creating...",
+    "SAVE_CHANGES": "Save Changes",
+    "SAVING": "Saving..."
+  },
+  "SCANNERS": {
+    "TITLE": "Vulnerability Scanners",
+    "CONFIGURED_COUNT": "scanner(s) configured",
+    "ADD_SCANNER": "Add Scanner",
+    "NEW_SCANNER": "New Scanner",
+    "TAB_SCANNERS": "Scanners",
+    "TAB_ALL_LOGS": "All Logs",
+    "EMPTY": "No scanners configured. Click 'Add Scanner' to get started.",
+    "ENABLED": "Enabled",
+    "DISABLED": "Disabled",
+    "LAST_SYNC": "Last sync",
+    "NEVER_SYNCED": "Never synced",
+    "SYNC_NOW": "Sync Now",
+    "SYNCING": "Syncing...",
+    "LOGS": "Logs",
+    "COL_STARTED": "Started",
+    "COL_COMPLETED": "Completed",
+    "COL_STATUS": "Status",
+    "COL_FOUND": "Found",
+    "COL_IMPORTED": "Imported",
+    "COL_UPDATED": "Updated",
+    "COL_SKIPPED": "Skipped",
+    "COL_ERROR": "Error",
+    "TYPE": "Type",
+    "BASE_URL": "Base URL",
+    "BASE_URL_PLACEHOLDER": "https://scanner.example.com:8834",
+    "API_KEY": "API Key / Token",
+    "API_KEY_PLACEHOLDER": "Nessus: API key...",
+    "LEAVE_BLANK_TO_KEEP": "leave blank to keep unchanged",
+    "USERNAME": "Username",
+    "USERNAME_PLACEHOLDER": "Qualys / OpenVAS",
+    "PASSWORD": "Password",
+    "NAME_PLACEHOLDER": "e.g. Nessus Production"
+  },
+  "THREAT_WATCH": {
+    "TITLE": "Threat Watch",
+    "SUBTITLE": "Monitoring threat intelligence sources",
+    "NEW_SOURCE": "New Source",
+    "TAB_SOURCES": "Sources",
+    "TAB_INBOX": "Inbox",
+    "TAB_PROCESSED": "Processed",
+    "NO_SOURCES": "No sources configured.",
+    "NO_INBOX": "No unprocessed entries — inbox empty.",
+    "SOURCE_ENABLED": "Enabled",
+    "SOURCE_DISABLED": "Disabled",
+    "ENTRIES_COUNT": "entry/entries",
+    "NEVER_FETCHED": "Never fetched",
+    "FETCH_NOW": "Fetch Now",
+    "FETCHING": "Fetching...",
+    "OPEN_LINK": "Open link",
+    "LINK_TO_THREAT": "Link to threat",
+    "DISMISS": "Dismiss",
+    "DISMISSED": "Dismissed",
+    "COL_TITLE": "Title",
+    "COL_SOURCE": "Source",
+    "COL_PUBLISHED": "Published",
+    "COL_PROCESSED_ON": "Processed on",
+    "COL_LINKED_THREAT": "Linked threat",
+    "SOURCE_TYPE": "Type",
+    "NAME_PLACEHOLDER": "e.g. CERT-FR Alerts",
+    "URL_PLACEHOLDER": "https://www.cert.ssi.gouv.fr/feed/",
+    "ENTRY_LABEL": "Entry",
+    "SELECT_THREAT": "Select threat",
+    "SELECT_THREAT_PLACEHOLDER": "-- Select a threat --",
+    "LINK_BTN": "Link"
+  },
+  "PRIORITY_CONFIG": {
+    "TITLE": "Priority Configuration",
+    "CONFIG_COUNT": "configuration(s)",
+    "NEW_CONFIG": "New Configuration",
+    "EDIT_CONFIG": "Edit Configuration",
+    "EMPTY": "No configurations yet. Create one to start scoring risk scenarios.",
+    "ACTIVE_BADGE": "Active",
+    "ACTIVATE": "Activate",
+    "LIKELIHOOD_WEIGHT": "Likelihood Weight",
+    "IMPACT_WEIGHT": "Impact Weight",
+    "REGULATORY_WEIGHT": "Regulatory Exposure Weight",
+    "CVSS_WEIGHT": "CVSS Score Weight",
+    "ALERT_THRESHOLD": "Alert Threshold",
+    "ALERT_THRESHOLD_HINT": "Scenarios scoring above this value will trigger alerts.",
+    "WEIGHTS_INFO": "The four weights must sum to exactly 1.0.",
+    "WEIGHTS_SUM": "Weights sum",
+    "MUST_EQUAL_ONE": "must equal 1.0",
+    "WEIGHT_SUM_ERROR": "The four weights must sum to exactly 1.0, currently",
+    "NAME_PLACEHOLDER": "e.g. Default Scoring",
+    "DESCRIPTION_PLACEHOLDER": "Optional — describe when to use this configuration",
+    "NAME_REQUIRED": "Name is required.",
+    "NO_HISTORY": "No history entries found.",
+    "CHANGED_BY": "Changed By",
+    "SUMMARY": "Summary"
+  },
+  "NAV": {
+    "DASHBOARD": "Dashboard",
+    "ASSETS": "Assets",
+    "VULNERABILITIES": "Vulnerabilities",
+    "THREATS": "Threats",
+    "THREAT_WATCH": "Threat Watch",
+    "SCANNERS": "Scanners",
+    "RISKS": "Risks",
+    "RISK_SCENARIOS": "Risk Scenarios",
+    "RISK_REGISTER": "Risk Register",
+    "ASSESSMENTS": "Assessments",
+    "KRI": "KRI",
+    "IMPACT_EVALUATIONS": "Impact Evaluations",
+    "TREATMENT": "Treatment",
+    "TREATMENT_PLANS": "Treatment Plans",
+    "CONTROLS": "Controls",
+    "COMPLIANCE": "Compliance",
+    "GOVERNANCE": "Governance",
+    "AUDIT": "Audit",
+    "REPORTS": "Reports",
+    "CONFIGURATION": "Configuration",
+    "PRIORITY_CONFIG": "Priority Config",
+    "ARCHIVE_RULES": "Archive Rules",
+    "LOGOUT": "Logout"
+  },
+  "RISK_REGISTER": {
+    "TITLE": "Risk Register",
+    "HEATMAP": "Heatmap",
+    "SUMMARY": "Summary",
+    "NO_RISKS": "No risks registered",
+    "TAB_LIST": "List",
+    "TAB_HEATMAP": "Heatmap",
+    "TAB_DISTRIBUTION": "Distribution",
+    "KPI": {
+      "TOTAL": "Total Risks",
+      "OPEN": "Open",
+      "IN_TREATMENT": "In Treatment",
+      "AVG_RAW": "Avg Raw Score"
     }
+  },
+  "ASSESSMENTS": {
+    "TITLE": "Assessments",
+    "ADD_NEW": "Add Assessment",
+    "NO_ASSESSMENTS": "No assessments found",
+    "SUBMIT": "Submit",
+    "APPROVE": "Approve"
+  },
+  "TREATMENT_PLANS": {
+    "TITLE": "Treatment Plans",
+    "ADD_NEW": "Add Plan",
+    "NO_PLANS": "No plans found",
+    "STATUS": {
+      "DRAFT": "Draft",
+      "APPROVED": "Approved",
+      "IN_PROGRESS": "In Progress",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    }
+  },
+  "KRI": {
+    "TITLE": "Key Risk Indicators",
+    "ADD_NEW": "Add KRI",
+    "NO_KRI": "No KRIs found",
+    "STATUS_NORMAL": "Normal",
+    "STATUS_WARNING": "Warning",
+    "STATUS_BREACH": "Breach",
+    "UPDATE_VALUE": "Update Value",
+    "STATUS": {
+      "NORMAL": "Normal",
+      "WARNING": "Warning",
+      "BREACH": "Breach"
+    }
+  },
+  "GOVERNANCE": {
+    "TITLE": "Governance",
+    "POLICIES": "Policies",
+    "DOCUMENTS": "Documents",
+    "RESPONSIBILITIES": "Responsibilities",
+    "ADD_POLICY": "Add Policy",
+    "ADD_DOCUMENT": "Add Document"
+  },
+  "AUDIT": {
+    "TITLE": "Audit",
+    "CAMPAIGNS": "Audit Campaigns",
+    "FINDINGS": "Findings",
+    "RECOMMENDATIONS": "Recommendations",
+    "ADD_CAMPAIGN": "Add Campaign",
+    "NO_CAMPAIGNS": "No campaigns found",
+    "VERIFY_INTEGRITY": "Verify Integrity",
+    "CHAIN_INTACT": "Chain intact",
+    "TAMPERING_DETECTED": "Tampering detected",
+    "STATUS": {
+      "PLANNED": "Planned",
+      "IN_PROGRESS": "In Progress",
+      "UNDER_REVIEW": "Under Review",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    }
+  },
+  "ARCHIVE_RULES": {
+    "TITLE": "Archive Rules",
+    "ADD_NEW": "Add Rule",
+    "RUN_NOW": "Run Now",
+    "NO_RULES": "No rules found"
+  },
+  "IMPACT_EVALUATIONS": {
+    "TITLE": "Impact Evaluations",
+    "ADD_NEW": "Add Evaluation",
+    "NO_EVALUATIONS": "No evaluations found"
   }
-} 
+}

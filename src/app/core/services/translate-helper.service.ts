@@ -10,6 +10,7 @@ import { catchError, tap, timeout } from 'rxjs/operators';
 export class TranslateHelperService {
   private enTranslations: any = null;
   private frTranslations: any = null;
+  private arTranslations: any = null;
   private translationsLoaded = false;
   
   // Track translation loading status with a BehaviorSubject
@@ -37,6 +38,13 @@ export class TranslateHelperService {
       LEVEL_3: 'Confidentiel',
       LEVEL_4: 'Secret',
       LEVEL_5: 'Top Secret'
+    },
+    ar: {
+      LEVEL_1: 'عام',
+      LEVEL_2: 'داخلي',
+      LEVEL_3: 'خاص',
+      LEVEL_4: 'سري',
+      LEVEL_5: 'سري للغاية'
     }
   };
 
@@ -58,6 +66,13 @@ export class TranslateHelperService {
       LEVEL_3: 'Moyen',
       LEVEL_4: 'Élevé',
       LEVEL_5: 'Critique'
+    },
+    ar: {
+      LEVEL_1: 'هزيل',
+      LEVEL_2: 'منخفض',
+      LEVEL_3: 'متوسط',
+      LEVEL_4: 'مرتفع',
+      LEVEL_5: 'حرج'
     }
   };
 
@@ -79,6 +94,13 @@ export class TranslateHelperService {
       LEVEL_3: 'Moyen',
       LEVEL_4: 'Élevé',
       LEVEL_5: 'Critique'
+    },
+    ar: {
+      LEVEL_1: 'هزيل',
+      LEVEL_2: 'منخفض',
+      LEVEL_3: 'متوسط',
+      LEVEL_4: 'مرتفع',
+      LEVEL_5: 'حرج'
     }
   };
 
@@ -192,41 +214,45 @@ export class TranslateHelperService {
       console.log('Translations already loaded, skipping reload');
       return Promise.resolve();
     }
-    
-    // Create requests to load both language files
+
     const enRequest = this.http.get('./assets/i18n/en.json').pipe(
-      timeout(5000), // Add timeout to prevent hanging
+      timeout(5000),
       tap(data => {
-        console.log('Loaded EN translations directly in helper');
         this.enTranslations = data;
-        
-        // Also ensure the translations are available in the translate service
         this.translate.setTranslation('en', data, false);
       }),
       catchError(err => {
-        console.error('Failed to load EN translations in helper:', err);
+        console.error('Failed to load EN translations:', err);
         return of(null);
       })
     );
-    
+
     const frRequest = this.http.get('./assets/i18n/fr.json').pipe(
-      timeout(5000), // Add timeout to prevent hanging
+      timeout(5000),
       tap(data => {
-        console.log('Loaded FR translations directly in helper');
         this.frTranslations = data;
-        
-        // Also ensure the translations are available in the translate service
         this.translate.setTranslation('fr', data, false);
       }),
       catchError(err => {
-        console.error('Failed to load FR translations in helper:', err);
+        console.error('Failed to load FR translations:', err);
         return of(null);
       })
     );
-    
-    // Return a promise that resolves when both requests complete
+
+    const arRequest = this.http.get('./assets/i18n/ar.json').pipe(
+      timeout(5000),
+      tap(data => {
+        this.arTranslations = data;
+        this.translate.setTranslation('ar', data, false);
+      }),
+      catchError(err => {
+        console.error('Failed to load AR translations:', err);
+        return of(null);
+      })
+    );
+
     return new Promise<void>((resolve, reject) => {
-      forkJoin([enRequest, frRequest]).subscribe({
+      forkJoin([enRequest, frRequest, arRequest]).subscribe({
         next: ([enData, frData]) => {
           if (enData || frData) {
             resolve();
@@ -298,6 +324,11 @@ export class TranslateHelperService {
           'TITLE': 'Évaluation des Risques',
           'DESCRIPTION': 'Évaluer et mettre à jour l\'impact, la probabilité et le statut des risques',
           'RISKS_LIST': 'Risques à Évaluer'
+        },
+        'ar': {
+          'TITLE': 'تقييم المخاطر',
+          'DESCRIPTION': 'تقييم وتحديث تأثير المخاطر واحتماليتها وحالتها',
+          'RISKS_LIST': 'المخاطر للتقييم'
         }
       },
       'RISKS': {
@@ -316,6 +347,14 @@ export class TranslateHelperService {
           'LEVEL': 'Niveau de Risque',
           'STATUS': 'Statut',
           'ASSETS': 'Actifs'
+        },
+        'ar': {
+          'NAME': 'الاسم',
+          'SEVERITY': 'الخطورة',
+          'FREQUENCY': 'التكرار',
+          'LEVEL': 'مستوى المخاطر',
+          'STATUS': 'الحالة',
+          'ASSETS': 'الأصول'
         }
       },
       'COMMON': {
@@ -334,6 +373,14 @@ export class TranslateHelperService {
           'LOADING': 'Chargement',
           'SEARCH': 'Rechercher',
           'NO_RESULTS': 'Aucun résultat trouvé'
+        },
+        'ar': {
+          'ACTIONS': 'الإجراءات',
+          'BACK': 'رجوع',
+          'REFRESH': 'تحديث',
+          'LOADING': 'جاري التحميل',
+          'SEARCH': 'بحث',
+          'NO_RESULTS': 'لا توجد نتائج'
         }
       }
     };
@@ -529,7 +576,8 @@ export class TranslateHelperService {
    */
   private getDirectTranslation(key: string): string {
     // Determine which translation file to use
-    const translations = this.translate.currentLang === 'fr' ? this.frTranslations : this.enTranslations;
+    const lang = this.translate.currentLang;
+    const translations = lang === 'fr' ? this.frTranslations : lang === 'ar' ? this.arTranslations : this.enTranslations;
     
     if (!translations) {
       return '';

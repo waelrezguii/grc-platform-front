@@ -5,7 +5,7 @@ import {
   AuditCampaign, AuditCampaignPage, AuditChecklistItem,
   AuditFinding, AuditFindingPage,
   AuditRecommendation, AuditRecommendationPage,
-  AuditLog, AuditLogPage, AuditType
+  AuditLog, AuditLogPage, AuditType, ChainIntegrityResult
 } from '../models/audit.model';
 
 @Injectable({ providedIn: 'root' })
@@ -113,14 +113,18 @@ export class AuditService {
   }
 
   // ── Audit Logs ──
-getAuditLogs(page = 0, size = 50): Observable<AuditLogPage> {
-  const params = new HttpParams()
-    .set('page', page)
-    .set('size', size)
-    .set('sortBy', 'createdAt')
-    .set('sortDir', 'desc');
-  return this.http.get<AuditLogPage>(`${this.API_URL}/api/audit-logs`, { params });
-}
+  getAuditLogs(page = 0, size = 50): Observable<AuditLogPage> {
+    const params = new HttpParams()
+      .set('page', page)
+      .set('size', size)
+      .set('sortBy', 'createdAt')
+      .set('sortDir', 'desc');
+    return this.http.get<AuditLogPage>(`${this.API_URL}/api/audit-logs`, { params });
+  }
+
+  verifyChainIntegrity(): Observable<ChainIntegrityResult> {
+    return this.http.get<ChainIntegrityResult>(`${this.API_URL}/api/audit-logs/verify`);
+  }
 
   // ── Types ──
   getAuditTypes(): Observable<AuditType[]> {

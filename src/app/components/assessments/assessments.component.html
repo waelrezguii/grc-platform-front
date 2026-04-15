@@ -3,11 +3,11 @@
   <!-- Header -->
   <div class="page-header d-flex justify-content-between align-items-center mb-4">
     <div>
-      <h2 class="mb-0">Appréciations des Risques</h2>
-      <p class="text-muted mb-0">{{ totalElements }} appréciation(s) enregistrée(s)</p>
+      <h2 class="mb-0">{{ 'ASSESSMENTS.TITLE' | translate }}</h2>
+      <p class="text-muted mb-0">{{ totalElements }} {{ 'ASSESSMENTS.ASSESSMENT_COUNT' | translate }}</p>
     </div>
     <button class="btn btn-primary" (click)="openCreate()">
-      <i class="bi bi-plus-circle me-2"></i>Nouvelle appréciation
+      <i class="bi bi-plus-circle me-2"></i>{{ 'ASSESSMENTS.NEW_ASSESSMENT' | translate }}
     </button>
   </div>
 
@@ -31,12 +31,12 @@
       <table class="table table-hover mb-0">
         <thead>
           <tr>
-            <th>Titre</th>
-            <th>Date début</th>
-            <th>Date fin</th>
-            <th>Stratégie</th>
-            <th>Statut</th>
-            <th>Actions</th>
+            <th>{{ 'ASSESSMENTS.COL_TITLE' | translate }}</th>
+            <th>{{ 'ASSESSMENTS.COL_START_DATE' | translate }}</th>
+            <th>{{ 'ASSESSMENTS.COL_END_DATE' | translate }}</th>
+            <th>{{ 'ASSESSMENTS.COL_STRATEGY' | translate }}</th>
+            <th>{{ 'COMMON.STATUS' | translate }}</th>
+            <th>{{ 'COMMON.ACTIONS' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -60,22 +60,22 @@
               <div class="d-flex gap-1">
                 <button class="btn btn-sm btn-outline-info"
                   (click)="submitAssessment(assessment.id)"
-                  title="Soumettre"
+                  [title]="'COMMON.SUBMIT' | translate"
                   *ngIf="assessment.status === 'DRAFT' || !assessment.status">
                   <i class="bi bi-send"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-success"
                   (click)="approveAssessment(assessment.id)"
-                  title="Approuver"
+                  [title]="'ASSESSMENTS.APPROVE' | translate"
                   *ngIf="assessment.status === 'SUBMITTED'">
                   <i class="bi bi-check-lg"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-warning"
-                  (click)="openEdit(assessment)" title="Modifier">
+                  (click)="openEdit(assessment)" [title]="'COMMON.EDIT' | translate">
                   <i class="bi bi-pencil"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-danger"
-                  (click)="deleteAssessment(assessment.id)" title="Supprimer">
+                  (click)="deleteAssessment(assessment.id)" [title]="'COMMON.DELETE' | translate">
                   <i class="bi bi-trash"></i>
                 </button>
               </div>
@@ -84,7 +84,7 @@
           <tr *ngIf="assessments.length === 0">
             <td colspan="6" class="text-center text-muted py-4">
               <i class="bi bi-inbox fs-3 d-block mb-2"></i>
-              Aucune appréciation trouvée
+              {{ 'ASSESSMENTS.NO_ASSESSMENTS' | translate }}
             </td>
           </tr>
         </tbody>
@@ -101,71 +101,71 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">
-          <i class="bi bi-clipboard-check me-2"></i>Nouvelle Appréciation
+          <i class="bi bi-clipboard-check me-2"></i>{{ 'ASSESSMENTS.NEW_ASSESSMENT_MODAL_TITLE' | translate }}
         </h5>
         <button type="button" class="btn-close" (click)="showCreateModal = false"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="createForm">
           <div class="mb-3">
-            <label class="form-label">Titre *</label>
+            <label class="form-label">{{ 'ASSESSMENTS.COL_TITLE' | translate }} *</label>
             <input type="text" class="form-control" formControlName="title"
-              placeholder="Titre de l'appréciation">
+              [placeholder]="'ASSESSMENTS.TITLE_PLACEHOLDER' | translate">
           </div>
           <div class="mb-3">
-            <label class="form-label">Description</label>
+            <label class="form-label">{{ 'COMMON.DESCRIPTION' | translate }}</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
-            <div class="mb-3">
-            <label class="form-label">Organisation *</label>
+          <div class="mb-3">
+            <label class="form-label">{{ 'ASSESSMENTS.ORGANISATION' | translate }} *</label>
             <select class="form-select" formControlName="organisationId">
-            <option value="">-- Sélectionner --</option>
-            <option *ngFor="let org of organisations" [value]="org.id">
-            {{ org.name }}
-            </option>
+              <option value="">{{ 'COMMON.SELECT_PLACEHOLDER' | translate }}</option>
+              <option *ngFor="let org of organisations" [value]="org.id">
+                {{ org.name }}
+              </option>
             </select>
-            </div>
+          </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Date de début *</label>
+              <label class="form-label">{{ 'ASSESSMENTS.COL_START_DATE' | translate }} *</label>
               <input type="date" class="form-control" formControlName="startDate">
             </div>
             <div class="col-md-6">
-              <label class="form-label">Date de fin</label>
+              <label class="form-label">{{ 'ASSESSMENTS.COL_END_DATE' | translate }}</label>
               <input type="date" class="form-control" formControlName="endDate">
             </div>
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Stratégie de traitement</label>
+              <label class="form-label">{{ 'ASSESSMENTS.TREATMENT_STRATEGY' | translate }}</label>
               <select class="form-select" formControlName="treatmentStrategy">
-                <option value="">-- Sélectionner --</option>
+                <option value="">{{ 'COMMON.SELECT_PLACEHOLDER' | translate }}</option>
                 <option *ngFor="let s of treatmentStrategies" [value]="s">{{ s }}</option>
               </select>
             </div>
             <div class="mb-3">
-                <label class="form-label">Responsable</label>
-                <select class="form-select" formControlName="riskOwnerId">
-                <option value="">-- Sélectionner --</option>
+              <label class="form-label">{{ 'ASSESSMENTS.OWNER' | translate }}</label>
+              <select class="form-select" formControlName="riskOwnerId">
+                <option value="">{{ 'COMMON.SELECT_PLACEHOLDER' | translate }}</option>
                 <option *ngFor="let user of sortedUsers; let i = index" [value]="user.id">
-                    {{ i === 0 && user.id === currentUserId ? '👤 ' : '' }}{{ user.firstname }} {{ user.lastname }}
-                    {{ user.id === currentUserId ? '(moi)' : '' }}
+                  {{ i === 0 && user.id === currentUserId ? '👤 ' : '' }}{{ user.firstname }} {{ user.lastname }}
+                  {{ user.id === currentUserId ? ('ASSESSMENTS.ME' | translate) : '' }}
                 </option>
-                </select>
+              </select>
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-label">Notes de traitement</label>
+            <label class="form-label">{{ 'ASSESSMENTS.TREATMENT_NOTES' | translate }}</label>
             <textarea class="form-control" formControlName="treatmentNotes" rows="2"></textarea>
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showCreateModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showCreateModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-primary" (click)="submitCreate()"
           [disabled]="createForm.invalid || loading">
           <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
-          Créer
+          {{ 'COMMON.CREATE' | translate }}
         </button>
       </div>
     </div>
@@ -180,48 +180,48 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">
-          <i class="bi bi-pencil me-2"></i>Modifier — {{ selectedAssessment?.title }}
+          <i class="bi bi-pencil me-2"></i>{{ 'COMMON.EDIT' | translate }} — {{ selectedAssessment?.title }}
         </h5>
         <button type="button" class="btn-close" (click)="showEditModal = false"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="editForm">
           <div class="mb-3">
-            <label class="form-label">Titre</label>
+            <label class="form-label">{{ 'ASSESSMENTS.COL_TITLE' | translate }}</label>
             <input type="text" class="form-control" formControlName="title">
           </div>
           <div class="mb-3">
-            <label class="form-label">Description</label>
+            <label class="form-label">{{ 'COMMON.DESCRIPTION' | translate }}</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Date de début</label>
+              <label class="form-label">{{ 'ASSESSMENTS.COL_START_DATE' | translate }}</label>
               <input type="date" class="form-control" formControlName="startDate">
             </div>
             <div class="col-md-6">
-              <label class="form-label">Date de fin</label>
+              <label class="form-label">{{ 'ASSESSMENTS.COL_END_DATE' | translate }}</label>
               <input type="date" class="form-control" formControlName="endDate">
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-label">Stratégie de traitement</label>
+            <label class="form-label">{{ 'ASSESSMENTS.TREATMENT_STRATEGY' | translate }}</label>
             <select class="form-select" formControlName="treatmentStrategy">
-              <option value="">-- Sélectionner --</option>
+              <option value="">{{ 'COMMON.SELECT_PLACEHOLDER' | translate }}</option>
               <option *ngFor="let s of treatmentStrategies" [value]="s">{{ s }}</option>
             </select>
           </div>
           <div class="mb-3">
-            <label class="form-label">Notes de traitement</label>
+            <label class="form-label">{{ 'ASSESSMENTS.TREATMENT_NOTES' | translate }}</label>
             <textarea class="form-control" formControlName="treatmentNotes" rows="2"></textarea>
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showEditModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showEditModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-warning" (click)="submitEdit()" [disabled]="loading">
           <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
-          Modifier
+          {{ 'COMMON.EDIT' | translate }}
         </button>
       </div>
     </div>

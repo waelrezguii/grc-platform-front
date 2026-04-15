@@ -3,18 +3,18 @@
   <!-- Header -->
   <div class="page-header d-flex justify-content-between align-items-center mb-4">
     <div>
-      <h2 class="mb-0">Gouvernance</h2>
-      <p class="text-muted mb-0">Politiques, Documents & Responsabilités</p>
+      <h2 class="mb-0">{{ 'GOVERNANCE.TITLE' | translate }}</h2>
+      <p class="text-muted mb-0">{{ 'GOVERNANCE.SUBTITLE' | translate }}</p>
     </div>
     <div class="d-flex gap-2">
       <button class="btn btn-primary btn-sm" *ngIf="activeTab === 'policies'" (click)="openCreatePolicy()">
-        <i class="bi bi-plus-circle me-1"></i>Nouvelle politique
+        <i class="bi bi-plus-circle me-1"></i>{{ 'GOVERNANCE.NEW_POLICY' | translate }}
       </button>
       <button class="btn btn-primary btn-sm" *ngIf="activeTab === 'documents'" (click)="openCreateDocument()">
-        <i class="bi bi-plus-circle me-1"></i>Nouveau document
+        <i class="bi bi-plus-circle me-1"></i>{{ 'GOVERNANCE.NEW_DOCUMENT' | translate }}
       </button>
       <button class="btn btn-primary btn-sm" *ngIf="activeTab === 'responsibilities'" (click)="openCreateResponsibility()">
-        <i class="bi bi-plus-circle me-1"></i>Nouvelle responsabilité
+        <i class="bi bi-plus-circle me-1"></i>{{ 'GOVERNANCE.NEW_RESPONSIBILITY' | translate }}
       </button>
     </div>
   </div>
@@ -32,19 +32,19 @@
   <ul class="nav nav-tabs mb-3">
     <li class="nav-item">
       <button class="nav-link" [class.active]="activeTab === 'policies'" (click)="setTab('policies')">
-        <i class="bi bi-file-earmark-text me-1"></i>Politiques
+        <i class="bi bi-file-earmark-text me-1"></i>{{ 'GOVERNANCE.TAB_POLICIES' | translate }}
         <span class="badge bg-secondary ms-1">{{ totalPolicies }}</span>
       </button>
     </li>
     <li class="nav-item">
       <button class="nav-link" [class.active]="activeTab === 'documents'" (click)="setTab('documents')">
-        <i class="bi bi-folder me-1"></i>Documents
+        <i class="bi bi-folder me-1"></i>{{ 'GOVERNANCE.TAB_DOCUMENTS' | translate }}
         <span class="badge bg-secondary ms-1">{{ totalDocuments }}</span>
       </button>
     </li>
     <li class="nav-item">
       <button class="nav-link" [class.active]="activeTab === 'responsibilities'" (click)="setTab('responsibilities')">
-        <i class="bi bi-people me-1"></i>Responsabilités
+        <i class="bi bi-people me-1"></i>{{ 'GOVERNANCE.TAB_RESPONSIBILITIES' | translate }}
         <span class="badge bg-secondary ms-1">{{ totalResponsibilities }}</span>
       </button>
     </li>
@@ -61,13 +61,13 @@
       <table class="table table-hover mb-0">
         <thead>
           <tr>
-            <th>Titre</th>
-            <th>Type</th>
-            <th>Version</th>
-            <th>Date effective</th>
-            <th>Expiration</th>
-            <th>Statut</th>
-            <th>Actions</th>
+            <th>{{ 'GOVERNANCE.TITLE_COL' | translate }}</th>
+            <th>{{ 'COMMON.TYPE' | translate }}</th>
+            <th>{{ 'GOVERNANCE.VERSION' | translate }}</th>
+            <th>{{ 'GOVERNANCE.EFFECTIVE_DATE' | translate }}</th>
+            <th>{{ 'GOVERNANCE.EXPIRY' | translate }}</th>
+            <th>{{ 'COMMON.STATUS' | translate }}</th>
+            <th>{{ 'COMMON.ACTIONS' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -85,27 +85,27 @@
             <td>
               <div class="d-flex gap-1 flex-wrap">
                 <button class="btn btn-sm btn-outline-info"
-                  (click)="submitPolicy(policy.id)" title="Soumettre"
+                  (click)="submitPolicy(policy.id)" [title]="'COMMON.SUBMIT' | translate"
                   *ngIf="policy.status === 'DRAFT' || !policy.status">
                   <i class="bi bi-send"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-success"
-                  (click)="approvePolicy(policy.id)" title="Approuver"
+                  (click)="approvePolicy(policy.id)" [title]="'COMMON.APPROVE' | translate"
                   *ngIf="policy.status === 'UNDER_REVIEW'">
                   <i class="bi bi-check-lg"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-secondary"
-                  (click)="deprecatePolicy(policy.id)" title="Déprécier"
+                  (click)="deprecatePolicy(policy.id)" [title]="'COMMON.DEPRECATE' | translate"
                   *ngIf="policy.status === 'APPROVED'">
                   <i class="bi bi-archive"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-warning"
-                  (click)="openEditPolicy(policy)" title="Modifier"
+                  (click)="openEditPolicy(policy)" [title]="'COMMON.EDIT' | translate"
                   *ngIf="policy.status !== 'DEPRECATED'">
                   <i class="bi bi-pencil"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-danger"
-                  (click)="deletePolicy(policy.id)" title="Supprimer">
+                  (click)="deletePolicy(policy.id)" [title]="'COMMON.DELETE' | translate">
                   <i class="bi bi-trash"></i>
                 </button>
               </div>
@@ -113,7 +113,7 @@
           </tr>
           <tr *ngIf="policies.length === 0">
             <td colspan="7" class="text-center text-muted py-4">
-              <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucune politique trouvée
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>{{ 'GOVERNANCE.NO_POLICIES' | translate }}
             </td>
           </tr>
         </tbody>
@@ -127,12 +127,12 @@
       <table class="table table-hover mb-0">
         <thead>
           <tr>
-            <th>Titre</th>
-            <th>Type</th>
-            <th>Version</th>
-            <th>URL</th>
-            <th>Statut</th>
-            <th>Actions</th>
+            <th>{{ 'GOVERNANCE.TITLE_COL' | translate }}</th>
+            <th>{{ 'COMMON.TYPE' | translate }}</th>
+            <th>{{ 'GOVERNANCE.VERSION' | translate }}</th>
+            <th>{{ 'GOVERNANCE.FILE' | translate }}</th>
+            <th>{{ 'COMMON.STATUS' | translate }}</th>
+            <th>{{ 'COMMON.ACTIONS' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -141,8 +141,8 @@
             <td><small>{{ doc.documentType?.name || '—' }}</small></td>
             <td><small>{{ doc.version || '—' }}</small></td>
             <td>
-              <a *ngIf="doc.fileUrl" 
-                [href]="'http://localhost:8080' + doc.fileUrl" 
+              <a *ngIf="doc.fileUrl"
+                [href]="'http://localhost:8080' + doc.fileUrl"
                 target="_blank"
                 class="btn btn-sm btn-link p-0">
                 <i class="bi bi-file-earmark-pdf"></i>
@@ -157,22 +157,22 @@
             <td>
               <div class="d-flex gap-1 flex-wrap">
                 <button class="btn btn-sm btn-outline-success"
-                  (click)="publishDocument(doc.id)" title="Publier"
+                  (click)="publishDocument(doc.id)" [title]="'COMMON.PUBLISH' | translate"
                   *ngIf="doc.status === 'DRAFT' || !doc.status">
                   <i class="bi bi-send"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-secondary"
-                  (click)="archiveDocument(doc.id)" title="Archiver"
+                  (click)="archiveDocument(doc.id)" [title]="'COMMON.ARCHIVE' | translate"
                   *ngIf="doc.status === 'PUBLISHED'">
                   <i class="bi bi-archive"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-warning"
-                  (click)="openEditDocument(doc)" title="Modifier"
+                  (click)="openEditDocument(doc)" [title]="'COMMON.EDIT' | translate"
                   *ngIf="doc.status !== 'OBSOLETE'">
                   <i class="bi bi-pencil"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-danger"
-                  (click)="deleteDocument(doc.id)" title="Supprimer">
+                  (click)="deleteDocument(doc.id)" [title]="'COMMON.DELETE' | translate">
                   <i class="bi bi-trash"></i>
                 </button>
               </div>
@@ -180,7 +180,7 @@
           </tr>
           <tr *ngIf="documents.length === 0">
             <td colspan="6" class="text-center text-muted py-4">
-              <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucun document trouvé
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>{{ 'GOVERNANCE.NO_DOCUMENTS' | translate }}
             </td>
           </tr>
         </tbody>
@@ -194,13 +194,13 @@
       <table class="table table-hover mb-0">
         <thead>
           <tr>
-            <th>Titre</th>
-            <th>Assigné à</th>
-            <th>Périmètre</th>
-            <th>Date début</th>
-            <th>Date fin</th>
-            <th>Statut</th>
-            <th>Actions</th>
+            <th>{{ 'GOVERNANCE.TITLE_COL' | translate }}</th>
+            <th>{{ 'GOVERNANCE.ASSIGNED_TO' | translate }}</th>
+            <th>{{ 'GOVERNANCE.SCOPE' | translate }}</th>
+            <th>{{ 'GOVERNANCE.START_DATE' | translate }}</th>
+            <th>{{ 'GOVERNANCE.END_DATE' | translate }}</th>
+            <th>{{ 'COMMON.STATUS' | translate }}</th>
+            <th>{{ 'COMMON.ACTIONS' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -218,11 +218,11 @@
             <td>
               <div class="d-flex gap-1">
                 <button class="btn btn-sm btn-outline-warning"
-                  (click)="openEditResponsibility(resp)" title="Modifier">
+                  (click)="openEditResponsibility(resp)" [title]="'COMMON.EDIT' | translate">
                   <i class="bi bi-pencil"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-danger"
-                  (click)="deleteResponsibility(resp.id)" title="Supprimer">
+                  (click)="deleteResponsibility(resp.id)" [title]="'COMMON.DELETE' | translate">
                   <i class="bi bi-trash"></i>
                 </button>
               </div>
@@ -230,7 +230,7 @@
           </tr>
           <tr *ngIf="responsibilities.length === 0">
             <td colspan="7" class="text-center text-muted py-4">
-              <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucune responsabilité trouvée
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>{{ 'GOVERNANCE.NO_RESPONSIBILITIES' | translate }}
             </td>
           </tr>
         </tbody>
@@ -246,49 +246,50 @@
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title"><i class="bi bi-file-earmark-text me-2"></i>Nouvelle Politique</h5>
+        <h5 class="modal-title"><i class="bi bi-file-earmark-text me-2"></i>{{ 'GOVERNANCE.NEW_POLICY' | translate }}</h5>
         <button type="button" class="btn-close" (click)="showCreatePolicyModal = false"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="createPolicyForm">
           <div class="mb-3">
-            <label class="form-label">Titre *</label>
-            <input type="text" class="form-control" formControlName="title" placeholder="Titre de la politique">
+            <label class="form-label">{{ 'GOVERNANCE.TITLE_COL' | translate }} *</label>
+            <input type="text" class="form-control" formControlName="title"
+              [placeholder]="'GOVERNANCE.POLICY_TITLE_PLACEHOLDER' | translate">
           </div>
           <div class="mb-3">
-            <label class="form-label">Description</label>
+            <label class="form-label">{{ 'COMMON.DESCRIPTION' | translate }}</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Type</label>
+              <label class="form-label">{{ 'COMMON.TYPE' | translate }}</label>
               <select class="form-select" formControlName="policyTypeId">
-                <option value="">-- Sélectionner --</option>
+                <option value="">{{ 'COMMON.SELECT' | translate }}</option>
                 <option *ngFor="let t of policyTypes" [value]="t.id">{{ t.name }}</option>
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label">Version</label>
+              <label class="form-label">{{ 'GOVERNANCE.VERSION' | translate }}</label>
               <input type="text" class="form-control" formControlName="version" placeholder="1.0">
             </div>
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Date effective</label>
+              <label class="form-label">{{ 'GOVERNANCE.EFFECTIVE_DATE' | translate }}</label>
               <input type="date" class="form-control" formControlName="effectiveDate">
             </div>
             <div class="col-md-6">
-              <label class="form-label">Date d'expiration</label>
+              <label class="form-label">{{ 'GOVERNANCE.EXPIRY_DATE' | translate }}</label>
               <input type="date" class="form-control" formControlName="expiryDate">
             </div>
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showCreatePolicyModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showCreatePolicyModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-primary" (click)="submitCreatePolicy()"
           [disabled]="createPolicyForm.invalid || loading">
-          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Créer
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>{{ 'COMMON.CREATE' | translate }}
         </button>
       </div>
     </div>
@@ -302,48 +303,48 @@
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Modifier — {{ selectedPolicy?.title }}</h5>
+        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>{{ 'COMMON.EDIT' | translate }} — {{ selectedPolicy?.title }}</h5>
         <button type="button" class="btn-close" (click)="showEditPolicyModal = false"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="editPolicyForm">
           <div class="mb-3">
-            <label class="form-label">Titre</label>
+            <label class="form-label">{{ 'GOVERNANCE.TITLE_COL' | translate }}</label>
             <input type="text" class="form-control" formControlName="title">
           </div>
           <div class="mb-3">
-            <label class="form-label">Description</label>
+            <label class="form-label">{{ 'COMMON.DESCRIPTION' | translate }}</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Type</label>
+              <label class="form-label">{{ 'COMMON.TYPE' | translate }}</label>
               <select class="form-select" formControlName="policyTypeId">
-                <option value="">-- Sélectionner --</option>
+                <option value="">{{ 'COMMON.SELECT' | translate }}</option>
                 <option *ngFor="let t of policyTypes" [value]="t.id">{{ t.name }}</option>
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label">Version</label>
+              <label class="form-label">{{ 'GOVERNANCE.VERSION' | translate }}</label>
               <input type="text" class="form-control" formControlName="version">
             </div>
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Date effective</label>
+              <label class="form-label">{{ 'GOVERNANCE.EFFECTIVE_DATE' | translate }}</label>
               <input type="date" class="form-control" formControlName="effectiveDate">
             </div>
             <div class="col-md-6">
-              <label class="form-label">Date d'expiration</label>
+              <label class="form-label">{{ 'GOVERNANCE.EXPIRY_DATE' | translate }}</label>
               <input type="date" class="form-control" formControlName="expiryDate">
             </div>
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showEditPolicyModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showEditPolicyModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-warning" (click)="submitEditPolicy()" [disabled]="loading">
-          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Modifier
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>{{ 'COMMON.EDIT' | translate }}
         </button>
       </div>
     </div>
@@ -357,54 +358,55 @@
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title"><i class="bi bi-folder-plus me-2"></i>Nouveau Document</h5>
+        <h5 class="modal-title"><i class="bi bi-folder-plus me-2"></i>{{ 'GOVERNANCE.NEW_DOCUMENT' | translate }}</h5>
         <button type="button" class="btn-close" (click)="showCreateDocumentModal = false"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="createDocumentForm">
           <div class="mb-3">
-            <label class="form-label">Titre *</label>
-            <input type="text" class="form-control" formControlName="title" placeholder="Titre du document">
+            <label class="form-label">{{ 'GOVERNANCE.TITLE_COL' | translate }} *</label>
+            <input type="text" class="form-control" formControlName="title"
+              [placeholder]="'GOVERNANCE.DOCUMENT_TITLE_PLACEHOLDER' | translate">
           </div>
           <div class="mb-3">
-            <label class="form-label">Description</label>
+            <label class="form-label">{{ 'COMMON.DESCRIPTION' | translate }}</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Type de document</label>
+              <label class="form-label">{{ 'GOVERNANCE.DOCUMENT_TYPE' | translate }}</label>
               <select class="form-select" formControlName="documentTypeId">
-                <option value="">-- Sélectionner --</option>
+                <option value="">{{ 'COMMON.SELECT' | translate }}</option>
                 <option *ngFor="let t of documentTypes" [value]="t.id">{{ t.name }}</option>
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label">Version</label>
+              <label class="form-label">{{ 'GOVERNANCE.VERSION' | translate }}</label>
               <input type="text" class="form-control" formControlName="version" placeholder="1.0">
             </div>
           </div>
-         <div class="mb-3">
-  <label class="form-label">Fichier</label>
-  <input type="file" class="form-control" (change)="onFileSelected($event)">
-  <small *ngIf="selectedFile" class="text-muted mt-1 d-block">
-    <i class="bi bi-paperclip me-1"></i>{{ selectedFile.name }}
-    ({{ (selectedFile.size / 1024) | number:'1.0-0' }} KB)
-  </small>
-</div>
           <div class="mb-3">
-            <label class="form-label">Politique liée</label>
+            <label class="form-label">{{ 'GOVERNANCE.FILE' | translate }}</label>
+            <input type="file" class="form-control" (change)="onFileSelected($event)">
+            <small *ngIf="selectedFile" class="text-muted mt-1 d-block">
+              <i class="bi bi-paperclip me-1"></i>{{ selectedFile.name }}
+              ({{ (selectedFile.size / 1024) | number:'1.0-0' }} KB)
+            </small>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">{{ 'GOVERNANCE.LINKED_POLICY' | translate }}</label>
             <select class="form-select" formControlName="linkedPolicyId">
-              <option value="">-- Sélectionner --</option>
+              <option value="">{{ 'COMMON.SELECT' | translate }}</option>
               <option *ngFor="let p of policies" [value]="p.id">{{ p.title }}</option>
             </select>
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showCreateDocumentModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showCreateDocumentModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-primary" (click)="submitCreateDocument()"
           [disabled]="createDocumentForm.invalid || loading">
-          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Créer
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>{{ 'COMMON.CREATE' | translate }}
         </button>
       </div>
     </div>
@@ -418,42 +420,42 @@
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Modifier — {{ selectedDocument?.title }}</h5>
+        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>{{ 'COMMON.EDIT' | translate }} — {{ selectedDocument?.title }}</h5>
         <button type="button" class="btn-close" (click)="showEditDocumentModal = false"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="editDocumentForm">
           <div class="mb-3">
-            <label class="form-label">Titre</label>
+            <label class="form-label">{{ 'GOVERNANCE.TITLE_COL' | translate }}</label>
             <input type="text" class="form-control" formControlName="title">
           </div>
           <div class="mb-3">
-            <label class="form-label">Description</label>
+            <label class="form-label">{{ 'COMMON.DESCRIPTION' | translate }}</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Type de document</label>
+              <label class="form-label">{{ 'GOVERNANCE.DOCUMENT_TYPE' | translate }}</label>
               <select class="form-select" formControlName="documentTypeId">
-                <option value="">-- Sélectionner --</option>
+                <option value="">{{ 'COMMON.SELECT' | translate }}</option>
                 <option *ngFor="let t of documentTypes" [value]="t.id">{{ t.name }}</option>
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label">Version</label>
+              <label class="form-label">{{ 'GOVERNANCE.VERSION' | translate }}</label>
               <input type="text" class="form-control" formControlName="version">
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-label">URL du fichier</label>
+            <label class="form-label">{{ 'GOVERNANCE.FILE_URL' | translate }}</label>
             <input type="url" class="form-control" formControlName="fileUrl">
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showEditDocumentModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showEditDocumentModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-warning" (click)="submitEditDocument()" [disabled]="loading">
-          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Modifier
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>{{ 'COMMON.EDIT' | translate }}
         </button>
       </div>
     </div>
@@ -467,49 +469,50 @@
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title"><i class="bi bi-person-check me-2"></i>Nouvelle Responsabilité</h5>
+        <h5 class="modal-title"><i class="bi bi-person-check me-2"></i>{{ 'GOVERNANCE.NEW_RESPONSIBILITY' | translate }}</h5>
         <button type="button" class="btn-close" (click)="showCreateResponsibilityModal = false"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="createResponsibilityForm">
           <div class="mb-3">
-            <label class="form-label">Titre *</label>
-            <input type="text" class="form-control" formControlName="title" placeholder="Titre de la responsabilité">
+            <label class="form-label">{{ 'GOVERNANCE.TITLE_COL' | translate }} *</label>
+            <input type="text" class="form-control" formControlName="title"
+              [placeholder]="'GOVERNANCE.RESPONSIBILITY_TITLE_PLACEHOLDER' | translate">
           </div>
           <div class="mb-3">
-            <label class="form-label">Description</label>
+            <label class="form-label">{{ 'COMMON.DESCRIPTION' | translate }}</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
           <div class="mb-3">
-            <label class="form-label">Assigné à *</label>
+            <label class="form-label">{{ 'GOVERNANCE.ASSIGNED_TO' | translate }} *</label>
             <select class="form-select" formControlName="assigneeId">
-              <option value="">-- Sélectionner --</option>
+              <option value="">{{ 'COMMON.SELECT' | translate }}</option>
               <option *ngFor="let u of users; let i = index" [value]="u.id">
                 {{ u.firstname }} {{ u.lastname }}{{ u.id === currentUserId ? ' (moi)' : '' }}
               </option>
             </select>
           </div>
           <div class="mb-3">
-            <label class="form-label">Périmètre</label>
+            <label class="form-label">{{ 'GOVERNANCE.SCOPE' | translate }}</label>
             <textarea class="form-control" formControlName="scope" rows="2"></textarea>
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Date de début</label>
+              <label class="form-label">{{ 'GOVERNANCE.START_DATE' | translate }}</label>
               <input type="date" class="form-control" formControlName="startDate">
             </div>
             <div class="col-md-6">
-              <label class="form-label">Date de fin</label>
+              <label class="form-label">{{ 'GOVERNANCE.END_DATE' | translate }}</label>
               <input type="date" class="form-control" formControlName="endDate">
             </div>
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showCreateResponsibilityModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showCreateResponsibilityModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-primary" (click)="submitCreateResponsibility()"
           [disabled]="createResponsibilityForm.invalid || loading">
-          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Créer
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>{{ 'COMMON.CREATE' | translate }}
         </button>
       </div>
     </div>
@@ -523,39 +526,39 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Modifier — {{ selectedResponsibility?.title }}</h5>
+        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>{{ 'COMMON.EDIT' | translate }} — {{ selectedResponsibility?.title }}</h5>
         <button type="button" class="btn-close" (click)="showEditResponsibilityModal = false"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="editResponsibilityForm">
           <div class="mb-3">
-            <label class="form-label">Titre</label>
+            <label class="form-label">{{ 'GOVERNANCE.TITLE_COL' | translate }}</label>
             <input type="text" class="form-control" formControlName="title">
           </div>
           <div class="mb-3">
-            <label class="form-label">Description</label>
+            <label class="form-label">{{ 'COMMON.DESCRIPTION' | translate }}</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
           <div class="mb-3">
-            <label class="form-label">Périmètre</label>
+            <label class="form-label">{{ 'GOVERNANCE.SCOPE' | translate }}</label>
             <textarea class="form-control" formControlName="scope" rows="2"></textarea>
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Date de début</label>
+              <label class="form-label">{{ 'GOVERNANCE.START_DATE' | translate }}</label>
               <input type="date" class="form-control" formControlName="startDate">
             </div>
             <div class="col-md-6">
-              <label class="form-label">Date de fin</label>
+              <label class="form-label">{{ 'GOVERNANCE.END_DATE' | translate }}</label>
               <input type="date" class="form-control" formControlName="endDate">
             </div>
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showEditResponsibilityModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showEditResponsibilityModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-warning" (click)="submitEditResponsibility()" [disabled]="loading">
-          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Modifier
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>{{ 'COMMON.EDIT' | translate }}
         </button>
       </div>
     </div>

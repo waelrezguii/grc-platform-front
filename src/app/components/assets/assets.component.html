@@ -3,11 +3,11 @@
   <!-- Header -->
   <div class="page-header d-flex justify-content-between align-items-center mb-4">
     <div>
-      <h2 class="mb-0">Gestion des Actifs</h2>
-      <p class="text-muted mb-0">{{ totalElements }} actif(s) enregistré(s)</p>
+      <h2 class="mb-0">{{ 'ASSETS.TITLE' | translate }}</h2>
+      <p class="text-muted mb-0">{{ totalElements }} {{ 'ASSETS.REGISTERED_COUNT' | translate }}</p>
     </div>
     <button class="btn btn-primary" (click)="openCreate()">
-      <i class="bi bi-plus-circle me-2"></i>Nouvel actif
+      <i class="bi bi-plus-circle me-2"></i>{{ 'ASSETS.NEW_ASSET' | translate }}
     </button>
   </div>
 
@@ -23,7 +23,7 @@
   <!-- Loading -->
   <div *ngIf="loading" class="d-flex justify-content-center my-5">
     <div class="spinner-border text-primary" role="status">
-      <span class="visually-hidden">Chargement...</span>
+      <span class="visually-hidden">{{ 'COMMON.LOADING' | translate }}</span>
     </div>
   </div>
 
@@ -33,14 +33,14 @@
       <table class="table table-hover mb-0">
         <thead>
           <tr>
-            <th>Nom</th>
-            <th>Catégorie</th>
-            <th>Type</th>
-            <th>C / I / D</th>
-            <th>Criticité</th>
-            <th>Cycle de vie</th>
-            <th>Créé par</th>
-            <th>Actions</th>
+            <th>{{ 'COMMON.NAME' | translate }}</th>
+            <th>{{ 'COMMON.CATEGORY' | translate }}</th>
+            <th>{{ 'COMMON.TYPE' | translate }}</th>
+            <th>{{ 'ASSETS.CID_HEADER' | translate }}</th>
+            <th>{{ 'ASSETS.CRITICALITY' | translate }}</th>
+            <th>{{ 'ASSETS.LIFECYCLE' | translate }}</th>
+            <th>{{ 'ASSETS.CREATED_BY' | translate }}</th>
+            <th>{{ 'COMMON.ACTIONS' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -79,16 +79,16 @@
             </td>
             <td>
               <div class="d-flex gap-1 flex-wrap">
-                <button class="btn btn-sm btn-outline-warning" (click)="openEdit(asset)" title="Modifier">
+                <button class="btn btn-sm btn-outline-warning" (click)="openEdit(asset)" [title]="'COMMON.EDIT' | translate">
                   <i class="bi bi-pencil"></i>
                 </button>
-                <button class="btn btn-sm btn-outline-danger" (click)="openIncidents(asset)" title="Incidents">
+                <button class="btn btn-sm btn-outline-danger" (click)="openIncidents(asset)" [title]="'COMMON.INCIDENTS' | translate">
                   <i class="bi bi-exclamation-octagon"></i>
                 </button>
-                <button class="btn btn-sm btn-outline-info" (click)="openHistory(asset)" title="Historique">
+                <button class="btn btn-sm btn-outline-info" (click)="openHistory(asset)" [title]="'COMMON.HISTORY' | translate">
                   <i class="bi bi-clock-history"></i>
                 </button>
-                <button class="btn btn-sm btn-outline-danger" (click)="deleteAsset(asset.id)" title="Supprimer">
+                <button class="btn btn-sm btn-outline-danger" (click)="deleteAsset(asset.id)" [title]="'COMMON.DELETE' | translate">
                   <i class="bi bi-trash"></i>
                 </button>
               </div>
@@ -97,7 +97,7 @@
           <tr *ngIf="assets.length === 0">
             <td colspan="8" class="text-center text-muted py-4">
               <i class="bi bi-inbox fs-3 d-block mb-2"></i>
-              Aucun actif trouvé
+              {{ 'ASSETS.NO_ASSETS' | translate }}
             </td>
           </tr>
         </tbody>
@@ -113,95 +113,96 @@
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title"><i class="bi bi-plus-circle me-2"></i>Nouvel Actif</h5>
+        <h5 class="modal-title"><i class="bi bi-plus-circle me-2"></i>{{ 'ASSETS.NEW_ASSET' | translate }}</h5>
         <button type="button" class="btn-close" (click)="showCreateModal = false"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="createForm">
           <div class="mb-3">
-            <label class="form-label">Nom *</label>
-            <input type="text" class="form-control" formControlName="name" placeholder="Nom de l'actif"
+            <label class="form-label">{{ 'COMMON.NAME' | translate }} *</label>
+            <input type="text" class="form-control" formControlName="name"
+              [placeholder]="'ASSETS.PLACEHOLDER_NAME' | translate"
               [ngClass]="{'is-invalid': createForm.get('name')?.touched && createForm.get('name')?.invalid}">
           </div>
           <div class="mb-3">
-            <label class="form-label">Description</label>
+            <label class="form-label">{{ 'COMMON.DESCRIPTION' | translate }}</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Catégorie *</label>
+              <label class="form-label">{{ 'COMMON.CATEGORY' | translate }} *</label>
               <select class="form-select" formControlName="categoryId">
-                <option value="">-- Sélectionner --</option>
+                <option value="">{{ 'COMMON.SELECT' | translate }}</option>
                 <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.name }}</option>
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label">Type *</label>
+              <label class="form-label">{{ 'COMMON.TYPE' | translate }} *</label>
               <select class="form-select" formControlName="typeId">
-                <option value="">-- Sélectionner --</option>
+                <option value="">{{ 'COMMON.SELECT' | translate }}</option>
                 <option *ngFor="let type of types" [value]="type.id">{{ type.name }}</option>
               </select>
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-label">Propriétaire *</label>
+            <label class="form-label">{{ 'COMMON.OWNER' | translate }} *</label>
             <select class="form-select" formControlName="ownerId">
-              <option value="">-- Sélectionner un propriétaire --</option>
+              <option value="">{{ 'ASSETS.SELECT_OWNER' | translate }}</option>
               <option *ngFor="let u of users" [value]="u.id">{{ u.firstname }} {{ u.lastname }} ({{ u.email }})</option>
             </select>
           </div>
           <div class="row mb-3">
             <div class="col-md-4" *ngIf="!isProcessType">
-              <label class="form-label">Confidentialité (1-4) *</label>
+              <label class="form-label">{{ 'ASSETS.CONFIDENTIALITY' | translate }} (1-4) *</label>
               <input type="number" class="form-control" formControlName="confidentiality" min="1" max="4">
             </div>
             <div class="col-md-4" *ngIf="!isProcessType">
-              <label class="form-label">Intégrité (1-4) *</label>
+              <label class="form-label">{{ 'ASSETS.INTEGRITY' | translate }} (1-4) *</label>
               <input type="number" class="form-control" formControlName="integrity" min="1" max="4">
             </div>
             <div class="col-md-4">
-              <label class="form-label">Disponibilité (1-4) *</label>
+              <label class="form-label">{{ 'ASSETS.AVAILABILITY' | translate }} (1-4) *</label>
               <input type="number" class="form-control" formControlName="availability" min="1" max="4">
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-label">Statut du cycle de vie</label>
+            <label class="form-label">{{ 'ASSETS.LIFECYCLE_STATUS' | translate }}</label>
             <select class="form-select" formControlName="lifecycleStatus">
               <option *ngFor="let s of lifecycleStatuses" [value]="s">{{ s }}</option>
             </select>
           </div>
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label">Date d'acquisition</label>
+              <label class="form-label">{{ 'ASSETS.ACQUISITION_DATE' | translate }}</label>
               <input type="date" class="form-control" formControlName="acquisitionDate">
             </div>
             <div class="col-md-4">
-              <label class="form-label">Fin de vie</label>
+              <label class="form-label">{{ 'ASSETS.END_OF_LIFE' | translate }}</label>
               <input type="date" class="form-control" formControlName="endOfLifeDate">
             </div>
             <div class="col-md-4">
-              <label class="form-label">Expiration garantie</label>
+              <label class="form-label">{{ 'ASSETS.WARRANTY_EXPIRY' | translate }}</label>
               <input type="date" class="form-control" formControlName="warrantyExpiryDate">
             </div>
           </div>
           <div class="row mb-3" *ngIf="isEquipmentType">
             <div class="col-md-6">
-              <label class="form-label">Adresse IP</label>
+              <label class="form-label">{{ 'ASSETS.IP_ADDRESS' | translate }}</label>
               <input type="text" class="form-control" formControlName="ipAddress" placeholder="192.168.1.1">
             </div>
             <div class="col-md-6">
-              <label class="form-label">Hostname</label>
+              <label class="form-label">{{ 'ASSETS.HOSTNAME' | translate }}</label>
               <input type="text" class="form-control" formControlName="hostname" placeholder="srv-web-01">
             </div>
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showCreateModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showCreateModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-primary" (click)="submitCreate()"
           [disabled]="createForm.invalid || loading">
           <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
-          Créer
+          {{ 'COMMON.CREATE' | translate }}
         </button>
       </div>
     </div>
@@ -215,78 +216,78 @@
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Modifier — {{ selectedAsset?.name }}</h5>
+        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>{{ 'COMMON.EDIT' | translate }} — {{ selectedAsset?.name }}</h5>
         <button type="button" class="btn-close" (click)="showEditModal = false"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="editForm">
           <div class="mb-3">
-            <label class="form-label">Nom</label>
+            <label class="form-label">{{ 'COMMON.NAME' | translate }}</label>
             <input type="text" class="form-control" formControlName="name">
           </div>
           <div class="mb-3">
-            <label class="form-label">Description</label>
+            <label class="form-label">{{ 'COMMON.DESCRIPTION' | translate }}</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
           <div class="mb-3">
-            <label class="form-label">Propriétaire</label>
+            <label class="form-label">{{ 'COMMON.OWNER' | translate }}</label>
             <select class="form-select" formControlName="ownerId">
-              <option value="">-- Inchangé --</option>
+              <option value="">{{ 'COMMON.UNCHANGED' | translate }}</option>
               <option *ngFor="let u of users" [value]="u.id">{{ u.firstname }} {{ u.lastname }} ({{ u.email }})</option>
             </select>
           </div>
           <div class="row mb-3">
             <div class="col-md-4" *ngIf="!isSelectedAssetProcess">
-              <label class="form-label">Confidentialité (1-4)</label>
+              <label class="form-label">{{ 'ASSETS.CONFIDENTIALITY' | translate }} (1-4)</label>
               <input type="number" class="form-control" formControlName="confidentiality" min="1" max="4">
             </div>
             <div class="col-md-4" *ngIf="!isSelectedAssetProcess">
-              <label class="form-label">Intégrité (1-4)</label>
+              <label class="form-label">{{ 'ASSETS.INTEGRITY' | translate }} (1-4)</label>
               <input type="number" class="form-control" formControlName="integrity" min="1" max="4">
             </div>
             <div class="col-md-4">
-              <label class="form-label">Disponibilité (1-4)</label>
+              <label class="form-label">{{ 'ASSETS.AVAILABILITY' | translate }} (1-4)</label>
               <input type="number" class="form-control" formControlName="availability" min="1" max="4">
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-label">Statut du cycle de vie</label>
+            <label class="form-label">{{ 'ASSETS.LIFECYCLE_STATUS' | translate }}</label>
             <select class="form-select" formControlName="lifecycleStatus">
-              <option value="">-- Inchangé --</option>
+              <option value="">{{ 'COMMON.UNCHANGED' | translate }}</option>
               <option *ngFor="let s of lifecycleStatuses" [value]="s">{{ s }}</option>
             </select>
           </div>
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label">Date d'acquisition</label>
+              <label class="form-label">{{ 'ASSETS.ACQUISITION_DATE' | translate }}</label>
               <input type="date" class="form-control" formControlName="acquisitionDate">
             </div>
             <div class="col-md-4">
-              <label class="form-label">Fin de vie</label>
+              <label class="form-label">{{ 'ASSETS.END_OF_LIFE' | translate }}</label>
               <input type="date" class="form-control" formControlName="endOfLifeDate">
             </div>
             <div class="col-md-4">
-              <label class="form-label">Expiration garantie</label>
+              <label class="form-label">{{ 'ASSETS.WARRANTY_EXPIRY' | translate }}</label>
               <input type="date" class="form-control" formControlName="warrantyExpiryDate">
             </div>
           </div>
           <div class="row mb-3" *ngIf="isSelectedAssetEquipment">
             <div class="col-md-6">
-              <label class="form-label">Adresse IP</label>
+              <label class="form-label">{{ 'ASSETS.IP_ADDRESS' | translate }}</label>
               <input type="text" class="form-control" formControlName="ipAddress">
             </div>
             <div class="col-md-6">
-              <label class="form-label">Hostname</label>
+              <label class="form-label">{{ 'ASSETS.HOSTNAME' | translate }}</label>
               <input type="text" class="form-control" formControlName="hostname">
             </div>
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showEditModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showEditModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-warning" (click)="submitEdit()" [disabled]="loading">
           <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
-          Modifier
+          {{ 'COMMON.EDIT' | translate }}
         </button>
       </div>
     </div>
@@ -300,16 +301,20 @@
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title"><i class="bi bi-clock-history me-2"></i>Historique — {{ selectedAsset?.name }}</h5>
+        <h5 class="modal-title"><i class="bi bi-clock-history me-2"></i>{{ 'COMMON.HISTORY' | translate }} — {{ selectedAsset?.name }}</h5>
         <button type="button" class="btn-close" (click)="showHistoryModal = false"></button>
       </div>
       <div class="modal-body">
         <div *ngIf="history.length === 0" class="text-center text-muted py-4">
-          <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucun historique disponible
+          <i class="bi bi-inbox fs-3 d-block mb-2"></i>{{ 'ASSETS.NO_HISTORY' | translate }}
         </div>
         <table *ngIf="history.length > 0" class="table table-sm">
           <thead>
-            <tr><th>Date</th><th>Modifié par</th><th>Résumé</th></tr>
+            <tr>
+              <th>{{ 'COMMON.DATE' | translate }}</th>
+              <th>{{ 'ASSETS.MODIFIED_BY' | translate }}</th>
+              <th>{{ 'ASSETS.SUMMARY' | translate }}</th>
+            </tr>
           </thead>
           <tbody>
             <tr *ngFor="let h of history">
@@ -321,7 +326,7 @@
         </table>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showHistoryModal = false">Fermer</button>
+        <button type="button" class="btn btn-secondary" (click)="showHistoryModal = false">{{ 'COMMON.CLOSE' | translate }}</button>
       </div>
     </div>
   </div>
@@ -335,30 +340,30 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">
-          <i class="bi bi-exclamation-octagon me-2"></i>Incidents — {{ selectedAsset?.name }}
+          <i class="bi bi-exclamation-octagon me-2"></i>{{ 'COMMON.INCIDENTS' | translate }} — {{ selectedAsset?.name }}
         </h5>
         <button type="button" class="btn-close" (click)="showIncidentsModal = false"></button>
       </div>
       <div class="modal-body">
         <div class="d-flex justify-content-end mb-3">
           <button class="btn btn-sm btn-primary" (click)="openCreateIncident()">
-            <i class="bi bi-plus-circle me-1"></i>Nouvel incident
+            <i class="bi bi-plus-circle me-1"></i>{{ 'ASSETS.NEW_INCIDENT' | translate }}
           </button>
         </div>
         <div *ngIf="incidentsLoading" class="text-center py-3">
           <div class="spinner-border spinner-border-sm text-primary"></div>
         </div>
         <div *ngIf="!incidentsLoading && incidents.length === 0" class="text-center text-muted py-4">
-          <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucun incident enregistré
+          <i class="bi bi-inbox fs-3 d-block mb-2"></i>{{ 'ASSETS.NO_INCIDENTS' | translate }}
         </div>
         <table *ngIf="!incidentsLoading && incidents.length > 0" class="table table-sm table-hover">
           <thead>
             <tr>
-              <th>Titre</th>
-              <th>Sévérité</th>
-              <th>Date occurrence</th>
-              <th>Résolu le</th>
-              <th>Actions</th>
+              <th>{{ 'COMMON.TITLE' | translate }}</th>
+              <th>{{ 'COMMON.SEVERITY' | translate }}</th>
+              <th>{{ 'ASSETS.OCCURRENCE_DATE' | translate }}</th>
+              <th>{{ 'ASSETS.RESOLVED_ON' | translate }}</th>
+              <th>{{ 'COMMON.ACTIONS' | translate }}</th>
             </tr>
           </thead>
           <tbody>
@@ -372,14 +377,14 @@
               <td><small>{{ inc.occurredAt | date:'dd/MM/yyyy HH:mm' }}</small></td>
               <td>
                 <small *ngIf="inc.resolvedAt">{{ inc.resolvedAt | date:'dd/MM/yyyy' }}</small>
-                <span *ngIf="!inc.resolvedAt" class="text-warning small">Ouvert</span>
+                <span *ngIf="!inc.resolvedAt" class="text-warning small">{{ 'ASSETS.OPEN' | translate }}</span>
               </td>
               <td>
                 <div class="d-flex gap-1">
-                  <button class="btn btn-sm btn-outline-warning" (click)="openEditIncident(inc)" title="Modifier">
+                  <button class="btn btn-sm btn-outline-warning" (click)="openEditIncident(inc)" [title]="'COMMON.EDIT' | translate">
                     <i class="bi bi-pencil"></i>
                   </button>
-                  <button class="btn btn-sm btn-outline-danger" (click)="deleteIncident(inc.id)" title="Supprimer">
+                  <button class="btn btn-sm btn-outline-danger" (click)="deleteIncident(inc.id)" [title]="'COMMON.DELETE' | translate">
                     <i class="bi bi-trash"></i>
                   </button>
                 </div>
@@ -389,7 +394,7 @@
         </table>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showIncidentsModal = false">Fermer</button>
+        <button type="button" class="btn btn-secondary" (click)="showIncidentsModal = false">{{ 'COMMON.CLOSE' | translate }}</button>
       </div>
     </div>
   </div>
@@ -404,44 +409,44 @@
       <div class="modal-header">
         <h5 class="modal-title">
           <i class="bi bi-exclamation-circle me-2"></i>
-          {{ editingIncident ? 'Modifier l\'incident' : 'Nouvel incident' }}
+          {{ editingIncident ? ('ASSETS.EDIT_INCIDENT' | translate) : ('ASSETS.NEW_INCIDENT' | translate) }}
         </h5>
         <button type="button" class="btn-close" (click)="showIncidentFormModal = false"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="incidentForm">
           <div class="mb-3">
-            <label class="form-label">Titre *</label>
+            <label class="form-label">{{ 'COMMON.TITLE' | translate }} *</label>
             <input type="text" class="form-control" formControlName="title"
               [ngClass]="{'is-invalid': incidentForm.get('title')?.touched && incidentForm.get('title')?.invalid}">
           </div>
           <div class="mb-3">
-            <label class="form-label">Description</label>
+            <label class="form-label">{{ 'COMMON.DESCRIPTION' | translate }}</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Sévérité *</label>
+              <label class="form-label">{{ 'COMMON.SEVERITY' | translate }} *</label>
               <select class="form-select" formControlName="severity">
                 <option *ngFor="let s of incidentSeverities" [value]="s">{{ s }}</option>
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label">Date d'occurrence *</label>
+              <label class="form-label">{{ 'ASSETS.OCCURRENCE_DATE' | translate }} *</label>
               <input type="datetime-local" class="form-control" formControlName="occurredAt">
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-label">Date de résolution</label>
+            <label class="form-label">{{ 'ASSETS.RESOLUTION_DATE' | translate }}</label>
             <input type="datetime-local" class="form-control" formControlName="resolvedAt">
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showIncidentFormModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showIncidentFormModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-primary" (click)="submitIncident()"
           [disabled]="incidentForm.invalid">
-          {{ editingIncident ? 'Modifier' : 'Créer' }}
+          {{ editingIncident ? ('COMMON.EDIT' | translate) : ('COMMON.CREATE' | translate) }}
         </button>
       </div>
     </div>

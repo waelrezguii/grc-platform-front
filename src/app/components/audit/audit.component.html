@@ -3,18 +3,18 @@
   <!-- Header -->
   <div class="page-header d-flex justify-content-between align-items-center mb-4">
     <div>
-      <h2 class="mb-0">Audit</h2>
-      <p class="text-muted mb-0">Campagnes, Constats & Recommandations</p>
+      <h2 class="mb-0">{{ 'AUDIT.TITLE' | translate }}</h2>
+      <p class="text-muted mb-0">{{ 'AUDIT.SUBTITLE' | translate }}</p>
     </div>
     <div class="d-flex gap-2">
       <button class="btn btn-primary btn-sm" *ngIf="activeTab === 'campaigns'" (click)="openCreateCampaign()">
-        <i class="bi bi-plus-circle me-1"></i>Nouvelle campagne
+        <i class="bi bi-plus-circle me-1"></i>{{ 'AUDIT.NEW_CAMPAIGN' | translate }}
       </button>
       <button class="btn btn-primary btn-sm" *ngIf="activeTab === 'findings'" (click)="openCreateFinding()">
-        <i class="bi bi-plus-circle me-1"></i>Nouveau constat
+        <i class="bi bi-plus-circle me-1"></i>{{ 'AUDIT.NEW_FINDING' | translate }}
       </button>
       <button class="btn btn-primary btn-sm" *ngIf="activeTab === 'recommendations'" (click)="openCreateRecommendation()">
-        <i class="bi bi-plus-circle me-1"></i>Nouvelle recommandation
+        <i class="bi bi-plus-circle me-1"></i>{{ 'AUDIT.NEW_RECOMMENDATION' | translate }}
       </button>
     </div>
   </div>
@@ -32,19 +32,19 @@
   <ul class="nav nav-tabs mb-3">
     <li class="nav-item">
       <button class="nav-link" [class.active]="activeTab === 'campaigns'" (click)="setTab('campaigns')">
-        <i class="bi bi-clipboard-check me-1"></i>Campagnes
+        <i class="bi bi-clipboard-check me-1"></i>{{ 'AUDIT.TAB_CAMPAIGNS' | translate }}
         <span class="badge bg-secondary ms-1">{{ totalCampaigns }}</span>
       </button>
     </li>
     <li class="nav-item">
       <button class="nav-link" [class.active]="activeTab === 'findings'" (click)="setTab('findings')">
-        <i class="bi bi-exclamation-triangle me-1"></i>Constats
+        <i class="bi bi-exclamation-triangle me-1"></i>{{ 'AUDIT.TAB_FINDINGS' | translate }}
         <span class="badge bg-secondary ms-1">{{ totalFindings }}</span>
       </button>
     </li>
     <li class="nav-item">
       <button class="nav-link" [class.active]="activeTab === 'recommendations'" (click)="setTab('recommendations')">
-        <i class="bi bi-lightbulb me-1"></i>Recommandations
+        <i class="bi bi-lightbulb me-1"></i>{{ 'AUDIT.TAB_RECOMMENDATIONS' | translate }}
         <span class="badge bg-secondary ms-1">{{ totalRecommendations }}</span>
       </button>
     </li>
@@ -67,14 +67,14 @@
       <table class="table table-hover mb-0">
         <thead>
           <tr>
-            <th>Titre</th>
-            <th>Type</th>
-            <th>Auditeur</th>
-            <th>Audité</th>
-            <th>Début prévu</th>
-            <th>Fin prévue</th>
-            <th>Statut</th>
-            <th>Actions</th>
+            <th>{{ 'AUDIT.TITLE_COL' | translate }}</th>
+            <th>{{ 'COMMON.TYPE' | translate }}</th>
+            <th>{{ 'AUDIT.AUDITOR' | translate }}</th>
+            <th>{{ 'AUDIT.AUDITEE' | translate }}</th>
+            <th>{{ 'AUDIT.PLANNED_START' | translate }}</th>
+            <th>{{ 'AUDIT.PLANNED_END' | translate }}</th>
+            <th>{{ 'COMMON.STATUS' | translate }}</th>
+            <th>{{ 'COMMON.ACTIONS' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -93,36 +93,36 @@
             <td>
               <div class="d-flex gap-1 flex-wrap">
                 <button class="btn btn-sm btn-outline-info"
-                  (click)="openChecklist(c)" title="Checklist">
+                  (click)="openChecklist(c)" [title]="'AUDIT.CHECKLIST' | translate">
                   <i class="bi bi-list-check"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-success"
-                  (click)="startCampaign(c.id)" title="Démarrer"
+                  (click)="startCampaign(c.id)" [title]="'AUDIT.START' | translate"
                   *ngIf="c.status === 'PLANNED' || !c.status">
                   <i class="bi bi-play-fill"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-primary"
-                  (click)="submitCampaign(c.id)" title="Soumettre"
+                  (click)="submitCampaign(c.id)" [title]="'COMMON.SUBMIT' | translate"
                   *ngIf="c.status === 'IN_PROGRESS'">
                   <i class="bi bi-send"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-success"
-                  (click)="completeCampaign(c.id)" title="Terminer"
+                  (click)="completeCampaign(c.id)" [title]="'AUDIT.COMPLETE' | translate"
                   *ngIf="c.status === 'UNDER_REVIEW'">
                   <i class="bi bi-check-circle"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-secondary"
-                  (click)="cancelCampaign(c.id)" title="Annuler"
+                  (click)="cancelCampaign(c.id)" [title]="'COMMON.CANCEL' | translate"
                   *ngIf="c.status !== 'COMPLETED' && c.status !== 'CANCELLED'">
                   <i class="bi bi-x-circle"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-warning"
-                  (click)="openEditCampaign(c)" title="Modifier"
+                  (click)="openEditCampaign(c)" [title]="'COMMON.EDIT' | translate"
                   *ngIf="c.status !== 'COMPLETED' && c.status !== 'CANCELLED'">
                   <i class="bi bi-pencil"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-danger"
-                  (click)="deleteCampaign(c.id)" title="Supprimer">
+                  (click)="deleteCampaign(c.id)" [title]="'COMMON.DELETE' | translate">
                   <i class="bi bi-trash"></i>
                 </button>
               </div>
@@ -130,7 +130,7 @@
           </tr>
           <tr *ngIf="campaigns.length === 0">
             <td colspan="8" class="text-center text-muted py-4">
-              <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucune campagne trouvée
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>{{ 'AUDIT.NO_CAMPAIGNS' | translate }}
             </td>
           </tr>
         </tbody>
@@ -144,13 +144,13 @@
       <table class="table table-hover mb-0">
         <thead>
           <tr>
-            <th>Titre</th>
-            <th>Campagne</th>
-            <th>Type</th>
-            <th>Sévérité</th>
-            <th>Catégorie</th>
-            <th>Statut</th>
-            <th>Actions</th>
+            <th>{{ 'AUDIT.TITLE_COL' | translate }}</th>
+            <th>{{ 'AUDIT.CAMPAIGN' | translate }}</th>
+            <th>{{ 'COMMON.TYPE' | translate }}</th>
+            <th>{{ 'AUDIT.SEVERITY' | translate }}</th>
+            <th>{{ 'AUDIT.CATEGORY' | translate }}</th>
+            <th>{{ 'COMMON.STATUS' | translate }}</th>
+            <th>{{ 'COMMON.ACTIONS' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -172,22 +172,22 @@
             <td>
               <div class="d-flex gap-1 flex-wrap">
                 <button class="btn btn-sm btn-outline-success"
-                  (click)="updateFindingStatus(f.id, 'RESOLVED')" title="Résoudre"
+                  (click)="updateFindingStatus(f.id, 'RESOLVED')" [title]="'AUDIT.RESOLVE' | translate"
                   *ngIf="f.status === 'IN_PROGRESS'">
                   <i class="bi bi-check-circle"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-primary"
-                  (click)="updateFindingStatus(f.id, 'IN_PROGRESS')" title="En cours"
+                  (click)="updateFindingStatus(f.id, 'IN_PROGRESS')" [title]="'AUDIT.IN_PROGRESS' | translate"
                   *ngIf="f.status === 'OPEN' || !f.status">
                   <i class="bi bi-play-fill"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-warning"
-                  (click)="openEditFinding(f)" title="Modifier"
+                  (click)="openEditFinding(f)" [title]="'COMMON.EDIT' | translate"
                   *ngIf="f.status !== 'RESOLVED'">
                   <i class="bi bi-pencil"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-danger"
-                  (click)="deleteFinding(f.id)" title="Supprimer">
+                  (click)="deleteFinding(f.id)" [title]="'COMMON.DELETE' | translate">
                   <i class="bi bi-trash"></i>
                 </button>
               </div>
@@ -195,7 +195,7 @@
           </tr>
           <tr *ngIf="findings.length === 0">
             <td colspan="7" class="text-center text-muted py-4">
-              <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucun constat trouvé
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>{{ 'AUDIT.NO_FINDINGS' | translate }}
             </td>
           </tr>
         </tbody>
@@ -209,13 +209,13 @@
       <table class="table table-hover mb-0">
         <thead>
           <tr>
-            <th>Titre</th>
-            <th>Campagne</th>
-            <th>Priorité</th>
-            <th>Assigné à</th>
-            <th>Échéance</th>
-            <th>Statut</th>
-            <th>Actions</th>
+            <th>{{ 'AUDIT.TITLE_COL' | translate }}</th>
+            <th>{{ 'AUDIT.CAMPAIGN' | translate }}</th>
+            <th>{{ 'AUDIT.PRIORITY' | translate }}</th>
+            <th>{{ 'AUDIT.ASSIGNED_TO' | translate }}</th>
+            <th>{{ 'AUDIT.DEADLINE' | translate }}</th>
+            <th>{{ 'COMMON.STATUS' | translate }}</th>
+            <th>{{ 'COMMON.ACTIONS' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -237,22 +237,22 @@
             <td>
               <div class="d-flex gap-1 flex-wrap">
                 <button class="btn btn-sm btn-outline-success"
-                  (click)="updateRecommendationStatus(r.id, 'IMPLEMENTED')" title="Implémenter"
+                  (click)="updateRecommendationStatus(r.id, 'IMPLEMENTED')" [title]="'AUDIT.IMPLEMENT' | translate"
                   *ngIf="r.status === 'IN_PROGRESS'">
                   <i class="bi bi-check-circle"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-primary"
-                  (click)="updateRecommendationStatus(r.id, 'IN_PROGRESS')" title="Démarrer"
+                  (click)="updateRecommendationStatus(r.id, 'IN_PROGRESS')" [title]="'AUDIT.START' | translate"
                   *ngIf="r.status === 'OPEN' || !r.status">
                   <i class="bi bi-play-fill"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-warning"
-                  (click)="openEditRecommendation(r)" title="Modifier"
+                  (click)="openEditRecommendation(r)" [title]="'COMMON.EDIT' | translate"
                   *ngIf="r.status !== 'IMPLEMENTED' && r.status !== 'CANCELLED'">
                   <i class="bi bi-pencil"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-danger"
-                  (click)="deleteRecommendation(r.id)" title="Supprimer">
+                  (click)="deleteRecommendation(r.id)" [title]="'COMMON.DELETE' | translate">
                   <i class="bi bi-trash"></i>
                 </button>
               </div>
@@ -260,7 +260,7 @@
           </tr>
           <tr *ngIf="recommendations.length === 0">
             <td colspan="7" class="text-center text-muted py-4">
-              <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucune recommandation trouvée
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>{{ 'AUDIT.NO_RECOMMENDATIONS' | translate }}
             </td>
           </tr>
         </tbody>
@@ -269,16 +269,43 @@
   </div>
 
   <!-- ── Tab Audit Logs ── -->
-  <div *ngIf="!loading && activeTab === 'logs'" class="dashboard-card">
+  <div *ngIf="!loading && activeTab === 'logs'">
+
+    <!-- Verify Integrity button + result banners (SUPER_ADMIN only) -->
+    <div *ngIf="authService.isSuperAdmin()" class="d-flex flex-column gap-2 mb-3">
+      <div>
+        <button class="btn btn-outline-info btn-sm" (click)="verifyIntegrity()" [disabled]="verifying">
+          <span *ngIf="verifying" class="spinner-border spinner-border-sm me-1"></span>
+          <i *ngIf="!verifying" class="bi bi-shield-check me-1"></i>
+          {{ 'AUDIT.VERIFY_INTEGRITY' | translate }}
+        </button>
+      </div>
+      <div *ngIf="integrityResult !== null">
+        <div *ngIf="integrityResult.intact" class="alert alert-success mb-0 py-2">
+          <i class="bi bi-check-circle-fill me-2"></i>
+          {{ 'AUDIT.CHAIN_INTACT' | translate }}
+        </div>
+        <div *ngIf="!integrityResult.intact" class="alert alert-danger mb-0 py-2">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>
+          {{ 'AUDIT.TAMPERING_DETECTED' | translate }}
+          <code class="ms-1">{{ integrityResult.firstTamperedId }}</code>
+        </div>
+      </div>
+    </div>
+
+    <div class="dashboard-card">
     <div class="table-responsive">
       <table class="table table-hover mb-0">
         <thead>
           <tr>
-            <th>Date</th>
-            <th>Action</th>
-            <th>Type d'entité</th>
-            <th>ID Entité</th>
-            <th>Succès</th>
+            <th>{{ 'COMMON.DATE' | translate }}</th>
+            <th>{{ 'AUDIT.ACTION' | translate }}</th>
+            <th>{{ 'AUDIT.ENTITY_TYPE' | translate }}</th>
+            <th>{{ 'AUDIT.ENTITY_ID' | translate }}</th>
+            <th>{{ 'AUDIT.ORIGIN' | translate }}</th>
+            <th>{{ 'AUDIT.HASH' | translate }}</th>
+            <th>{{ 'AUDIT.PREVIOUS_HASH' | translate }}</th>
+            <th>{{ 'AUDIT.SUCCESS' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -288,20 +315,51 @@
             <td><small>{{ log.entityType }}</small></td>
             <td><code>{{ log.entityId?.substring(0, 8) }}...</code></td>
             <td>
+              <span class="status-badge"
+                [ngClass]="{
+                  'badge-accepted': log.originType === 'MANUAL',
+                  'badge-maintenance': log.originType === 'BATCH',
+                  'badge-default': log.originType === 'API' || !log.originType
+                }">
+                {{ log.originType ?? '—' }}
+              </span>
+            </td>
+            <td>
+              <span *ngIf="log.hash" class="d-inline-flex align-items-center gap-1">
+                <code class="small">{{ log.hash.substring(0, 8) }}…</code>
+                <button class="btn btn-sm p-0 border-0 text-muted" style="line-height:1"
+                  (click)="copyToClipboard(log.hash)" [title]="'AUDIT.COPY_HASH' | translate">
+                  <i class="bi bi-clipboard" style="font-size:0.75rem"></i>
+                </button>
+              </span>
+              <span *ngIf="!log.hash" class="text-muted small">—</span>
+            </td>
+            <td>
+              <span *ngIf="log.previousHash" class="d-inline-flex align-items-center gap-1">
+                <code class="small">{{ log.previousHash.substring(0, 8) }}…</code>
+                <button class="btn btn-sm p-0 border-0 text-muted" style="line-height:1"
+                  (click)="copyToClipboard(log.previousHash)" [title]="'AUDIT.COPY_PREVIOUS_HASH' | translate">
+                  <i class="bi bi-clipboard" style="font-size:0.75rem"></i>
+                </button>
+              </span>
+              <span *ngIf="!log.previousHash" class="text-muted small">—</span>
+            </td>
+            <td>
               <span class="status-badge" [ngClass]="log.success ? 'badge-resolved' : 'badge-critical'">
                 {{ log.success ? 'OK' : 'ERREUR' }}
               </span>
             </td>
           </tr>
           <tr *ngIf="auditLogs.length === 0">
-            <td colspan="5" class="text-center text-muted py-4">
-              <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucun log trouvé
+            <td colspan="8" class="text-center text-muted py-4">
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>{{ 'COMMON.NO_DATA' | translate }}
             </td>
           </tr>
         </tbody>
       </table>
     </div>
-  </div>
+    </div><!-- /.dashboard-card -->
+  </div><!-- /.tab logs -->
 
 </div>
 
@@ -311,46 +369,47 @@
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title"><i class="bi bi-clipboard-check me-2"></i>Nouvelle Campagne d'Audit</h5>
+        <h5 class="modal-title"><i class="bi bi-clipboard-check me-2"></i>{{ 'AUDIT.NEW_CAMPAIGN' | translate }}</h5>
         <button type="button" class="btn-close" (click)="showCreateCampaignModal = false"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="createCampaignForm">
           <div class="mb-3">
-            <label class="form-label">Titre *</label>
-            <input type="text" class="form-control" formControlName="title" placeholder="Titre de la campagne">
+            <label class="form-label">{{ 'AUDIT.TITLE_COL' | translate }} *</label>
+            <input type="text" class="form-control" formControlName="title"
+              [placeholder]="'AUDIT.CAMPAIGN_TITLE_PLACEHOLDER' | translate">
           </div>
           <div class="mb-3">
-            <label class="form-label">Description</label>
+            <label class="form-label">{{ 'COMMON.DESCRIPTION' | translate }}</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Type d'audit</label>
+              <label class="form-label">{{ 'AUDIT.AUDIT_TYPE' | translate }}</label>
               <select class="form-select" formControlName="auditTypeId">
-                <option value="">-- Sélectionner --</option>
+                <option value="">{{ 'COMMON.SELECT' | translate }}</option>
                 <option *ngFor="let t of auditTypes" [value]="t.id">{{ t.name }}</option>
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label">Périmètre</label>
+              <label class="form-label">{{ 'AUDIT.SCOPE' | translate }}</label>
               <input type="text" class="form-control" formControlName="scope">
             </div>
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Auditeur</label>
+              <label class="form-label">{{ 'AUDIT.AUDITOR' | translate }}</label>
               <select class="form-select" formControlName="auditorId">
-                <option value="">-- Sélectionner --</option>
+                <option value="">{{ 'COMMON.SELECT' | translate }}</option>
                 <option *ngFor="let u of users" [value]="u.id">
                   {{ u.firstname }} {{ u.lastname }}{{ u.id === currentUserId ? ' (moi)' : '' }}
                 </option>
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label">Audité</label>
+              <label class="form-label">{{ 'AUDIT.AUDITEE' | translate }}</label>
               <select class="form-select" formControlName="auditeeId">
-                <option value="">-- Sélectionner --</option>
+                <option value="">{{ 'COMMON.SELECT' | translate }}</option>
                 <option *ngFor="let u of users" [value]="u.id">
                   {{ u.firstname }} {{ u.lastname }}
                 </option>
@@ -359,21 +418,21 @@
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Début prévu</label>
+              <label class="form-label">{{ 'AUDIT.PLANNED_START' | translate }}</label>
               <input type="date" class="form-control" formControlName="plannedStartDate">
             </div>
             <div class="col-md-6">
-              <label class="form-label">Fin prévue</label>
+              <label class="form-label">{{ 'AUDIT.PLANNED_END' | translate }}</label>
               <input type="date" class="form-control" formControlName="plannedEndDate">
             </div>
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showCreateCampaignModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showCreateCampaignModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-primary" (click)="submitCreateCampaign()"
           [disabled]="createCampaignForm.invalid || loading">
-          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Créer
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>{{ 'COMMON.CREATE' | translate }}
         </button>
       </div>
     </div>
@@ -387,48 +446,48 @@
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Modifier — {{ selectedCampaign?.title }}</h5>
+        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>{{ 'COMMON.EDIT' | translate }} — {{ selectedCampaign?.title }}</h5>
         <button type="button" class="btn-close" (click)="showEditCampaignModal = false"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="editCampaignForm">
           <div class="mb-3">
-            <label class="form-label">Titre</label>
+            <label class="form-label">{{ 'AUDIT.TITLE_COL' | translate }}</label>
             <input type="text" class="form-control" formControlName="title">
           </div>
           <div class="mb-3">
-            <label class="form-label">Description</label>
+            <label class="form-label">{{ 'COMMON.DESCRIPTION' | translate }}</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Type d'audit</label>
+              <label class="form-label">{{ 'AUDIT.AUDIT_TYPE' | translate }}</label>
               <select class="form-select" formControlName="auditTypeId">
-                <option value="">-- Sélectionner --</option>
+                <option value="">{{ 'COMMON.SELECT' | translate }}</option>
                 <option *ngFor="let t of auditTypes" [value]="t.id">{{ t.name }}</option>
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label">Périmètre</label>
+              <label class="form-label">{{ 'AUDIT.SCOPE' | translate }}</label>
               <input type="text" class="form-control" formControlName="scope">
             </div>
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Début prévu</label>
+              <label class="form-label">{{ 'AUDIT.PLANNED_START' | translate }}</label>
               <input type="date" class="form-control" formControlName="plannedStartDate">
             </div>
             <div class="col-md-6">
-              <label class="form-label">Fin prévue</label>
+              <label class="form-label">{{ 'AUDIT.PLANNED_END' | translate }}</label>
               <input type="date" class="form-control" formControlName="plannedEndDate">
             </div>
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showEditCampaignModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showEditCampaignModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-warning" (click)="submitEditCampaign()" [disabled]="loading">
-          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Modifier
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>{{ 'COMMON.EDIT' | translate }}
         </button>
       </div>
     </div>
@@ -443,33 +502,33 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">
-          <i class="bi bi-list-check me-2"></i>Checklist — {{ selectedCampaign?.title }}
+          <i class="bi bi-list-check me-2"></i>{{ 'AUDIT.CHECKLIST' | translate }} — {{ selectedCampaign?.title }}
         </h5>
         <button type="button" class="btn-close" (click)="showChecklistModal = false"></button>
       </div>
       <div class="modal-body">
         <!-- Add Item Form -->
         <div class="requirement-form-box mb-4">
-          <h6 class="text-primary mb-3">Ajouter un item</h6>
+          <h6 class="text-primary mb-3">{{ 'AUDIT.ADD_CHECKLIST_ITEM' | translate }}</h6>
           <form [formGroup]="addChecklistItemForm">
             <div class="row mb-2">
               <div class="col-md-2">
                 <input type="text" class="form-control form-control-sm"
-                  formControlName="category" placeholder="Catégorie">
+                  formControlName="category" [placeholder]="'AUDIT.CATEGORY' | translate">
               </div>
               <div class="col-md-5">
                 <input type="text" class="form-control form-control-sm"
-                  formControlName="question" placeholder="Question *">
+                  formControlName="question" [placeholder]="'AUDIT.QUESTION_PLACEHOLDER' | translate">
               </div>
               <div class="col-md-3">
                 <input type="text" class="form-control form-control-sm"
-                  formControlName="expectedEvidence" placeholder="Preuve attendue">
+                  formControlName="expectedEvidence" [placeholder]="'AUDIT.EXPECTED_EVIDENCE' | translate">
               </div>
               <div class="col-md-2">
                 <button type="button" class="btn btn-sm btn-primary w-100"
                   (click)="submitAddChecklistItem()"
                   [disabled]="addChecklistItemForm.invalid">
-                  <i class="bi bi-plus"></i> Ajouter
+                  <i class="bi bi-plus"></i> {{ 'COMMON.ADD' | translate }}
                 </button>
               </div>
             </div>
@@ -478,16 +537,16 @@
 
         <!-- Checklist -->
         <div *ngIf="checklist.length === 0" class="text-center text-muted py-3">
-          <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucun item
+          <i class="bi bi-inbox fs-3 d-block mb-2"></i>{{ 'COMMON.NO_DATA' | translate }}
         </div>
         <table *ngIf="checklist.length > 0" class="table table-sm mb-0">
           <thead>
             <tr>
-              <th>Catégorie</th>
-              <th>Question</th>
-              <th>Résultat</th>
-              <th>Commentaire</th>
-              <th>Actions</th>
+              <th>{{ 'AUDIT.CATEGORY' | translate }}</th>
+              <th>{{ 'AUDIT.QUESTION' | translate }}</th>
+              <th>{{ 'AUDIT.RESULT' | translate }}</th>
+              <th>{{ 'AUDIT.COMMENT' | translate }}</th>
+              <th>{{ 'COMMON.ACTIONS' | translate }}</th>
             </tr>
           </thead>
           <tbody>
@@ -513,7 +572,7 @@
         </table>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showChecklistModal = false">Fermer</button>
+        <button type="button" class="btn btn-secondary" (click)="showChecklistModal = false">{{ 'COMMON.CLOSE' | translate }}</button>
       </div>
     </div>
   </div>
@@ -526,59 +585,60 @@
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title"><i class="bi bi-exclamation-triangle me-2"></i>Nouveau Constat</h5>
+        <h5 class="modal-title"><i class="bi bi-exclamation-triangle me-2"></i>{{ 'AUDIT.NEW_FINDING' | translate }}</h5>
         <button type="button" class="btn-close" (click)="showCreateFindingModal = false"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="createFindingForm">
           <div class="mb-3">
-            <label class="form-label">Campagne *</label>
+            <label class="form-label">{{ 'AUDIT.CAMPAIGN' | translate }} *</label>
             <select class="form-select" formControlName="campaignId">
-              <option value="">-- Sélectionner --</option>
+              <option value="">{{ 'COMMON.SELECT' | translate }}</option>
               <option *ngFor="let c of campaigns" [value]="c.id">{{ c.title }}</option>
             </select>
           </div>
           <div class="mb-3">
-            <label class="form-label">Titre *</label>
-            <input type="text" class="form-control" formControlName="title" placeholder="Titre du constat">
+            <label class="form-label">{{ 'AUDIT.TITLE_COL' | translate }} *</label>
+            <input type="text" class="form-control" formControlName="title"
+              [placeholder]="'AUDIT.FINDING_TITLE_PLACEHOLDER' | translate">
           </div>
           <div class="mb-3">
-            <label class="form-label">Description</label>
+            <label class="form-label">{{ 'COMMON.DESCRIPTION' | translate }}</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label">Type *</label>
+              <label class="form-label">{{ 'COMMON.TYPE' | translate }} *</label>
               <select class="form-select" formControlName="findingType">
                 <option *ngFor="let t of findingTypes" [value]="t">{{ t }}</option>
               </select>
             </div>
             <div class="col-md-4">
-              <label class="form-label">Sévérité *</label>
+              <label class="form-label">{{ 'AUDIT.SEVERITY' | translate }} *</label>
               <select class="form-select" formControlName="severity">
                 <option *ngFor="let s of findingSeverities" [value]="s">{{ s }}</option>
               </select>
             </div>
             <div class="col-md-4">
-              <label class="form-label">Catégorie</label>
+              <label class="form-label">{{ 'AUDIT.CATEGORY' | translate }}</label>
               <input type="text" class="form-control" formControlName="category">
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-label">Preuve</label>
+            <label class="form-label">{{ 'AUDIT.EVIDENCE' | translate }}</label>
             <textarea class="form-control" formControlName="evidence" rows="2"></textarea>
           </div>
           <div class="mb-3">
-            <label class="form-label">Recommandation</label>
+            <label class="form-label">{{ 'AUDIT.RECOMMENDATION' | translate }}</label>
             <textarea class="form-control" formControlName="recommendation" rows="2"></textarea>
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showCreateFindingModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showCreateFindingModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-primary" (click)="submitCreateFinding()"
           [disabled]="createFindingForm.invalid || loading">
-          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Créer
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>{{ 'COMMON.CREATE' | translate }}
         </button>
       </div>
     </div>
@@ -592,51 +652,51 @@
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Modifier — {{ selectedFinding?.title }}</h5>
+        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>{{ 'COMMON.EDIT' | translate }} — {{ selectedFinding?.title }}</h5>
         <button type="button" class="btn-close" (click)="showEditFindingModal = false"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="editFindingForm">
           <div class="mb-3">
-            <label class="form-label">Titre</label>
+            <label class="form-label">{{ 'AUDIT.TITLE_COL' | translate }}</label>
             <input type="text" class="form-control" formControlName="title">
           </div>
           <div class="mb-3">
-            <label class="form-label">Description</label>
+            <label class="form-label">{{ 'COMMON.DESCRIPTION' | translate }}</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label">Type</label>
+              <label class="form-label">{{ 'COMMON.TYPE' | translate }}</label>
               <select class="form-select" formControlName="findingType">
                 <option *ngFor="let t of findingTypes" [value]="t">{{ t }}</option>
               </select>
             </div>
             <div class="col-md-4">
-              <label class="form-label">Sévérité</label>
+              <label class="form-label">{{ 'AUDIT.SEVERITY' | translate }}</label>
               <select class="form-select" formControlName="severity">
                 <option *ngFor="let s of findingSeverities" [value]="s">{{ s }}</option>
               </select>
             </div>
             <div class="col-md-4">
-              <label class="form-label">Catégorie</label>
+              <label class="form-label">{{ 'AUDIT.CATEGORY' | translate }}</label>
               <input type="text" class="form-control" formControlName="category">
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-label">Preuve</label>
+            <label class="form-label">{{ 'AUDIT.EVIDENCE' | translate }}</label>
             <textarea class="form-control" formControlName="evidence" rows="2"></textarea>
           </div>
           <div class="mb-3">
-            <label class="form-label">Recommandation</label>
+            <label class="form-label">{{ 'AUDIT.RECOMMENDATION' | translate }}</label>
             <textarea class="form-control" formControlName="recommendation" rows="2"></textarea>
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showEditFindingModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showEditFindingModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-warning" (click)="submitEditFinding()" [disabled]="loading">
-          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Modifier
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>{{ 'COMMON.EDIT' | translate }}
         </button>
       </div>
     </div>
@@ -650,44 +710,45 @@
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title"><i class="bi bi-lightbulb me-2"></i>Nouvelle Recommandation</h5>
+        <h5 class="modal-title"><i class="bi bi-lightbulb me-2"></i>{{ 'AUDIT.NEW_RECOMMENDATION' | translate }}</h5>
         <button type="button" class="btn-close" (click)="showCreateRecommendationModal = false"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="createRecommendationForm">
           <div class="mb-3">
-            <label class="form-label">Campagne *</label>
+            <label class="form-label">{{ 'AUDIT.CAMPAIGN' | translate }} *</label>
             <select class="form-select" formControlName="campaignId">
-              <option value="">-- Sélectionner --</option>
+              <option value="">{{ 'COMMON.SELECT' | translate }}</option>
               <option *ngFor="let c of campaigns" [value]="c.id">{{ c.title }}</option>
             </select>
           </div>
           <div class="mb-3">
-            <label class="form-label">Constat lié</label>
+            <label class="form-label">{{ 'AUDIT.LINKED_FINDING' | translate }}</label>
             <select class="form-select" formControlName="findingId">
-              <option value="">-- Sélectionner --</option>
+              <option value="">{{ 'COMMON.SELECT' | translate }}</option>
               <option *ngFor="let f of findings" [value]="f.id">{{ f.title }}</option>
             </select>
           </div>
           <div class="mb-3">
-            <label class="form-label">Titre *</label>
-            <input type="text" class="form-control" formControlName="title" placeholder="Titre de la recommandation">
+            <label class="form-label">{{ 'AUDIT.TITLE_COL' | translate }} *</label>
+            <input type="text" class="form-control" formControlName="title"
+              [placeholder]="'AUDIT.RECOMMENDATION_TITLE_PLACEHOLDER' | translate">
           </div>
           <div class="mb-3">
-            <label class="form-label">Description</label>
+            <label class="form-label">{{ 'COMMON.DESCRIPTION' | translate }}</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Priorité *</label>
+              <label class="form-label">{{ 'AUDIT.PRIORITY' | translate }} *</label>
               <select class="form-select" formControlName="priority">
                 <option *ngFor="let p of recommendationPriorities" [value]="p">{{ p }}</option>
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label">Assigné à</label>
+              <label class="form-label">{{ 'AUDIT.ASSIGNED_TO' | translate }}</label>
               <select class="form-select" formControlName="assigneeId">
-                <option value="">-- Sélectionner --</option>
+                <option value="">{{ 'COMMON.SELECT' | translate }}</option>
                 <option *ngFor="let u of users" [value]="u.id">
                   {{ u.firstname }} {{ u.lastname }}{{ u.id === currentUserId ? ' (moi)' : '' }}
                 </option>
@@ -695,16 +756,16 @@
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-label">Échéance</label>
+            <label class="form-label">{{ 'AUDIT.DEADLINE' | translate }}</label>
             <input type="date" class="form-control" formControlName="dueDate">
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showCreateRecommendationModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showCreateRecommendationModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-primary" (click)="submitCreateRecommendation()"
           [disabled]="createRecommendationForm.invalid || loading">
-          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Créer
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>{{ 'COMMON.CREATE' | translate }}
         </button>
       </div>
     </div>
@@ -718,30 +779,30 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Modifier — {{ selectedRecommendation?.title }}</h5>
+        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>{{ 'COMMON.EDIT' | translate }} — {{ selectedRecommendation?.title }}</h5>
         <button type="button" class="btn-close" (click)="showEditRecommendationModal = false"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="editRecommendationForm">
           <div class="mb-3">
-            <label class="form-label">Titre</label>
+            <label class="form-label">{{ 'AUDIT.TITLE_COL' | translate }}</label>
             <input type="text" class="form-control" formControlName="title">
           </div>
           <div class="mb-3">
-            <label class="form-label">Description</label>
+            <label class="form-label">{{ 'COMMON.DESCRIPTION' | translate }}</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Priorité</label>
+              <label class="form-label">{{ 'AUDIT.PRIORITY' | translate }}</label>
               <select class="form-select" formControlName="priority">
                 <option *ngFor="let p of recommendationPriorities" [value]="p">{{ p }}</option>
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label">Assigné à</label>
+              <label class="form-label">{{ 'AUDIT.ASSIGNED_TO' | translate }}</label>
               <select class="form-select" formControlName="assigneeId">
-                <option value="">-- Sélectionner --</option>
+                <option value="">{{ 'COMMON.SELECT' | translate }}</option>
                 <option *ngFor="let u of users" [value]="u.id">
                   {{ u.firstname }} {{ u.lastname }}
                 </option>
@@ -749,15 +810,15 @@
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-label">Échéance</label>
+            <label class="form-label">{{ 'AUDIT.DEADLINE' | translate }}</label>
             <input type="date" class="form-control" formControlName="dueDate">
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showEditRecommendationModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showEditRecommendationModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-warning" (click)="submitEditRecommendation()" [disabled]="loading">
-          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Modifier
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>{{ 'COMMON.EDIT' | translate }}
         </button>
       </div>
     </div>

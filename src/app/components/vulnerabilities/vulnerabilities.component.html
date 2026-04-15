@@ -3,18 +3,18 @@
   <!-- Header -->
   <div class="page-header d-flex justify-content-between align-items-center mb-4">
     <div>
-      <h2 class="mb-0">Vulnérabilités</h2>
-      <p class="text-muted mb-0">{{ totalElements }} vulnérabilité(s)
-        <span *ngIf="showArchived" class="badge bg-secondary ms-1">Archivées</span>
+      <h2 class="mb-0">{{ 'VULNERABILITIES.TITLE' | translate }}</h2>
+      <p class="text-muted mb-0">{{ totalElements }} {{ 'VULNERABILITIES.COUNT' | translate }}
+        <span *ngIf="showArchived" class="badge bg-secondary ms-1">{{ 'VULNERABILITIES.ARCHIVED_BADGE' | translate }}</span>
       </p>
     </div>
     <div class="d-flex gap-2">
       <button class="btn" [ngClass]="showArchived ? 'btn-secondary' : 'btn-outline-secondary'"
-        (click)="toggleArchived()" title="Afficher/masquer les archives">
-        <i class="bi bi-archive me-1"></i>{{ showArchived ? 'Masquer archivées' : 'Voir archivées' }}
+        (click)="toggleArchived()" [title]="'VULNERABILITIES.TOGGLE_ARCHIVED_TITLE' | translate">
+        <i class="bi bi-archive me-1"></i>{{ showArchived ? ('VULNERABILITIES.HIDE_ARCHIVED' | translate) : ('VULNERABILITIES.SHOW_ARCHIVED' | translate) }}
       </button>
       <button class="btn btn-primary" (click)="openCreate()">
-        <i class="bi bi-plus-circle me-2"></i>Nouvelle vulnérabilité
+        <i class="bi bi-plus-circle me-2"></i>{{ 'VULNERABILITIES.NEW_VULN' | translate }}
       </button>
     </div>
   </div>
@@ -39,21 +39,21 @@
       <table class="table table-hover mb-0">
         <thead>
           <tr>
-            <th>Titre</th>
-            <th>CVE ID</th>
-            <th>CVSS</th>
-            <th>Criticité</th>
-            <th>Source</th>
-            <th>Actif</th>
-            <th>Statut</th>
-            <th>Actions</th>
+            <th>{{ 'COMMON.TITLE' | translate }}</th>
+            <th>{{ 'VULNERABILITIES.CVE_ID' | translate }}</th>
+            <th>{{ 'VULNERABILITIES.CVSS' | translate }}</th>
+            <th>{{ 'VULNERABILITIES.CRITICALITY' | translate }}</th>
+            <th>{{ 'COMMON.SOURCE' | translate }}</th>
+            <th>{{ 'VULNERABILITIES.ASSET' | translate }}</th>
+            <th>{{ 'COMMON.STATUS' | translate }}</th>
+            <th>{{ 'COMMON.ACTIONS' | translate }}</th>
           </tr>
         </thead>
         <tbody>
           <tr *ngFor="let vuln of vulnerabilities" [class.opacity-50]="vuln.archived">
             <td class="fw-medium">
               {{ vuln.title }}
-              <span *ngIf="vuln.archived" class="badge bg-secondary ms-1">Archivé</span>
+              <span *ngIf="vuln.archived" class="badge bg-secondary ms-1">{{ 'VULNERABILITIES.ARCHIVED' | translate }}</span>
             </td>
             <td><code *ngIf="vuln.cveId">{{ vuln.cveId }}</code></td>
             <td>
@@ -80,23 +80,29 @@
             <td>
               <div class="d-flex gap-1" *ngIf="!vuln.archived">
                 <button class="btn btn-sm btn-outline-success" (click)="validate(vuln.id)"
-                  title="Valider" *ngIf="vuln.status === 'OPEN'">
+                  [title]="'COMMON.VALIDATE' | translate" *ngIf="vuln.status === 'OPEN'">
                   <i class="bi bi-check-lg"></i>
                 </button>
-                <button class="btn btn-sm btn-outline-warning" (click)="openEdit(vuln)" title="Modifier">
+                <button class="btn btn-sm btn-outline-warning" (click)="openEdit(vuln)" [title]="'COMMON.EDIT' | translate">
                   <i class="bi bi-pencil"></i>
                 </button>
-                <button class="btn btn-sm btn-outline-danger" (click)="deleteVuln(vuln.id)" title="Supprimer">
+                <button class="btn btn-sm btn-outline-danger" (click)="deleteVuln(vuln.id)" [title]="'COMMON.DELETE' | translate">
                   <i class="bi bi-trash"></i>
                 </button>
               </div>
-              <span *ngIf="vuln.archived" class="text-muted small">Lecture seule</span>
+              <div *ngIf="vuln.archived" class="d-flex gap-1 align-items-center">
+                <span class="text-muted small">{{ 'VULNERABILITIES.READ_ONLY' | translate }}</span>
+                <button *ngIf="isSuperAdmin" class="btn btn-sm btn-outline-success"
+                  (click)="unarchiveVuln(vuln.id)" [title]="'VULNERABILITIES.UNARCHIVE' | translate">
+                  <i class="bi bi-archive"></i>
+                </button>
+              </div>
             </td>
           </tr>
           <tr *ngIf="vulnerabilities.length === 0">
             <td colspan="8" class="text-center text-muted py-4">
               <i class="bi bi-inbox fs-3 d-block mb-2"></i>
-              Aucune vulnérabilité trouvée
+              {{ 'VULNERABILITIES.NO_VULNS' | translate }}
             </td>
           </tr>
         </tbody>
@@ -112,30 +118,31 @@
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title"><i class="bi bi-bug me-2"></i>Nouvelle Vulnérabilité</h5>
+        <h5 class="modal-title"><i class="bi bi-bug me-2"></i>{{ 'VULNERABILITIES.NEW_VULN' | translate }}</h5>
         <button type="button" class="btn-close" (click)="showCreateModal = false"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="createForm">
           <div class="mb-3">
-            <label class="form-label">Titre *</label>
-            <input type="text" class="form-control" formControlName="title" placeholder="Titre de la vulnérabilité">
+            <label class="form-label">{{ 'COMMON.TITLE' | translate }} *</label>
+            <input type="text" class="form-control" formControlName="title"
+              [placeholder]="'VULNERABILITIES.PLACEHOLDER_TITLE' | translate">
           </div>
           <div class="mb-3">
-            <label class="form-label">Description</label>
+            <label class="form-label">{{ 'COMMON.DESCRIPTION' | translate }}</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label">CVE ID</label>
+              <label class="form-label">{{ 'VULNERABILITIES.CVE_ID' | translate }}</label>
               <input type="text" class="form-control" formControlName="cveId" placeholder="CVE-YYYY-XXXXX">
             </div>
             <div class="col-md-4">
-              <label class="form-label">Score CVSS (0-10)</label>
+              <label class="form-label">{{ 'VULNERABILITIES.CVSS_SCORE' | translate }} (0-10)</label>
               <input type="number" class="form-control" formControlName="cvssScore" min="0" max="10" step="0.1">
             </div>
             <div class="col-md-4">
-              <label class="form-label">Source *</label>
+              <label class="form-label">{{ 'COMMON.SOURCE' | translate }} *</label>
               <select class="form-select" formControlName="source">
                 <option *ngFor="let s of sources" [value]="s">{{ s }}</option>
               </select>
@@ -143,44 +150,44 @@
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Criticité *</label>
+              <label class="form-label">{{ 'VULNERABILITIES.CRITICALITY' | translate }} *</label>
               <select class="form-select" formControlName="criticality">
                 <option *ngFor="let c of criticalities" [value]="c">{{ c }}</option>
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label">Actif *</label>
+              <label class="form-label">{{ 'VULNERABILITIES.ASSET' | translate }} *</label>
               <select class="form-select" formControlName="assetId">
-                <option value="">-- Sélectionner --</option>
+                <option value="">{{ 'COMMON.SELECT' | translate }}</option>
                 <option *ngFor="let a of assets" [value]="a.id">{{ a.name }}</option>
               </select>
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-label">Responsable</label>
+            <label class="form-label">{{ 'VULNERABILITIES.OWNER' | translate }}</label>
             <select class="form-select" formControlName="ownerId">
-              <option value="">-- Aucun --</option>
+              <option value="">{{ 'COMMON.NONE' | translate }}</option>
               <option *ngFor="let u of users" [value]="u.id">{{ u.firstname }} {{ u.lastname }}</option>
             </select>
           </div>
           <div class="mb-3">
-            <label class="form-label">Scénario d'exploitation</label>
+            <label class="form-label">{{ 'VULNERABILITIES.EXPLOITATION_SCENARIO' | translate }}</label>
             <textarea class="form-control" formControlName="exploitationScenario" rows="2"
-              placeholder="Décrire comment cette vulnérabilité peut être exploitée..."></textarea>
+              [placeholder]="'VULNERABILITIES.PLACEHOLDER_EXPLOITATION' | translate"></textarea>
           </div>
           <div class="mb-3">
-            <label class="form-label">Plan de remédiation</label>
+            <label class="form-label">{{ 'VULNERABILITIES.REMEDIATION_PLAN' | translate }}</label>
             <textarea class="form-control" formControlName="remediationPlan" rows="2"
-              placeholder="Actions correctives recommandées..."></textarea>
+              [placeholder]="'VULNERABILITIES.PLACEHOLDER_REMEDIATION' | translate"></textarea>
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showCreateModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showCreateModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-primary" (click)="submitCreate()"
           [disabled]="createForm.invalid || loading">
           <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
-          Créer
+          {{ 'COMMON.CREATE' | translate }}
         </button>
       </div>
     </div>
@@ -194,72 +201,72 @@
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Modifier — {{ selectedVuln?.title }}</h5>
+        <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>{{ 'COMMON.EDIT' | translate }} — {{ selectedVuln?.title }}</h5>
         <button type="button" class="btn-close" (click)="showEditModal = false"></button>
       </div>
       <div class="modal-body">
         <div *ngIf="selectedVuln?.source === 'SCAN'" class="alert alert-info py-2 mb-3">
           <i class="bi bi-info-circle me-1"></i>
-          Vulnérabilité issue d'un scan — les champs principaux sont en lecture seule.
+          {{ 'VULNERABILITIES.SCAN_READONLY_INFO' | translate }}
         </div>
         <form [formGroup]="editForm">
           <div class="mb-3">
-            <label class="form-label">Titre</label>
+            <label class="form-label">{{ 'COMMON.TITLE' | translate }}</label>
             <input type="text" class="form-control" formControlName="title">
           </div>
           <div class="mb-3">
-            <label class="form-label">Description</label>
+            <label class="form-label">{{ 'COMMON.DESCRIPTION' | translate }}</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">CVE ID</label>
+              <label class="form-label">{{ 'VULNERABILITIES.CVE_ID' | translate }}</label>
               <input type="text" class="form-control" formControlName="cveId">
             </div>
             <div class="col-md-6">
-              <label class="form-label">Score CVSS</label>
+              <label class="form-label">{{ 'VULNERABILITIES.CVSS' | translate }}</label>
               <input type="number" class="form-control" formControlName="cvssScore" min="0" max="10" step="0.1">
             </div>
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Criticité</label>
+              <label class="form-label">{{ 'VULNERABILITIES.CRITICALITY' | translate }}</label>
               <select class="form-select" formControlName="criticality">
                 <option *ngFor="let c of criticalities" [value]="c">{{ c }}</option>
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label">Statut</label>
+              <label class="form-label">{{ 'COMMON.STATUS' | translate }}</label>
               <select class="form-select" formControlName="status">
                 <option *ngFor="let s of statuses" [value]="s">{{ s }}</option>
               </select>
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-label">Responsable</label>
+            <label class="form-label">{{ 'VULNERABILITIES.OWNER' | translate }}</label>
             <select class="form-select" formControlName="ownerId">
-              <option value="">-- Aucun --</option>
+              <option value="">{{ 'COMMON.NONE' | translate }}</option>
               <option *ngFor="let u of users" [value]="u.id">{{ u.firstname }} {{ u.lastname }}</option>
             </select>
           </div>
           <div class="mb-3">
-            <label class="form-label">Scénario d'exploitation</label>
+            <label class="form-label">{{ 'VULNERABILITIES.EXPLOITATION_SCENARIO' | translate }}</label>
             <textarea class="form-control" formControlName="exploitationScenario" rows="2"></textarea>
           </div>
           <div class="mb-3">
-            <label class="form-label">Plan de remédiation</label>
+            <label class="form-label">{{ 'VULNERABILITIES.REMEDIATION_PLAN' | translate }}</label>
             <textarea class="form-control" formControlName="remediationPlan" rows="2"></textarea>
           </div>
           <div *ngIf="selectedVuln?.lastSeenAt" class="text-muted small">
-            <i class="bi bi-eye me-1"></i>Dernière détection : {{ selectedVuln?.lastSeenAt | date:'dd/MM/yyyy HH:mm' }}
+            <i class="bi bi-eye me-1"></i>{{ 'VULNERABILITIES.LAST_SEEN' | translate }} : {{ selectedVuln?.lastSeenAt | date:'dd/MM/yyyy HH:mm' }}
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showEditModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showEditModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-warning" (click)="submitEdit()" [disabled]="loading">
           <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
-          Modifier
+          {{ 'COMMON.EDIT' | translate }}
         </button>
       </div>
     </div>

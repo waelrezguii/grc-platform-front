@@ -3,11 +3,11 @@
   <!-- Header -->
   <div class="page-header d-flex justify-content-between align-items-center mb-4">
     <div>
-      <h2 class="mb-0">Indicateurs Clés de Risque (KRI)</h2>
-      <p class="text-muted mb-0">{{ totalElements }} indicateur(s) enregistré(s)</p>
+      <h2 class="mb-0">{{ 'KRI.TITLE' | translate }}</h2>
+      <p class="text-muted mb-0">{{ totalElements }} {{ 'KRI.RECORDED' | translate }}</p>
     </div>
     <button class="btn btn-primary" (click)="openCreate()">
-      <i class="bi bi-plus-circle me-2"></i>Nouveau KRI
+      <i class="bi bi-plus-circle me-2"></i>{{ 'KRI.NEW_KRI' | translate }}
     </button>
   </div>
 
@@ -29,7 +29,7 @@
         </div>
         <div class="kpi-content">
           <h2 class="kpi-value text-success">{{ summary.NORMAL || 0 }}</h2>
-          <p class="kpi-label">Normal</p>
+          <p class="kpi-label">{{ 'KRI.STATUS_NORMAL' | translate }}</p>
         </div>
       </div>
     </div>
@@ -40,7 +40,7 @@
         </div>
         <div class="kpi-content">
           <h2 class="kpi-value text-warning">{{ summary.WARNING || 0 }}</h2>
-          <p class="kpi-label">Avertissement</p>
+          <p class="kpi-label">{{ 'KRI.STATUS_WARNING' | translate }}</p>
         </div>
       </div>
     </div>
@@ -51,7 +51,7 @@
         </div>
         <div class="kpi-content">
           <h2 class="kpi-value text-danger">{{ summary.BREACH || 0 }}</h2>
-          <p class="kpi-label">Seuil dépassé</p>
+          <p class="kpi-label">{{ 'KRI.STATUS_BREACH' | translate }}</p>
         </div>
       </div>
     </div>
@@ -61,13 +61,13 @@
   <ul class="nav nav-tabs mb-3">
     <li class="nav-item">
       <button class="nav-link" [class.active]="activeTab === 'all'" (click)="setTab('all')">
-        <i class="bi bi-list-ul me-1"></i>Tous les KRIs
+        <i class="bi bi-list-ul me-1"></i>{{ 'KRI.TAB_ALL' | translate }}
       </button>
     </li>
     <li class="nav-item">
       <button class="nav-link" [class.active]="activeTab === 'breached'" (click)="setTab('breached')">
         <i class="bi bi-exclamation-octagon me-1"></i>
-        En breach
+        {{ 'KRI.TAB_BREACHED' | translate }}
         <span *ngIf="breached.length > 0" class="badge bg-danger ms-1">{{ breached.length }}</span>
       </button>
     </li>
@@ -78,21 +78,21 @@
     <div class="spinner-border text-primary" role="status"></div>
   </div>
 
-  <!-- Tab: Tous -->
+  <!-- Tab: All -->
   <div *ngIf="!loading && activeTab === 'all'" class="dashboard-card">
     <div class="table-responsive">
       <table class="table table-hover mb-0">
         <thead>
           <tr>
-            <th>Nom</th>
-            <th>Catégorie</th>
-            <th>Valeur actuelle</th>
-            <th>Seuil Warning</th>
-            <th>Seuil Breach</th>
-            <th>Direction</th>
-            <th>Progression</th>
-            <th>Statut</th>
-            <th>Actions</th>
+            <th>{{ 'COMMON.NAME' | translate }}</th>
+            <th>{{ 'COMMON.CATEGORY' | translate }}</th>
+            <th>{{ 'KRI.CURRENT_VALUE' | translate }}</th>
+            <th>{{ 'KRI.WARNING_THRESHOLD' | translate }}</th>
+            <th>{{ 'KRI.BREACH_THRESHOLD' | translate }}</th>
+            <th>{{ 'KRI.DIRECTION' | translate }}</th>
+            <th>{{ 'TREATMENT_PLANS.PROGRESS' | translate }}</th>
+            <th>{{ 'COMMON.STATUS' | translate }}</th>
+            <th>{{ 'COMMON.ACTIONS' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -125,19 +125,19 @@
             <td>
               <div class="d-flex gap-1 flex-wrap">
                 <button class="btn btn-sm btn-outline-primary"
-                  (click)="openUpdateValue(kri)" title="Mettre à jour la valeur">
+                  (click)="openUpdateValue(kri)" [title]="'KRI.UPDATE_VALUE' | translate">
                   <i class="bi bi-graph-up-arrow"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-secondary"
-                  (click)="openHistory(kri)" title="Historique">
+                  (click)="openHistory(kri)" [title]="'COMMON.HISTORY' | translate">
                   <i class="bi bi-clock-history"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-warning"
-                  (click)="openEdit(kri)" title="Modifier">
+                  (click)="openEdit(kri)" [title]="'COMMON.EDIT' | translate">
                   <i class="bi bi-pencil"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-danger"
-                  (click)="deleteKri(kri.id)" title="Supprimer">
+                  (click)="deleteKri(kri.id)" [title]="'COMMON.DELETE' | translate">
                   <i class="bi bi-trash"></i>
                 </button>
               </div>
@@ -146,7 +146,7 @@
           <tr *ngIf="kris.length === 0">
             <td colspan="9" class="text-center text-muted py-4">
               <i class="bi bi-inbox fs-3 d-block mb-2"></i>
-              Aucun KRI trouvé
+              {{ 'KRI.NO_KRIS' | translate }}
             </td>
           </tr>
         </tbody>
@@ -160,12 +160,12 @@
       <table class="table table-hover mb-0">
         <thead>
           <tr>
-            <th>Nom</th>
-            <th>Catégorie</th>
-            <th>Valeur actuelle</th>
-            <th>Seuil Breach</th>
-            <th>Unité</th>
-            <th>Actions</th>
+            <th>{{ 'COMMON.NAME' | translate }}</th>
+            <th>{{ 'COMMON.CATEGORY' | translate }}</th>
+            <th>{{ 'KRI.CURRENT_VALUE' | translate }}</th>
+            <th>{{ 'KRI.BREACH_THRESHOLD' | translate }}</th>
+            <th>{{ 'KRI.UNIT' | translate }}</th>
+            <th>{{ 'COMMON.ACTIONS' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -182,7 +182,7 @@
             <td><small>{{ kri.unit || '—' }}</small></td>
             <td>
               <button class="btn btn-sm btn-outline-primary"
-                (click)="openUpdateValue(kri)" title="Mettre à jour">
+                (click)="openUpdateValue(kri)" [title]="'KRI.UPDATE_VALUE' | translate">
                 <i class="bi bi-graph-up-arrow"></i>
               </button>
             </td>
@@ -190,7 +190,7 @@
           <tr *ngIf="breached.length === 0">
             <td colspan="6" class="text-center text-muted py-4">
               <i class="bi bi-check-circle fs-3 d-block mb-2 text-success"></i>
-              Aucun KRI en breach
+              {{ 'KRI.NO_BREACHED' | translate }}
             </td>
           </tr>
         </tbody>
@@ -200,55 +200,55 @@
 
 </div>
 
-<!-- ── Modal Créer ──────────────────────────────────── -->
+<!-- ── Modal Create ──────────────────────────────────── -->
 <div class="modal fade" [class.show]="showCreateModal"
      [style.display]="showCreateModal ? 'block' : 'none'" *ngIf="showCreateModal">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">
-          <i class="bi bi-speedometer2 me-2"></i>Nouveau KRI
+          <i class="bi bi-speedometer2 me-2"></i>{{ 'KRI.NEW_KRI' | translate }}
         </h5>
         <button type="button" class="btn-close" (click)="showCreateModal = false"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="createForm">
           <div class="mb-3">
-            <label class="form-label">Nom *</label>
+            <label class="form-label">{{ 'COMMON.NAME' | translate }} *</label>
             <input type="text" class="form-control" formControlName="name"
-              placeholder="Nom du KRI">
+              [placeholder]="'KRI.NAME_PLACEHOLDER' | translate">
           </div>
           <div class="mb-3">
-            <label class="form-label">Description</label>
+            <label class="form-label">{{ 'COMMON.DESCRIPTION' | translate }}</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Catégorie</label>
+              <label class="form-label">{{ 'COMMON.CATEGORY' | translate }}</label>
               <select class="form-select" formControlName="categoryId">
-                <option value="">-- Sélectionner --</option>
+                <option value="">{{ 'COMMON.SELECT' | translate }}</option>
                 <option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</option>
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label">Unité</label>
+              <label class="form-label">{{ 'KRI.UNIT' | translate }}</label>
               <input type="text" class="form-control" formControlName="unit"
-                placeholder="%, ms, nombre...">
+                [placeholder]="'KRI.UNIT_PLACEHOLDER' | translate">
             </div>
           </div>
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label">Seuil Warning *</label>
+              <label class="form-label">{{ 'KRI.WARNING_THRESHOLD' | translate }} *</label>
               <input type="number" class="form-control" formControlName="warningThreshold"
                 placeholder="ex: 70">
             </div>
             <div class="col-md-4">
-              <label class="form-label">Seuil Breach *</label>
+              <label class="form-label">{{ 'KRI.BREACH_THRESHOLD' | translate }} *</label>
               <input type="number" class="form-control" formControlName="breachThreshold"
                 placeholder="ex: 90">
             </div>
             <div class="col-md-4">
-              <label class="form-label">Direction *</label>
+              <label class="form-label">{{ 'KRI.DIRECTION' | translate }} *</label>
               <select class="form-select" formControlName="thresholdDirection">
                 <option *ngFor="let d of thresholdDirections" [value]="d">{{ d }}</option>
               </select>
@@ -256,31 +256,31 @@
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Type d'entité liée</label>
+              <label class="form-label">{{ 'KRI.LINKED_ENTITY_TYPE' | translate }}</label>
               <select class="form-select" formControlName="linkedEntityType">
-                <option value="">-- Sélectionner --</option>
+                <option value="">{{ 'COMMON.SELECT' | translate }}</option>
                 <option *ngFor="let t of linkedEntityTypes" [value]="t">{{ t }}</option>
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label">ID entité liée</label>
+              <label class="form-label">{{ 'KRI.LINKED_ENTITY_ID' | translate }}</label>
               <input type="text" class="form-control" formControlName="linkedEntityId"
-                placeholder="UUID de l'entité">
+                [placeholder]="'KRI.ENTITY_UUID_PLACEHOLDER' | translate">
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-label">Valeur initiale</label>
+            <label class="form-label">{{ 'KRI.INITIAL_VALUE' | translate }}</label>
             <input type="number" class="form-control" formControlName="currentValue"
-              placeholder="Valeur actuelle">
+              [placeholder]="'KRI.CURRENT_VALUE' | translate">
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showCreateModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showCreateModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-primary" (click)="submitCreate()"
           [disabled]="createForm.invalid || loading">
           <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
-          Créer
+          {{ 'COMMON.CREATE' | translate }}
         </button>
       </div>
     </div>
@@ -288,51 +288,51 @@
 </div>
 <div class="modal-backdrop fade show" *ngIf="showCreateModal"></div>
 
-<!-- ── Modal Éditer ──────────────────────────────────── -->
+<!-- ── Modal Edit ──────────────────────────────────── -->
 <div class="modal fade" [class.show]="showEditModal"
      [style.display]="showEditModal ? 'block' : 'none'" *ngIf="showEditModal">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">
-          <i class="bi bi-pencil me-2"></i>Modifier — {{ selectedKri?.name }}
+          <i class="bi bi-pencil me-2"></i>{{ 'COMMON.EDIT' | translate }} — {{ selectedKri?.name }}
         </h5>
         <button type="button" class="btn-close" (click)="showEditModal = false"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="editForm">
           <div class="mb-3">
-            <label class="form-label">Nom</label>
+            <label class="form-label">{{ 'COMMON.NAME' | translate }}</label>
             <input type="text" class="form-control" formControlName="name">
           </div>
           <div class="mb-3">
-            <label class="form-label">Description</label>
+            <label class="form-label">{{ 'COMMON.DESCRIPTION' | translate }}</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Catégorie</label>
+              <label class="form-label">{{ 'COMMON.CATEGORY' | translate }}</label>
               <select class="form-select" formControlName="categoryId">
-                <option value="">-- Sélectionner --</option>
+                <option value="">{{ 'COMMON.SELECT' | translate }}</option>
                 <option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</option>
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label">Unité</label>
+              <label class="form-label">{{ 'KRI.UNIT' | translate }}</label>
               <input type="text" class="form-control" formControlName="unit">
             </div>
           </div>
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label">Seuil Warning</label>
+              <label class="form-label">{{ 'KRI.WARNING_THRESHOLD' | translate }}</label>
               <input type="number" class="form-control" formControlName="warningThreshold">
             </div>
             <div class="col-md-4">
-              <label class="form-label">Seuil Breach</label>
+              <label class="form-label">{{ 'KRI.BREACH_THRESHOLD' | translate }}</label>
               <input type="number" class="form-control" formControlName="breachThreshold">
             </div>
             <div class="col-md-4">
-              <label class="form-label">Direction</label>
+              <label class="form-label">{{ 'KRI.DIRECTION' | translate }}</label>
               <select class="form-select" formControlName="thresholdDirection">
                 <option *ngFor="let d of thresholdDirections" [value]="d">{{ d }}</option>
               </select>
@@ -341,10 +341,10 @@
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showEditModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showEditModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-warning" (click)="submitEdit()" [disabled]="loading">
           <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
-          Modifier
+          {{ 'COMMON.EDIT' | translate }}
         </button>
       </div>
     </div>
@@ -352,46 +352,46 @@
 </div>
 <div class="modal-backdrop fade show" *ngIf="showEditModal"></div>
 
-<!-- ── Modal Mettre à jour valeur ──────────────────────────────────── -->
+<!-- ── Modal Update Value ──────────────────────────────────── -->
 <div class="modal fade" [class.show]="showUpdateValueModal"
      [style.display]="showUpdateValueModal ? 'block' : 'none'" *ngIf="showUpdateValueModal">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">
-          <i class="bi bi-graph-up-arrow me-2"></i>Mettre à jour — {{ selectedKri?.name }}
+          <i class="bi bi-graph-up-arrow me-2"></i>{{ 'KRI.UPDATE_VALUE' | translate }} — {{ selectedKri?.name }}
         </h5>
         <button type="button" class="btn-close" (click)="showUpdateValueModal = false"></button>
       </div>
       <div class="modal-body">
         <div class="kri-info-box mb-3">
           <div class="d-flex justify-content-between mb-2">
-            <span class="text-muted">Valeur actuelle</span>
+            <span class="text-muted">{{ 'KRI.CURRENT_VALUE' | translate }}</span>
             <strong>{{ selectedKri?.currentValue ?? '—' }} {{ selectedKri?.unit }}</strong>
           </div>
           <div class="d-flex justify-content-between mb-2">
-            <span class="text-muted">Seuil Warning</span>
+            <span class="text-muted">{{ 'KRI.WARNING_THRESHOLD' | translate }}</span>
             <strong class="text-warning">{{ selectedKri?.warningThreshold }}</strong>
           </div>
           <div class="d-flex justify-content-between">
-            <span class="text-muted">Seuil Breach</span>
+            <span class="text-muted">{{ 'KRI.BREACH_THRESHOLD' | translate }}</span>
             <strong class="text-danger">{{ selectedKri?.breachThreshold }}</strong>
           </div>
         </div>
         <form [formGroup]="valueForm">
           <div class="mb-3">
-            <label class="form-label">Nouvelle valeur *</label>
+            <label class="form-label">{{ 'KRI.NEW_VALUE' | translate }} *</label>
             <input type="number" class="form-control" formControlName="value"
-              placeholder="Entrer la nouvelle valeur">
+              [placeholder]="'KRI.ENTER_NEW_VALUE' | translate">
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showUpdateValueModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showUpdateValueModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-primary" (click)="submitUpdateValue()"
           [disabled]="valueForm.invalid || loading">
           <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
-          Mettre à jour
+          {{ 'KRI.UPDATE_VALUE' | translate }}
         </button>
       </div>
     </div>
@@ -399,27 +399,27 @@
 </div>
 <div class="modal-backdrop fade show" *ngIf="showUpdateValueModal"></div>
 
-<!-- ── Modal Historique ──────────────────────────────────── -->
+<!-- ── Modal History ──────────────────────────────────── -->
 <div class="modal fade" [class.show]="showHistoryModal"
      [style.display]="showHistoryModal ? 'block' : 'none'" *ngIf="showHistoryModal">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">
-          <i class="bi bi-clock-history me-2"></i>Historique — {{ selectedKri?.name }}
+          <i class="bi bi-clock-history me-2"></i>{{ 'COMMON.HISTORY' | translate }} — {{ selectedKri?.name }}
         </h5>
         <button type="button" class="btn-close" (click)="showHistoryModal = false"></button>
       </div>
       <div class="modal-body">
         <div *ngIf="history.length === 0" class="text-center text-muted py-4">
           <i class="bi bi-inbox fs-3 d-block mb-2"></i>
-          Aucun historique disponible
+          {{ 'COMMON.NO_HISTORY' | translate }}
         </div>
         <table *ngIf="history.length > 0" class="table table-sm">
           <thead>
             <tr>
-              <th>Date</th>
-              <th>Résumé</th>
+              <th>{{ 'COMMON.DATE' | translate }}</th>
+              <th>{{ 'COMMON.SUMMARY' | translate }}</th>
             </tr>
           </thead>
           <tbody>
@@ -431,7 +431,7 @@
         </table>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showHistoryModal = false">Fermer</button>
+        <button type="button" class="btn btn-secondary" (click)="showHistoryModal = false">{{ 'COMMON.CLOSE' | translate }}</button>
       </div>
     </div>
   </div>

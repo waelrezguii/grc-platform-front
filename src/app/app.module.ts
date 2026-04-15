@@ -10,6 +10,7 @@ import { LanguageSwitcherComponent } from './components/language-switcher/langua
 import { InheritanceModalComponent } from './components/assets/asset-form/inheritance-modal/inheritance-modal.component';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { JwtInterceptor } from './core/interceptors/jwt.interceptor';
+import { LangInterceptor } from './core/interceptors/lang.interceptor';
 
 export function HttpLoaderFactory(http: HttpClient) {
   return new TranslateHttpLoader(http, './assets/i18n/', '.json');
@@ -36,7 +37,8 @@ export function HttpLoaderFactory(http: HttpClient) {
   ],
   providers: [
   provideAnimationsAsync(),
-  { provide: HTTP_INTERCEPTORS, useClass: JwtInterceptor, multi: true }
+  { provide: HTTP_INTERCEPTORS, useClass: JwtInterceptor, multi: true },
+  { provide: HTTP_INTERCEPTORS, useClass: LangInterceptor, multi: true }
 ],
   bootstrap: [AppComponent]
 })

@@ -5,14 +5,14 @@
     <div class="dash-header-row">
       <div>
         <h2 class="dash-title">{{ currentViewLabel }}</h2>
-        <p class="dash-sub">Plateforme GRC — Vue d'ensemble</p>
+        <p class="dash-sub">{{ 'DASHBOARD.SUBTITLE' | translate }}</p>
       </div>
       <div class="dash-header-actions">
         <select class="dash-view-select" [(ngModel)]="selectedView" (change)="onViewChange()">
           <option *ngFor="let v of viewOptions" [value]="v.value">{{ v.label }}</option>
         </select>
         <button class="dash-btn" (click)="refreshCurrentView()">
-          <i class="bi bi-arrow-repeat"></i> Actualiser
+          <i class="bi bi-arrow-repeat"></i> {{ 'COMMON.REFRESH' | translate }}
         </button>
       </div>
     </div>
@@ -25,7 +25,7 @@
 
     <div *ngIf="loading" class="dash-loading">
       <div class="dash-spinner"></div>
-      <span>Chargement des données de risque...</span>
+      <span>{{ 'DASHBOARD.LOADING_RISKS' | translate }}</span>
     </div>
 
     <div *ngIf="error" class="dash-error">
@@ -41,7 +41,7 @@
           <div class="kpi-icon kpi-icon--blue"><i class="bi bi-shield-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value">{{ riskSummary.totalRisks }}</span>
-            <span class="kpi-label">Total des risques</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.TOTAL_RISKS' | translate }}</span>
           </div>
         </div>
 
@@ -49,7 +49,7 @@
           <div class="kpi-icon kpi-icon--red"><i class="bi bi-exclamation-triangle-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#ef4444">{{ riskSummary.openRisks }}</span>
-            <span class="kpi-label">Risques ouverts</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.OPEN_RISKS' | translate }}</span>
           </div>
         </div>
 
@@ -57,7 +57,7 @@
           <div class="kpi-icon kpi-icon--green"><i class="bi bi-check-circle-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#22c55e">{{ riskSummary.treatedRisks }}</span>
-            <span class="kpi-label">Risques traités</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.TREATED_RISKS' | translate }}</span>
           </div>
         </div>
 
@@ -65,7 +65,7 @@
           <div class="kpi-icon kpi-icon--cyan"><i class="bi bi-info-circle-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#06b6d4">{{ riskSummary.acceptedRisks }}</span>
-            <span class="kpi-label">Risques acceptés</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.ACCEPTED_RISKS' | translate }}</span>
           </div>
         </div>
 
@@ -73,7 +73,7 @@
           <div class="kpi-icon kpi-icon--amber"><i class="bi bi-lightning-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#f59e0b">{{ riskSummary.beingTreatedRisks }}</span>
-            <span class="kpi-label">En traitement</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.IN_TREATMENT' | translate }}</span>
           </div>
         </div>
 
@@ -81,7 +81,7 @@
           <div class="kpi-icon kpi-icon--orange"><i class="bi bi-fire"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#f97316">{{ riskSummary.averageRawRiskScore | number:'1.1-1' }}</span>
-            <span class="kpi-label">Score moyen brut</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.AVG_RAW_SCORE' | translate }}</span>
           </div>
         </div>
 
@@ -93,7 +93,7 @@
         <div class="dash-col dash-col--8">
           <div class="dashboard-card">
             <div class="dashboard-card-header">
-              <h3 class="dashboard-card-title">Stratégies de traitement</h3>
+              <h3 class="dashboard-card-title">{{ 'DASHBOARD.CHART.TREATMENT_STRATEGIES' | translate }}</h3>
             </div>
             <div class="dashboard-card-body">
               <div class="chart-wrapper">
@@ -106,7 +106,7 @@
         <div class="dash-col dash-col--4">
           <div class="dashboard-card">
             <div class="dashboard-card-header">
-              <h3 class="dashboard-card-title">Risques par statut</h3>
+              <h3 class="dashboard-card-title">{{ 'DASHBOARD.CHART.RISKS_BY_STATUS' | translate }}</h3>
             </div>
             <div class="dashboard-card-body">
               <div class="chart-wrapper chart-wrapper--donut">
@@ -133,7 +133,7 @@
         <div class="dash-col dash-col--4">
           <div class="dashboard-card">
             <div class="dashboard-card-header">
-              <h3 class="dashboard-card-title">Risques par niveau</h3>
+              <h3 class="dashboard-card-title">{{ 'DASHBOARD.CHART.RISKS_BY_LEVEL' | translate }}</h3>
             </div>
             <div class="dashboard-card-body">
               <div class="chart-wrapper chart-wrapper--donut">
@@ -155,16 +155,16 @@
         <div class="dash-col dash-col--8">
           <div class="dashboard-card">
             <div class="dashboard-card-header">
-              <h3 class="dashboard-card-title">Actifs les plus risqués</h3>
+              <h3 class="dashboard-card-title">{{ 'DASHBOARD.CHART.TOP_RISKY_ASSETS' | translate }}</h3>
             </div>
             <div class="dashboard-card-body dashboard-card-body--table">
               <table class="dash-table">
                 <thead>
                   <tr>
-                    <th>Nom</th>
-                    <th>Niveau de risque</th>
-                    <th>Statut</th>
-                    <th>Actions</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_NAME' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_RISK_LEVEL' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_STATUS' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_ACTIONS' | translate }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -193,13 +193,13 @@
                     </td>
                   </tr>
                   <tr *ngIf="!riskSummary.topRiskyAssets.length">
-                    <td colspan="4" class="dash-table__empty">Aucun actif à risque</td>
+                    <td colspan="4" class="dash-table__empty">{{ 'DASHBOARD.TABLE.NO_RISKY_ASSETS' | translate }}</td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <div class="dashboard-card-footer" style="text-align:center">
-              <a routerLink="/assets" class="dash-link">Voir tous les actifs →</a>
+              <a routerLink="/assets" class="dash-link">{{ 'DASHBOARD.LINK.VIEW_ALL_ASSETS' | translate }}</a>
             </div>
           </div>
         </div>
@@ -214,20 +214,20 @@
             <div class="dashboard-card-header">
               <h3 class="dashboard-card-title">
                 <i class="bi bi-grid-3x3 me-2" style="color:#009688"></i>
-                Matrice des risques — Vraisemblance × Impact
+                {{ 'DASHBOARD.CHART.RISK_MATRIX' | translate }}
               </h3>
               <div class="dash-matrix-legend-wrap">
-                <span class="dash-matrix-key dash-matrix-key--low">Faible</span>
-                <span class="dash-matrix-key dash-matrix-key--medium">Moyen</span>
-                <span class="dash-matrix-key dash-matrix-key--high">Élevé</span>
-                <span class="dash-matrix-key dash-matrix-key--critical">Critique</span>
+                <span class="dash-matrix-key dash-matrix-key--low">{{ 'DASHBOARD.MATRIX.LOW' | translate }}</span>
+                <span class="dash-matrix-key dash-matrix-key--medium">{{ 'DASHBOARD.MATRIX.MEDIUM' | translate }}</span>
+                <span class="dash-matrix-key dash-matrix-key--high">{{ 'DASHBOARD.MATRIX.HIGH' | translate }}</span>
+                <span class="dash-matrix-key dash-matrix-key--critical">{{ 'DASHBOARD.MATRIX.CRITICAL' | translate }}</span>
               </div>
             </div>
 
             <div class="dashboard-card-body dashboard-card-body--matrix">
               <div class="dash-matrix">
 
-                <div class="dash-matrix__y-label">Vraisemblance</div>
+                <div class="dash-matrix__y-label">{{ 'DASHBOARD.MATRIX.LIKELIHOOD' | translate }}</div>
 
                 <div class="dash-matrix__grid">
 
@@ -248,7 +248,7 @@
                               *ngFor="let name of cell.names.slice(0,3)"
                               [title]="name">{{ name }}</span>
                         <span class="dash-matrix__more" *ngIf="cell.names.length > 3">
-                          +{{ cell.names.length - 3 }} autres
+                          +{{ cell.names.length - 3 }} {{ 'DASHBOARD.MATRIX.MORE' | translate }}
                         </span>
                       </div>
                       <div class="dash-matrix__empty-cell" *ngIf="cell.names.length === 0">—</div>
@@ -271,11 +271,11 @@
             <div class="dashboard-card-header">
               <h3 class="dashboard-card-title">
                 <i class="bi bi-bar-chart-steps me-2" style="color:#009688"></i>
-                Risque brut vs Résiduel par niveau
+                {{ 'DASHBOARD.CHART.RAW_VS_RESIDUAL' | translate }}
               </h3>
               <div class="dash-risk-reduction-badge" *ngIf="riskSummary">
                 <i class="bi bi-arrow-down-circle-fill me-1"></i>
-                Réduction&nbsp;
+                {{ 'DASHBOARD.RISK_REDUCTION' | translate }}&nbsp;
                 <strong [style.color]="getReductionColor(riskSummary.riskReductionRate)">
                   {{ riskSummary.riskReductionRate | number:'1.0-1' }}%
                 </strong>
@@ -294,7 +294,7 @@
             <div class="dashboard-card-header">
               <h3 class="dashboard-card-title">
                 <i class="bi bi-speedometer2 me-2" style="color:#009688"></i>
-                Score de priorité
+                {{ 'DASHBOARD.CHART.PRIORITY_SCORE' | translate }}
               </h3>
             </div>
             <div class="dashboard-card-body">
@@ -312,7 +312,7 @@
               </div>
             </div>
             <div class="dashboard-card-body" *ngIf="!hasPriorityData" style="align-items:center;justify-content:center;color:#64748b;font-size:0.82rem;font-style:italic">
-              Aucun score de priorité calculé
+              {{ 'DASHBOARD.NO_PRIORITY_DATA' | translate }}
             </div>
           </div>
         </div>
@@ -327,7 +327,7 @@
             <span class="kpi-value" [style.color]="getReductionColor(riskSummary.riskReductionRate)">
               {{ riskSummary.averageResidualRiskScore | number:'1.1-1' }}
             </span>
-            <span class="kpi-label">Score résiduel moyen</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.AVG_RESIDUAL_SCORE' | translate }}</span>
           </div>
         </div>
         <div class="kpi-card">
@@ -336,21 +336,21 @@
             <span class="kpi-value" [style.color]="getReductionColor(riskSummary.riskReductionRate)">
               {{ riskSummary.riskReductionRate | number:'1.0-1' }}%
             </span>
-            <span class="kpi-label">Taux de réduction</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.REDUCTION_RATE' | translate }}</span>
           </div>
         </div>
         <div class="kpi-card">
           <div class="kpi-icon kpi-icon--amber"><i class="bi bi-calendar-x"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#f59e0b">{{ riskOverdueCount }}</span>
-            <span class="kpi-label">Révisions en retard</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.OVERDUE_REVIEWS' | translate }}</span>
           </div>
         </div>
         <div class="kpi-card">
           <div class="kpi-icon kpi-icon--red"><i class="bi bi-exclamation-octagon"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#ef4444">{{ priorityCriticalCount }}</span>
-            <span class="kpi-label">Priorité critique</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.CRITICAL_PRIORITY' | translate }}</span>
           </div>
         </div>
       </div>
@@ -362,7 +362,7 @@
             <div class="dashboard-card-header">
               <h3 class="dashboard-card-title">
                 <i class="bi bi-sort-down me-2" style="color:#ef4444"></i>
-                Top scénarios — Score de risque brut le plus élevé
+                {{ 'DASHBOARD.TABLE.TOP_SCENARIOS' | translate }}
               </h3>
               <span class="dash-count-badge dash-count-badge--red">{{ topCriticalEntries.length }}</span>
             </div>
@@ -370,15 +370,15 @@
               <table class="dash-table">
                 <thead>
                   <tr>
-                    <th>Scénario</th>
-                    <th>Actif</th>
-                    <th>Menace</th>
-                    <th>Brut</th>
-                    <th>Niveau brut</th>
-                    <th>Résiduel</th>
-                    <th>Niveau résiduel</th>
-                    <th>Stratégie</th>
-                    <th>Statut</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_SCENARIO' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_ASSET' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_THREAT' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_RAW' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_RAW_LEVEL' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_RESIDUAL' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_RESIDUAL_LEVEL' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_STRATEGY' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_STATUS' | translate }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -439,13 +439,13 @@
                     </td>
                   </tr>
                   <tr *ngIf="!topCriticalEntries.length">
-                    <td colspan="9" class="dash-table__empty">Aucun scénario de risque</td>
+                    <td colspan="9" class="dash-table__empty">{{ 'DASHBOARD.TABLE.NO_SCENARIOS' | translate }}</td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <div class="dashboard-card-footer" style="text-align:center">
-              <a routerLink="/risk-register" class="dash-link">Voir le registre complet →</a>
+              <a routerLink="/risk-register" class="dash-link">{{ 'DASHBOARD.LINK.VIEW_FULL_REGISTER' | translate }}</a>
             </div>
           </div>
         </div>
@@ -461,7 +461,7 @@
 
     <div *ngIf="assetsLoading" class="dash-loading">
       <div class="dash-spinner"></div>
-      <span>Chargement des données d'actifs...</span>
+      <span>{{ 'DASHBOARD.LOADING_ASSETS' | translate }}</span>
     </div>
 
     <div *ngIf="assetsError" class="dash-error">
@@ -477,7 +477,7 @@
           <div class="kpi-icon kpi-icon--blue"><i class="bi bi-hdd-stack-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value">{{ assetTotalCount }}</span>
-            <span class="kpi-label">Total des actifs</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.TOTAL_ASSETS' | translate }}</span>
           </div>
         </div>
 
@@ -485,7 +485,7 @@
           <div class="kpi-icon kpi-icon--green"><i class="bi bi-check-circle-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#22c55e">{{ assetActiveCount }}</span>
-            <span class="kpi-label">Actifs actifs</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.ACTIVE_ASSETS' | translate }}</span>
           </div>
         </div>
 
@@ -493,7 +493,7 @@
           <div class="kpi-icon kpi-icon--amber"><i class="bi bi-tools"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#f59e0b">{{ assetMaintenanceCount }}</span>
-            <span class="kpi-label">En maintenance</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.MAINTENANCE_ASSETS' | translate }}</span>
           </div>
         </div>
 
@@ -501,7 +501,7 @@
           <div class="kpi-icon kpi-icon--cyan"><i class="bi bi-hourglass-split"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#06b6d4">{{ assetAcquisitionCount }}</span>
-            <span class="kpi-label">En acquisition</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.ACQUISITION_ASSETS' | translate }}</span>
           </div>
         </div>
 
@@ -509,7 +509,7 @@
           <div class="kpi-icon kpi-icon--orange"><i class="bi bi-calendar-x-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#f97316">{{ expiringAssets.length }}</span>
-            <span class="kpi-label">Expirent bientôt</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.EXPIRING_ASSETS' | translate }}</span>
           </div>
         </div>
 
@@ -517,7 +517,7 @@
           <div class="kpi-icon kpi-icon--red"><i class="bi bi-exclamation-circle-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#ef4444">{{ overdueAssets.length }}</span>
-            <span class="kpi-label">En retard</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.OVERDUE_ASSETS' | translate }}</span>
           </div>
         </div>
 
@@ -531,7 +531,7 @@
             <div class="dashboard-card-header">
               <h3 class="dashboard-card-title">
                 <i class="bi bi-arrow-repeat me-2" style="color:#009688"></i>
-                Cycle de vie
+                {{ 'DASHBOARD.CHART.LIFECYCLE' | translate }}
               </h3>
             </div>
             <div class="dashboard-card-body">
@@ -556,7 +556,7 @@
             <div class="dashboard-card-header">
               <h3 class="dashboard-card-title">
                 <i class="bi bi-calendar-x me-2" style="color:#f97316"></i>
-                Actifs expirant dans les 30 jours
+                {{ 'DASHBOARD.CHART.EXPIRING_30_DAYS' | translate }}
               </h3>
               <span class="dash-count-badge dash-count-badge--orange">{{ expiringAssets.length }}</span>
             </div>
@@ -564,11 +564,11 @@
               <table class="dash-table">
                 <thead>
                   <tr>
-                    <th>Référence</th>
-                    <th>Nom</th>
-                    <th>Catégorie</th>
-                    <th>Cycle de vie</th>
-                    <th>Fin de vie</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_REF' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_NAME' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_CATEGORY' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_LIFECYCLE' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_END_OF_LIFE' | translate }}</th>
                     <th></th>
                   </tr>
                 </thead>
@@ -593,13 +593,13 @@
                     </td>
                   </tr>
                   <tr *ngIf="!expiringAssets.length">
-                    <td colspan="6" class="dash-table__empty">Aucun actif n'expire dans les 30 prochains jours</td>
+                    <td colspan="6" class="dash-table__empty">{{ 'DASHBOARD.TABLE.NO_EXPIRING' | translate }}</td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <div class="dashboard-card-footer" style="text-align:center">
-              <a routerLink="/assets" class="dash-link">Voir tous les actifs →</a>
+              <a routerLink="/assets" class="dash-link">{{ 'DASHBOARD.LINK.VIEW_ALL_ASSETS' | translate }}</a>
             </div>
           </div>
         </div>
@@ -613,7 +613,7 @@
             <div class="dashboard-card-header">
               <h3 class="dashboard-card-title">
                 <i class="bi bi-exclamation-circle me-2" style="color:#ef4444"></i>
-                Actifs en retard
+                {{ 'DASHBOARD.KPI.OVERDUE_ASSETS_TITLE' | translate }}
               </h3>
               <span class="dash-count-badge dash-count-badge--red">{{ overdueAssets.length }}</span>
             </div>
@@ -621,13 +621,13 @@
               <table class="dash-table">
                 <thead>
                   <tr>
-                    <th>Référence</th>
-                    <th>Nom</th>
-                    <th>Type</th>
-                    <th>Criticité</th>
-                    <th>Cycle de vie</th>
-                    <th>Fin de vie</th>
-                    <th>Garantie</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_REF' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_NAME' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_TYPE' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_CRITICALITY' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_LIFECYCLE' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_END_OF_LIFE' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_WARRANTY' | translate }}</th>
                     <th></th>
                   </tr>
                 </thead>
@@ -661,7 +661,7 @@
                     </td>
                   </tr>
                   <tr *ngIf="!overdueAssets.length">
-                    <td colspan="8" class="dash-table__empty">Aucun actif en retard</td>
+                    <td colspan="8" class="dash-table__empty">{{ 'DASHBOARD.TABLE.NO_OVERDUE' | translate }}</td>
                   </tr>
                 </tbody>
               </table>
@@ -680,7 +680,7 @@
 
     <div *ngIf="vulnLoading" class="dash-loading">
       <div class="dash-spinner"></div>
-      <span>Chargement des données de vulnérabilités...</span>
+      <span>{{ 'DASHBOARD.LOADING_VULNS' | translate }}</span>
     </div>
 
     <div *ngIf="vulnError" class="dash-error">
@@ -696,7 +696,7 @@
           <div class="kpi-icon kpi-icon--blue"><i class="bi bi-bug-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value">{{ vulnTotalCount }}</span>
-            <span class="kpi-label">Total vulnérabilités</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.TOTAL_VULNS' | translate }}</span>
           </div>
         </div>
 
@@ -704,7 +704,7 @@
           <div class="kpi-icon kpi-icon--red"><i class="bi bi-exclamation-octagon-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#ef4444">{{ vulnCriticalCount }}</span>
-            <span class="kpi-label">Critiques</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.CRITICAL_VULNS' | translate }}</span>
           </div>
         </div>
 
@@ -712,7 +712,7 @@
           <div class="kpi-icon kpi-icon--orange"><i class="bi bi-exclamation-triangle-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#f97316">{{ vulnHighCount }}</span>
-            <span class="kpi-label">Élevées</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.HIGH_VULNS' | translate }}</span>
           </div>
         </div>
 
@@ -720,7 +720,7 @@
           <div class="kpi-icon kpi-icon--amber"><i class="bi bi-shield-x"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#f59e0b">{{ vulnOpenCount }}</span>
-            <span class="kpi-label">Ouvertes</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.OPEN_VULNS' | translate }}</span>
           </div>
         </div>
 
@@ -728,7 +728,7 @@
           <div class="kpi-icon kpi-icon--cyan"><i class="bi bi-arrow-repeat"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#06b6d4">{{ vulnInTreatmentCount }}</span>
-            <span class="kpi-label">En traitement</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.IN_TREATMENT' | translate }}</span>
           </div>
         </div>
 
@@ -736,7 +736,7 @@
           <div class="kpi-icon kpi-icon--green"><i class="bi bi-patch-check-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#22c55e">{{ vulnResolvedCount }}</span>
-            <span class="kpi-label">Résolues</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.RESOLVED_VULNS' | translate }}</span>
           </div>
         </div>
 
@@ -750,7 +750,7 @@
             <div class="dashboard-card-header">
               <h3 class="dashboard-card-title">
                 <i class="bi bi-pie-chart me-2" style="color:#009688"></i>
-                Par criticité
+                {{ 'DASHBOARD.CHART.BY_CRITICALITY' | translate }}
               </h3>
             </div>
             <div class="dashboard-card-body">
@@ -775,7 +775,7 @@
             <div class="dashboard-card-header">
               <h3 class="dashboard-card-title">
                 <i class="bi bi-bar-chart me-2" style="color:#009688"></i>
-                Par statut
+                {{ 'DASHBOARD.CHART.BY_STATUS' | translate }}
               </h3>
             </div>
             <div class="dashboard-card-body">
@@ -796,7 +796,7 @@
             <div class="dashboard-card-header">
               <h3 class="dashboard-card-title">
                 <i class="bi bi-diagram-3 me-2" style="color:#009688"></i>
-                Sources de détection
+                {{ 'DASHBOARD.CHART.DETECTION_SOURCES' | translate }}
               </h3>
             </div>
             <div class="dashboard-card-body" style="gap:0.75rem; justify-content:center;">
@@ -804,7 +804,7 @@
               <div class="dash-source-row">
                 <div class="dash-source-icon dash-source-icon--scan"><i class="bi bi-radar"></i></div>
                 <div class="dash-source-info">
-                  <span class="dash-source-label">Scanner automatique</span>
+                  <span class="dash-source-label">{{ 'DASHBOARD.VULN.AUTO_SCANNER' | translate }}</span>
                   <div class="dash-source-bar-wrap">
                     <div class="dash-source-bar dash-source-bar--scan"
                          [style.width.%]="vulnTotalCount ? (vulnScanCount / vulnTotalCount * 100) : 0"></div>
@@ -816,7 +816,7 @@
               <div class="dash-source-row">
                 <div class="dash-source-icon dash-source-icon--cve"><i class="bi bi-database-fill-exclamation"></i></div>
                 <div class="dash-source-info">
-                  <span class="dash-source-label">Base CVE</span>
+                  <span class="dash-source-label">{{ 'DASHBOARD.VULN.CVE_BASE' | translate }}</span>
                   <div class="dash-source-bar-wrap">
                     <div class="dash-source-bar dash-source-bar--cve"
                          [style.width.%]="vulnTotalCount ? (vulnCveCount / vulnTotalCount * 100) : 0"></div>
@@ -828,7 +828,7 @@
               <div class="dash-source-row">
                 <div class="dash-source-icon dash-source-icon--manual"><i class="bi bi-pencil-fill"></i></div>
                 <div class="dash-source-info">
-                  <span class="dash-source-label">Saisie manuelle</span>
+                  <span class="dash-source-label">{{ 'DASHBOARD.VULN.MANUAL_ENTRY' | translate }}</span>
                   <div class="dash-source-bar-wrap">
                     <div class="dash-source-bar dash-source-bar--manual"
                          [style.width.%]="vulnTotalCount ? (vulnManualCount / vulnTotalCount * 100) : 0"></div>
@@ -845,18 +845,18 @@
             <div class="dashboard-card-header">
               <h3 class="dashboard-card-title">
                 <i class="bi bi-sort-down me-2" style="color:#ef4444"></i>
-                Top 10 — Score CVSS le plus élevé
+                {{ 'DASHBOARD.VULN.TOP_CVSS' | translate }}
               </h3>
             </div>
             <div class="dashboard-card-body dashboard-card-body--table">
               <table class="dash-table">
                 <thead>
                   <tr>
-                    <th>Titre</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_TITLE' | translate }}</th>
                     <th>CVE</th>
-                    <th>Source</th>
-                    <th>Criticité</th>
-                    <th>Statut</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_SOURCE' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_CRITICALITY' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_STATUS' | translate }}</th>
                     <th>CVSS</th>
                   </tr>
                 </thead>
@@ -899,13 +899,13 @@
                     </td>
                   </tr>
                   <tr *ngIf="!topCvssVulns.length">
-                    <td colspan="6" class="dash-table__empty">Aucune vulnérabilité avec score CVSS</td>
+                    <td colspan="6" class="dash-table__empty">{{ 'DASHBOARD.TABLE.NO_CVSS_VULNS' | translate }}</td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <div class="dashboard-card-footer" style="text-align:center">
-              <a routerLink="/vulnerabilities" class="dash-link">Voir toutes les vulnérabilités →</a>
+              <a routerLink="/vulnerabilities" class="dash-link">{{ 'DASHBOARD.LINK.VIEW_ALL_VULNS' | translate }}</a>
             </div>
           </div>
         </div>
@@ -922,7 +922,7 @@
 
     <div *ngIf="threatLoading" class="dash-loading">
       <div class="dash-spinner"></div>
-      <span>Chargement des données de menaces...</span>
+      <span>{{ 'DASHBOARD.LOADING_THREATS' | translate }}</span>
     </div>
 
     <div *ngIf="threatError" class="dash-error">
@@ -938,7 +938,7 @@
           <div class="kpi-icon kpi-icon--blue"><i class="bi bi-lightning-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value">{{ threatTotalCount }}</span>
-            <span class="kpi-label">Total des menaces</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.TOTAL_THREATS' | translate }}</span>
           </div>
         </div>
 
@@ -946,7 +946,7 @@
           <div class="kpi-icon kpi-icon--red"><i class="bi bi-exclamation-octagon-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#ef4444">{{ threatCriticalCount }}</span>
-            <span class="kpi-label">Critiques</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.CRITICAL_THREATS' | translate }}</span>
           </div>
         </div>
 
@@ -954,7 +954,7 @@
           <div class="kpi-icon kpi-icon--orange"><i class="bi bi-exclamation-triangle-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#f97316">{{ threatHighCount }}</span>
-            <span class="kpi-label">Élevées</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.HIGH_THREATS' | translate }}</span>
           </div>
         </div>
 
@@ -962,7 +962,7 @@
           <div class="kpi-icon kpi-icon--green"><i class="bi bi-patch-check-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#009688">{{ threatValidatedCount }}</span>
-            <span class="kpi-label">Validées</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.VALIDATED_THREATS' | translate }}</span>
           </div>
         </div>
 
@@ -970,7 +970,7 @@
           <div class="kpi-icon kpi-icon--amber"><i class="bi bi-calendar-x-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#f59e0b">{{ threatOverdueReviewCount }}</span>
-            <span class="kpi-label">Révisions en retard</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.OVERDUE_REVIEWS' | translate }}</span>
           </div>
         </div>
 
@@ -978,7 +978,7 @@
           <div class="kpi-icon kpi-icon--cyan"><i class="bi bi-file-earmark-text-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#64748b">{{ threatDraftCount }}</span>
-            <span class="kpi-label">Brouillons</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.DRAFT_THREATS' | translate }}</span>
           </div>
         </div>
 
@@ -992,7 +992,7 @@
             <div class="dashboard-card-header">
               <h3 class="dashboard-card-title">
                 <i class="bi bi-pie-chart me-2" style="color:#009688"></i>
-                Par sévérité
+                {{ 'DASHBOARD.CHART.BY_SEVERITY' | translate }}
               </h3>
             </div>
             <div class="dashboard-card-body">
@@ -1017,7 +1017,7 @@
             <div class="dashboard-card-header">
               <h3 class="dashboard-card-title">
                 <i class="bi bi-bar-chart-horizontal me-2" style="color:#009688"></i>
-                Répartition par type
+                {{ 'DASHBOARD.CHART.BY_TYPE' | translate }}
               </h3>
             </div>
             <div class="dashboard-card-body">
@@ -1038,7 +1038,7 @@
             <div class="dashboard-card-header">
               <h3 class="dashboard-card-title">
                 <i class="bi bi-geo-alt me-2" style="color:#009688"></i>
-                Origine des menaces
+                {{ 'DASHBOARD.THREAT.ORIGIN' | translate }}
               </h3>
             </div>
             <div class="dashboard-card-body" style="gap:0.75rem; justify-content:center;">
@@ -1048,7 +1048,7 @@
                   <i class="bi bi-globe" style="color:#ef4444"></i>
                 </div>
                 <div class="dash-source-info">
-                  <span class="dash-source-label">Externe</span>
+                  <span class="dash-source-label">{{ 'DASHBOARD.THREAT.EXTERNAL' | translate }}</span>
                   <div class="dash-source-bar-wrap">
                     <div class="dash-source-bar" style="background:#ef4444"
                          [style.width.%]="threatTotalCount ? (threatExternalCount / threatTotalCount * 100) : 0"></div>
@@ -1062,7 +1062,7 @@
                   <i class="bi bi-building" style="color:#3b82f6"></i>
                 </div>
                 <div class="dash-source-info">
-                  <span class="dash-source-label">Interne</span>
+                  <span class="dash-source-label">{{ 'DASHBOARD.THREAT.INTERNAL' | translate }}</span>
                   <div class="dash-source-bar-wrap">
                     <div class="dash-source-bar" style="background:#3b82f6"
                          [style.width.%]="threatTotalCount ? (threatInternalCount / threatTotalCount * 100) : 0"></div>
@@ -1076,7 +1076,7 @@
                   <i class="bi bi-shuffle" style="color:#8b5cf6"></i>
                 </div>
                 <div class="dash-source-info">
-                  <span class="dash-source-label">Les deux</span>
+                  <span class="dash-source-label">{{ 'DASHBOARD.THREAT.BOTH' | translate }}</span>
                   <div class="dash-source-bar-wrap">
                     <div class="dash-source-bar" style="background:#8b5cf6"
                          [style.width.%]="threatTotalCount ? (threatBothCount / threatTotalCount * 100) : 0"></div>
@@ -1094,7 +1094,7 @@
             <div class="dashboard-card-header">
               <h3 class="dashboard-card-title">
                 <i class="bi bi-activity me-2" style="color:#009688"></i>
-                Fréquence d'occurrence
+                {{ 'DASHBOARD.THREAT.FREQUENCY' | translate }}
               </h3>
             </div>
             <div class="dashboard-card-body" style="gap:0.6rem; justify-content:center;">
@@ -1109,7 +1109,7 @@
                 <span class="dash-freq-count">{{ f.value }}</span>
               </div>
               <div *ngIf="!threatFrequencyCounts.length" class="dash-table__empty" style="padding:1rem 0">
-                Aucune donnée de fréquence
+                {{ 'DASHBOARD.THREAT.NO_FREQUENCY_DATA' | translate }}
               </div>
             </div>
           </div>
@@ -1120,7 +1120,7 @@
             <div class="dashboard-card-header">
               <h3 class="dashboard-card-title">
                 <i class="bi bi-shield-half me-2" style="color:#009688"></i>
-                Statut des menaces
+                {{ 'DASHBOARD.THREAT.STATUS_TITLE' | translate }}
               </h3>
             </div>
             <div class="dashboard-card-body" style="gap:0.75rem; justify-content:center;">
@@ -1130,7 +1130,7 @@
                   <span class="dash-stat-block__val">{{ threatValidatedCount }}</span>
                 </div>
                 <div class="dash-stat-block__info">
-                  <span class="dash-stat-block__label">Validées</span>
+                  <span class="dash-stat-block__label">{{ 'DASHBOARD.KPI.VALIDATED_THREATS' | translate }}</span>
                   <span class="dash-stat-block__pct" style="color:#009688">
                     {{ threatTotalCount ? ((threatValidatedCount / threatTotalCount) * 100 | number:'1.0-0') : 0 }}%
                   </span>
@@ -1142,7 +1142,7 @@
                   <span class="dash-stat-block__val">{{ threatDraftCount }}</span>
                 </div>
                 <div class="dash-stat-block__info">
-                  <span class="dash-stat-block__label">Brouillons</span>
+                  <span class="dash-stat-block__label">{{ 'DASHBOARD.KPI.DRAFT_THREATS' | translate }}</span>
                   <span class="dash-stat-block__pct" style="color:#64748b">
                     {{ threatTotalCount ? ((threatDraftCount / threatTotalCount) * 100 | number:'1.0-0') : 0 }}%
                   </span>
@@ -1162,7 +1162,7 @@
             <div class="dashboard-card-header">
               <h3 class="dashboard-card-title">
                 <i class="bi bi-calendar-x me-2" style="color:#f59e0b"></i>
-                Menaces — Révisions en retard
+                {{ 'DASHBOARD.THREAT.OVERDUE_REVIEWS_TITLE' | translate }}
               </h3>
               <span class="dash-count-badge dash-count-badge--orange">{{ threatOverdueList.length }}</span>
             </div>
@@ -1170,12 +1170,12 @@
               <table class="dash-table">
                 <thead>
                   <tr>
-                    <th>Nom</th>
-                    <th>Type</th>
-                    <th>Sévérité</th>
-                    <th>Origine</th>
-                    <th>Révision prévue</th>
-                    <th>Dernière révision</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_NAME' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_TYPE' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_SEVERITY' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_ORIGIN' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_PLANNED_REVIEW' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_LAST_REVIEW' | translate }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1214,7 +1214,7 @@
               </table>
             </div>
             <div class="dashboard-card-footer" style="text-align:center">
-              <a routerLink="/threats" class="dash-link">Gérer les menaces →</a>
+              <a routerLink="/threats" class="dash-link">{{ 'DASHBOARD.LINK.MANAGE_THREATS' | translate }}</a>
             </div>
           </div>
         </div>
@@ -1227,20 +1227,20 @@
             <div class="dashboard-card-header">
               <h3 class="dashboard-card-title">
                 <i class="bi bi-sort-down me-2" style="color:#ef4444"></i>
-                Top menaces par sévérité
+                {{ 'DASHBOARD.THREAT.TOP_BY_SEVERITY' | translate }}
               </h3>
             </div>
             <div class="dashboard-card-body dashboard-card-body--table">
               <table class="dash-table">
                 <thead>
                   <tr>
-                    <th>Nom</th>
-                    <th>Type</th>
-                    <th>Sévérité</th>
-                    <th>Origine</th>
-                    <th>Fréquence</th>
-                    <th>Statut</th>
-                    <th>Révision due</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_NAME' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_TYPE' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_SEVERITY' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_ORIGIN' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_FREQUENCY' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_STATUS' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_REVIEW_DUE' | translate }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1287,13 +1287,13 @@
                     </td>
                   </tr>
                   <tr *ngIf="!topThreats.length">
-                    <td colspan="7" class="dash-table__empty">Aucune menace enregistrée</td>
+                    <td colspan="7" class="dash-table__empty">{{ 'DASHBOARD.THREAT.NO_THREATS' | translate }}</td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <div class="dashboard-card-footer" style="text-align:center">
-              <a routerLink="/threats" class="dash-link">Voir toutes les menaces →</a>
+              <a routerLink="/threats" class="dash-link">{{ 'DASHBOARD.LINK.VIEW_ALL_THREATS' | translate }}</a>
             </div>
           </div>
         </div>
@@ -1309,7 +1309,7 @@
 
     <div *ngIf="controlLoading" class="dash-loading">
       <div class="dash-spinner"></div>
-      <span>Chargement des données de contrôles...</span>
+      <span>{{ 'DASHBOARD.LOADING_CONTROLS' | translate }}</span>
     </div>
 
     <div *ngIf="controlError" class="dash-error">
@@ -1325,7 +1325,7 @@
           <div class="kpi-icon kpi-icon--blue"><i class="bi bi-toggles"></i></div>
           <div class="kpi-content">
             <span class="kpi-value">{{ controlTotalCount }}</span>
-            <span class="kpi-label">Total des contrôles</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.TOTAL_CONTROLS' | translate }}</span>
           </div>
         </div>
 
@@ -1333,7 +1333,7 @@
           <div class="kpi-icon kpi-icon--green"><i class="bi bi-check2-circle"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#009688">{{ controlImplementedCount }}</span>
-            <span class="kpi-label">Implémentés</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.IMPLEMENTED_CONTROLS' | translate }}</span>
           </div>
         </div>
 
@@ -1341,7 +1341,7 @@
           <div class="kpi-icon kpi-icon--cyan"><i class="bi bi-hourglass-split"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#3b82f6">{{ controlPlannedCount }}</span>
-            <span class="kpi-label">Planifiés</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.PLANNED_CONTROLS' | translate }}</span>
           </div>
         </div>
 
@@ -1349,7 +1349,7 @@
           <div class="kpi-icon kpi-icon--amber"><i class="bi bi-eye"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#f59e0b">{{ controlUnderReviewCount }}</span>
-            <span class="kpi-label">En révision</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.UNDER_REVIEW_CONTROLS' | translate }}</span>
           </div>
         </div>
 
@@ -1357,7 +1357,7 @@
           <div class="kpi-icon kpi-icon--green"><i class="bi bi-patch-check-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#22c55e">{{ controlFullyEffectiveCount }}</span>
-            <span class="kpi-label">Totalement efficaces</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.FULLY_EFFECTIVE_CONTROLS' | translate }}</span>
           </div>
         </div>
 
@@ -1365,7 +1365,7 @@
           <div class="kpi-icon kpi-icon--red"><i class="bi bi-x-circle-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#ef4444">{{ controlIneffectiveCount }}</span>
-            <span class="kpi-label">Inefficaces</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.INEFFECTIVE_CONTROLS' | translate }}</span>
           </div>
         </div>
 
@@ -1379,7 +1379,7 @@
             <div class="dashboard-card-header">
               <h3 class="dashboard-card-title">
                 <i class="bi bi-pie-chart me-2" style="color:#009688"></i>
-                Par statut
+                {{ 'DASHBOARD.CHART.BY_STATUS' | translate }}
               </h3>
             </div>
             <div class="dashboard-card-body">
@@ -1404,7 +1404,7 @@
             <div class="dashboard-card-header">
               <h3 class="dashboard-card-title">
                 <i class="bi bi-bar-chart me-2" style="color:#009688"></i>
-                Par niveau d'efficacité
+                {{ 'DASHBOARD.CONTROL.BY_EFFECTIVENESS' | translate }}
               </h3>
             </div>
             <div class="dashboard-card-body">
@@ -1424,19 +1424,19 @@
             <div class="dashboard-card-header">
               <h3 class="dashboard-card-title">
                 <i class="bi bi-list-check me-2" style="color:#009688"></i>
-                Contrôles récents
+                {{ 'DASHBOARD.CONTROL.RECENT' | translate }}
               </h3>
             </div>
             <div class="dashboard-card-body dashboard-card-body--table">
               <table class="dash-table">
                 <thead>
                   <tr>
-                    <th>Titre</th>
-                    <th>Catégorie</th>
-                    <th>Type</th>
-                    <th>Statut</th>
-                    <th>Efficacité</th>
-                    <th>Prochaine révision</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_TITLE' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_CATEGORY' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_TYPE' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_STATUS' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_EFFECTIVENESS' | translate }}</th>
+                    <th>{{ 'DASHBOARD.TABLE.COL_NEXT_REVIEW' | translate }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1467,13 +1467,13 @@
                     <td class="dash-table__date">{{ formatDate(c.nextReviewDate) }}</td>
                   </tr>
                   <tr *ngIf="!topControls.length">
-                    <td colspan="6" class="dash-table__empty">Aucun contrôle enregistré</td>
+                    <td colspan="6" class="dash-table__empty">{{ 'DASHBOARD.CONTROL.NO_CONTROLS' | translate }}</td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <div class="dashboard-card-footer" style="text-align:center">
-              <a routerLink="/controls" class="dash-link">Gérer tous les contrôles →</a>
+              <a routerLink="/controls" class="dash-link">{{ 'DASHBOARD.LINK.MANAGE_CONTROLS' | translate }}</a>
             </div>
           </div>
         </div>
@@ -1489,7 +1489,7 @@
 
     <div *ngIf="govLoading" class="dash-loading">
       <div class="dash-spinner"></div>
-      <span>Chargement des données de gouvernance...</span>
+      <span>{{ 'DASHBOARD.LOADING_GOV' | translate }}</span>
     </div>
 
     <div *ngIf="govError" class="dash-error">
@@ -1505,7 +1505,7 @@
           <div class="kpi-icon kpi-icon--cyan"><i class="bi bi-file-earmark-text-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value">{{ govPolicyTotal }}</span>
-            <span class="kpi-label">Total politiques</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.TOTAL_POLICIES' | translate }}</span>
           </div>
         </div>
 
@@ -1513,7 +1513,7 @@
           <div class="kpi-icon kpi-icon--green"><i class="bi bi-check-circle-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#009688">{{ govPolicyApprovedCount }}</span>
-            <span class="kpi-label">Politiques approuvées</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.APPROVED_POLICIES' | translate }}</span>
           </div>
         </div>
 
@@ -1521,7 +1521,7 @@
           <div class="kpi-icon kpi-icon--amber"><i class="bi bi-clock-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#f59e0b">{{ govPolicyUnderReviewCount }}</span>
-            <span class="kpi-label">En révision</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.UNDER_REVIEW_POLICIES' | translate }}</span>
           </div>
         </div>
 
@@ -1529,7 +1529,7 @@
           <div class="kpi-icon kpi-icon--blue"><i class="bi bi-folder2-open"></i></div>
           <div class="kpi-content">
             <span class="kpi-value">{{ govDocTotal }}</span>
-            <span class="kpi-label">Total documents</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.TOTAL_DOCS' | translate }}</span>
           </div>
         </div>
 
@@ -1537,7 +1537,7 @@
           <div class="kpi-icon kpi-icon--green"><i class="bi bi-cloud-check-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#009688">{{ govDocPublishedCount }}</span>
-            <span class="kpi-label">Documents publiés</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.PUBLISHED_DOCS' | translate }}</span>
           </div>
         </div>
 
@@ -1545,7 +1545,7 @@
           <div class="kpi-icon kpi-icon--purple"><i class="bi bi-person-lines-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value">{{ govRespTotal }}</span>
-            <span class="kpi-label">Responsabilités</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.RESPONSIBILITIES' | translate }}</span>
           </div>
         </div>
 
@@ -1553,7 +1553,7 @@
           <div class="kpi-icon kpi-icon--green"><i class="bi bi-person-check-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#22c55e">{{ govRespActiveCount }}</span>
-            <span class="kpi-label">Resp. actives</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.ACTIVE_RESPONSIBILITIES' | translate }}</span>
           </div>
         </div>
 
@@ -1561,7 +1561,7 @@
           <div class="kpi-icon kpi-icon--red"><i class="bi bi-file-earmark-x-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#ef4444">{{ govPolicyDeprecatedCount + govDocObsoleteCount }}</span>
-            <span class="kpi-label">Dépréciés / Obsolètes</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.DEPRECATED_OBSOLETE' | translate }}</span>
           </div>
         </div>
 
@@ -1573,7 +1573,7 @@
         <!-- Policy Status Chart -->
         <div class="dashboard-card">
           <div class="dashboard-card-header">
-            <span class="dashboard-card-title"><i class="bi bi-pie-chart-fill me-2"></i>Statut des politiques</span>
+            <span class="dashboard-card-title"><i class="bi bi-pie-chart-fill me-2"></i>{{ 'DASHBOARD.GOV.POLICY_STATUS' | translate }}</span>
           </div>
           <div class="dashboard-card-body" style="display:flex;align-items:center;gap:1.5rem">
             <div style="width:180px;height:180px;flex-shrink:0">
@@ -1586,19 +1586,19 @@
                 <span class="dash-legend__value">{{ govPolicyStatusData[i] }}</span>
               </div>
               <div *ngIf="!govPolicyStatusLabels.length" class="dash-table__empty" style="padding:0.5rem 0">
-                Aucune politique enregistrée
+                {{ 'DASHBOARD.GOV.NO_POLICIES' | translate }}
               </div>
             </div>
           </div>
           <div class="dashboard-card-footer" style="text-align:center">
-            <a routerLink="/governance" class="dash-link">Gérer les politiques →</a>
+            <a routerLink="/governance" class="dash-link">{{ 'DASHBOARD.LINK.MANAGE_POLICIES' | translate }}</a>
           </div>
         </div>
 
         <!-- Document Status Chart -->
         <div class="dashboard-card">
           <div class="dashboard-card-header">
-            <span class="dashboard-card-title"><i class="bi bi-pie-chart-fill me-2"></i>Statut des documents</span>
+            <span class="dashboard-card-title"><i class="bi bi-pie-chart-fill me-2"></i>{{ 'DASHBOARD.GOV.DOC_STATUS' | translate }}</span>
           </div>
           <div class="dashboard-card-body" style="display:flex;align-items:center;gap:1.5rem">
             <div style="width:180px;height:180px;flex-shrink:0">
@@ -1611,12 +1611,12 @@
                 <span class="dash-legend__value">{{ govDocStatusData[i] }}</span>
               </div>
               <div *ngIf="!govDocStatusLabels.length" class="dash-table__empty" style="padding:0.5rem 0">
-                Aucun document enregistré
+                {{ 'DASHBOARD.GOV.NO_DOCS' | translate }}
               </div>
             </div>
           </div>
           <div class="dashboard-card-footer" style="text-align:center">
-            <a routerLink="/governance" class="dash-link">Gérer les documents →</a>
+            <a routerLink="/governance" class="dash-link">{{ 'DASHBOARD.LINK.MANAGE_DOCS' | translate }}</a>
           </div>
         </div>
 
@@ -1628,17 +1628,17 @@
         <!-- Recent Policies -->
         <div class="dashboard-card">
           <div class="dashboard-card-header">
-            <span class="dashboard-card-title"><i class="bi bi-file-earmark-text me-2"></i>Politiques récentes</span>
+            <span class="dashboard-card-title"><i class="bi bi-file-earmark-text me-2"></i>{{ 'DASHBOARD.GOV.RECENT_POLICIES' | translate }}</span>
           </div>
           <div class="dash-table-wrap">
             <table class="dash-table">
               <thead>
                 <tr>
-                  <th>Titre</th>
-                  <th>Type</th>
-                  <th>Statut</th>
-                  <th>Version</th>
-                  <th>Expiration</th>
+                  <th>{{ 'DASHBOARD.TABLE.COL_TITLE' | translate }}</th>
+                  <th>{{ 'DASHBOARD.TABLE.COL_TYPE' | translate }}</th>
+                  <th>{{ 'DASHBOARD.TABLE.COL_STATUS' | translate }}</th>
+                  <th>{{ 'DASHBOARD.TABLE.COL_VERSION' | translate }}</th>
+                  <th>{{ 'DASHBOARD.TABLE.COL_EXPIRY' | translate }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1657,29 +1657,29 @@
                   <td class="dash-table__date">{{ formatDate(p.expiryDate) }}</td>
                 </tr>
                 <tr *ngIf="!recentPolicies.length">
-                  <td colspan="5" class="dash-table__empty">Aucune politique enregistrée</td>
+                  <td colspan="5" class="dash-table__empty">{{ 'DASHBOARD.GOV.NO_POLICIES' | translate }}</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div class="dashboard-card-footer" style="text-align:center">
-            <a routerLink="/governance" class="dash-link">Voir toutes les politiques →</a>
+            <a routerLink="/governance" class="dash-link">{{ 'DASHBOARD.LINK.VIEW_ALL_POLICIES' | translate }}</a>
           </div>
         </div>
 
         <!-- Recent Documents -->
         <div class="dashboard-card">
           <div class="dashboard-card-header">
-            <span class="dashboard-card-title"><i class="bi bi-folder2-open me-2"></i>Documents récents</span>
+            <span class="dashboard-card-title"><i class="bi bi-folder2-open me-2"></i>{{ 'DASHBOARD.GOV.RECENT_DOCS' | translate }}</span>
           </div>
           <div class="dash-table-wrap">
             <table class="dash-table">
               <thead>
                 <tr>
-                  <th>Titre</th>
-                  <th>Type</th>
-                  <th>Statut</th>
-                  <th>Version</th>
+                  <th>{{ 'DASHBOARD.TABLE.COL_TITLE' | translate }}</th>
+                  <th>{{ 'DASHBOARD.TABLE.COL_TYPE' | translate }}</th>
+                  <th>{{ 'DASHBOARD.TABLE.COL_STATUS' | translate }}</th>
+                  <th>{{ 'DASHBOARD.TABLE.COL_VERSION' | translate }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1697,13 +1697,13 @@
                   <td class="dash-table__date">{{ d.version ?? '—' }}</td>
                 </tr>
                 <tr *ngIf="!recentDocuments.length">
-                  <td colspan="4" class="dash-table__empty">Aucun document enregistré</td>
+                  <td colspan="4" class="dash-table__empty">{{ 'DASHBOARD.GOV.NO_DOCS' | translate }}</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div class="dashboard-card-footer" style="text-align:center">
-            <a routerLink="/governance" class="dash-link">Voir tous les documents →</a>
+            <a routerLink="/governance" class="dash-link">{{ 'DASHBOARD.LINK.VIEW_ALL_DOCS' | translate }}</a>
           </div>
         </div>
 
@@ -1713,18 +1713,18 @@
       <div style="margin-top:1.5rem">
         <div class="dashboard-card">
           <div class="dashboard-card-header">
-            <span class="dashboard-card-title"><i class="bi bi-person-lines-fill me-2"></i>Responsabilités</span>
+            <span class="dashboard-card-title"><i class="bi bi-person-lines-fill me-2"></i>{{ 'DASHBOARD.KPI.RESPONSIBILITIES' | translate }}</span>
           </div>
           <div class="dash-table-wrap">
             <table class="dash-table">
               <thead>
                 <tr>
-                  <th>Titre</th>
-                  <th>Assigné à</th>
-                  <th>Scope</th>
-                  <th>Statut</th>
-                  <th>Date début</th>
-                  <th>Date fin</th>
+                  <th>{{ 'DASHBOARD.TABLE.COL_TITLE' | translate }}</th>
+                  <th>{{ 'DASHBOARD.TABLE.COL_ASSIGNED_TO' | translate }}</th>
+                  <th>{{ 'DASHBOARD.TABLE.COL_SCOPE' | translate }}</th>
+                  <th>{{ 'DASHBOARD.TABLE.COL_STATUS' | translate }}</th>
+                  <th>{{ 'DASHBOARD.TABLE.COL_START_DATE' | translate }}</th>
+                  <th>{{ 'DASHBOARD.TABLE.COL_END_DATE' | translate }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1747,13 +1747,13 @@
                   <td class="dash-table__date">{{ formatDate(r.endDate) }}</td>
                 </tr>
                 <tr *ngIf="!govResponsibilities.length">
-                  <td colspan="6" class="dash-table__empty">Aucune responsabilité enregistrée</td>
+                  <td colspan="6" class="dash-table__empty">{{ 'DASHBOARD.GOV.NO_RESPONSIBILITIES' | translate }}</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div class="dashboard-card-footer" style="text-align:center">
-            <a routerLink="/governance" class="dash-link">Voir toutes les responsabilités →</a>
+            <a routerLink="/governance" class="dash-link">{{ 'DASHBOARD.LINK.VIEW_ALL_RESPONSIBILITIES' | translate }}</a>
           </div>
         </div>
       </div>
@@ -1768,7 +1768,7 @@
 
     <div *ngIf="compLoading" class="dash-loading">
       <div class="dash-spinner"></div>
-      <span>Chargement des données de conformité...</span>
+      <span>{{ 'DASHBOARD.LOADING_COMPLIANCE' | translate }}</span>
     </div>
 
     <div *ngIf="compError" class="dash-error">
@@ -1784,7 +1784,7 @@
           <div class="kpi-icon kpi-icon--cyan"><i class="bi bi-diagram-3-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value">{{ compFrameworkTotal }}</span>
-            <span class="kpi-label">Référentiels</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.FRAMEWORKS' | translate }}</span>
           </div>
         </div>
 
@@ -1792,7 +1792,7 @@
           <div class="kpi-icon kpi-icon--blue"><i class="bi bi-clipboard2-check-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value">{{ compEvalTotal }}</span>
-            <span class="kpi-label">Évaluations</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.EVALUATIONS' | translate }}</span>
           </div>
         </div>
 
@@ -1800,7 +1800,7 @@
           <div class="kpi-icon kpi-icon--green"><i class="bi bi-check2-circle"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#009688">{{ compEvalCompletedCount }}</span>
-            <span class="kpi-label">Évaluations terminées</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.COMPLETED_EVALS' | translate }}</span>
           </div>
         </div>
 
@@ -1808,7 +1808,7 @@
           <div class="kpi-icon kpi-icon--amber"><i class="bi bi-hourglass-split"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#f59e0b">{{ compEvalInProgressCount }}</span>
-            <span class="kpi-label">En cours</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.IN_PROGRESS' | translate }}</span>
           </div>
         </div>
 
@@ -1816,7 +1816,7 @@
           <div class="kpi-icon kpi-icon--purple"><i class="bi bi-list-task"></i></div>
           <div class="kpi-content">
             <span class="kpi-value">{{ compActionTotal }}</span>
-            <span class="kpi-label">Plans d'action</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.ACTION_PLANS' | translate }}</span>
           </div>
         </div>
 
@@ -1824,7 +1824,7 @@
           <div class="kpi-icon kpi-icon--red"><i class="bi bi-exclamation-circle-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#ef4444">{{ compActionOpenCount }}</span>
-            <span class="kpi-label">Actions ouvertes</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.OPEN_ACTIONS' | translate }}</span>
           </div>
         </div>
 
@@ -1832,7 +1832,7 @@
           <div class="kpi-icon kpi-icon--green"><i class="bi bi-check-all"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#22c55e">{{ compActionCompletedCount }}</span>
-            <span class="kpi-label">Actions terminées</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.COMPLETED_ACTIONS' | translate }}</span>
           </div>
         </div>
 
@@ -1840,7 +1840,7 @@
           <div class="kpi-icon kpi-icon--red"><i class="bi bi-flag-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#ef4444">{{ compActionCriticalCount }}</span>
-            <span class="kpi-label">Actions critiques</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.CRITICAL_ACTIONS' | translate }}</span>
           </div>
         </div>
 
@@ -1852,7 +1852,7 @@
         <!-- Evaluation Status Chart -->
         <div class="dashboard-card">
           <div class="dashboard-card-header">
-            <span class="dashboard-card-title"><i class="bi bi-pie-chart-fill me-2"></i>Statut des évaluations</span>
+            <span class="dashboard-card-title"><i class="bi bi-pie-chart-fill me-2"></i>{{ 'DASHBOARD.COMP.EVAL_STATUS' | translate }}</span>
           </div>
           <div class="dashboard-card-body" style="display:flex;align-items:center;gap:1.5rem">
             <div style="width:180px;height:180px;flex-shrink:0">
@@ -1865,25 +1865,25 @@
                 <span class="dash-legend__value">{{ compEvalStatusData[i] }}</span>
               </div>
               <div *ngIf="!compEvalStatusLabels.length" class="dash-table__empty" style="padding:0.5rem 0">
-                Aucune évaluation enregistrée
+                {{ 'DASHBOARD.COMP.NO_EVALS' | translate }}
               </div>
             </div>
           </div>
           <div class="dashboard-card-footer" style="text-align:center">
-            <a routerLink="/compliance" class="dash-link">Gérer les évaluations →</a>
+            <a routerLink="/compliance" class="dash-link">{{ 'DASHBOARD.LINK.MANAGE_EVALS' | translate }}</a>
           </div>
         </div>
 
         <!-- Action Plan Priority Chart -->
         <div class="dashboard-card">
           <div class="dashboard-card-header">
-            <span class="dashboard-card-title"><i class="bi bi-bar-chart-fill me-2"></i>Plans d'action par priorité</span>
+            <span class="dashboard-card-title"><i class="bi bi-bar-chart-fill me-2"></i>{{ 'DASHBOARD.COMP.ACTION_BY_PRIORITY' | translate }}</span>
           </div>
           <div class="dashboard-card-body" style="height:200px">
             <canvas id="compActionPriorityChart"></canvas>
           </div>
           <div class="dashboard-card-footer" style="text-align:center">
-            <a routerLink="/compliance" class="dash-link">Gérer les plans d'action →</a>
+            <a routerLink="/compliance" class="dash-link">{{ 'DASHBOARD.LINK.MANAGE_ACTION_PLANS' | translate }}</a>
           </div>
         </div>
 
@@ -1895,16 +1895,16 @@
         <!-- Frameworks -->
         <div class="dashboard-card">
           <div class="dashboard-card-header">
-            <span class="dashboard-card-title"><i class="bi bi-diagram-3 me-2"></i>Référentiels ({{ compFrameworkTotal }})</span>
+            <span class="dashboard-card-title"><i class="bi bi-diagram-3 me-2"></i>{{ 'DASHBOARD.COMP.FRAMEWORKS' | translate }} ({{ compFrameworkTotal }})</span>
           </div>
           <div class="dash-table-wrap">
             <table class="dash-table">
               <thead>
                 <tr>
-                  <th>Nom</th>
-                  <th>Type</th>
-                  <th>Version</th>
-                  <th>Statut</th>
+                  <th>{{ 'DASHBOARD.TABLE.COL_NAME' | translate }}</th>
+                  <th>{{ 'DASHBOARD.TABLE.COL_TYPE' | translate }}</th>
+                  <th>{{ 'DASHBOARD.TABLE.COL_VERSION' | translate }}</th>
+                  <th>{{ 'DASHBOARD.TABLE.COL_STATUS' | translate }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1929,13 +1929,13 @@
                   </td>
                 </tr>
                 <tr *ngIf="!compFrameworks.length">
-                  <td colspan="4" class="dash-table__empty">Aucun référentiel enregistré</td>
+                  <td colspan="4" class="dash-table__empty">{{ 'DASHBOARD.COMP.NO_FRAMEWORKS' | translate }}</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div class="dashboard-card-footer" style="text-align:center">
-            <a routerLink="/compliance" class="dash-link">Voir tous les référentiels →</a>
+            <a routerLink="/compliance" class="dash-link">{{ 'DASHBOARD.LINK.VIEW_ALL_FRAMEWORKS' | translate }}</a>
           </div>
         </div>
 
@@ -1943,17 +1943,17 @@
         <div class="dashboard-card">
           <div class="dashboard-card-header">
             <span class="dashboard-card-title">
-              <i class="bi bi-exclamation-circle me-2" style="color:#ef4444"></i>Actions prioritaires
+              <i class="bi bi-exclamation-circle me-2" style="color:#ef4444"></i>{{ 'DASHBOARD.COMP.PRIORITY_ACTIONS' | translate }}
             </span>
           </div>
           <div class="dash-table-wrap">
             <table class="dash-table">
               <thead>
                 <tr>
-                  <th>Titre</th>
-                  <th>Priorité</th>
-                  <th>Statut</th>
-                  <th>Échéance</th>
+                  <th>{{ 'DASHBOARD.TABLE.COL_TITLE' | translate }}</th>
+                  <th>{{ 'DASHBOARD.TABLE.COL_PRIORITY' | translate }}</th>
+                  <th>{{ 'DASHBOARD.TABLE.COL_STATUS' | translate }}</th>
+                  <th>{{ 'DASHBOARD.TABLE.COL_DUE_DATE' | translate }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1981,13 +1981,13 @@
                   </td>
                 </tr>
                 <tr *ngIf="!urgentActionPlans.length">
-                  <td colspan="4" class="dash-table__empty">Aucune action en cours</td>
+                  <td colspan="4" class="dash-table__empty">{{ 'DASHBOARD.COMP.NO_ACTIONS' | translate }}</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div class="dashboard-card-footer" style="text-align:center">
-            <a routerLink="/compliance" class="dash-link">Voir tous les plans d'action →</a>
+            <a routerLink="/compliance" class="dash-link">{{ 'DASHBOARD.LINK.VIEW_ALL_ACTION_PLANS' | translate }}</a>
           </div>
         </div>
 
@@ -1997,18 +1997,18 @@
       <div style="margin-top:1.5rem">
         <div class="dashboard-card">
           <div class="dashboard-card-header">
-            <span class="dashboard-card-title"><i class="bi bi-clipboard2-check me-2"></i>Évaluations récentes</span>
+            <span class="dashboard-card-title"><i class="bi bi-clipboard2-check me-2"></i>{{ 'DASHBOARD.COMP.RECENT_EVALS' | translate }}</span>
           </div>
           <div class="dash-table-wrap">
             <table class="dash-table">
               <thead>
                 <tr>
-                  <th>Titre</th>
-                  <th>Référentiel</th>
-                  <th>Périmètre</th>
-                  <th>Statut</th>
-                  <th>Début</th>
-                  <th>Fin</th>
+                  <th>{{ 'DASHBOARD.TABLE.COL_TITLE' | translate }}</th>
+                  <th>{{ 'DASHBOARD.TABLE.COL_FRAMEWORK' | translate }}</th>
+                  <th>{{ 'DASHBOARD.TABLE.COL_SCOPE' | translate }}</th>
+                  <th>{{ 'DASHBOARD.TABLE.COL_STATUS' | translate }}</th>
+                  <th>{{ 'DASHBOARD.TABLE.COL_START' | translate }}</th>
+                  <th>{{ 'DASHBOARD.TABLE.COL_END' | translate }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -2028,13 +2028,13 @@
                   <td class="dash-table__date">{{ formatDate(e.endDate) }}</td>
                 </tr>
                 <tr *ngIf="!recentEvaluations.length">
-                  <td colspan="6" class="dash-table__empty">Aucune évaluation enregistrée</td>
+                  <td colspan="6" class="dash-table__empty">{{ 'DASHBOARD.COMP.NO_EVALS' | translate }}</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div class="dashboard-card-footer" style="text-align:center">
-            <a routerLink="/compliance" class="dash-link">Voir toutes les évaluations →</a>
+            <a routerLink="/compliance" class="dash-link">{{ 'DASHBOARD.LINK.VIEW_ALL_EVALS' | translate }}</a>
           </div>
         </div>
       </div>
@@ -2049,7 +2049,7 @@
 
     <div *ngIf="auditLoading" class="dash-loading">
       <div class="dash-spinner"></div>
-      <span>Chargement des données d'audit...</span>
+      <span>{{ 'DASHBOARD.LOADING_AUDIT' | translate }}</span>
     </div>
 
     <div *ngIf="auditError" class="dash-error">
@@ -2065,7 +2065,7 @@
           <div class="kpi-icon kpi-icon--blue"><i class="bi bi-clipboard-check-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value">{{ auditCampaignTotal }}</span>
-            <span class="kpi-label">Campagnes</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.CAMPAIGNS' | translate }}</span>
           </div>
         </div>
 
@@ -2073,7 +2073,7 @@
           <div class="kpi-icon kpi-icon--amber"><i class="bi bi-hourglass-split"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#f59e0b">{{ auditCampaignInProgressCount }}</span>
-            <span class="kpi-label">En cours</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.IN_PROGRESS' | translate }}</span>
           </div>
         </div>
 
@@ -2081,7 +2081,7 @@
           <div class="kpi-icon kpi-icon--green"><i class="bi bi-check-circle-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#009688">{{ auditCampaignCompletedCount }}</span>
-            <span class="kpi-label">Terminées</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.COMPLETED_CAMPAIGNS' | translate }}</span>
           </div>
         </div>
 
@@ -2089,7 +2089,7 @@
           <div class="kpi-icon kpi-icon--red"><i class="bi bi-bug-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value">{{ auditFindingTotal }}</span>
-            <span class="kpi-label">Constats</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.FINDINGS' | translate }}</span>
           </div>
         </div>
 
@@ -2097,7 +2097,7 @@
           <div class="kpi-icon kpi-icon--red"><i class="bi bi-exclamation-octagon-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#ef4444">{{ auditFindingCriticalCount + auditFindingMajorCount }}</span>
-            <span class="kpi-label">Constats critiques/majeurs</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.CRITICAL_MAJOR_FINDINGS' | translate }}</span>
           </div>
         </div>
 
@@ -2105,7 +2105,7 @@
           <div class="kpi-icon kpi-icon--red"><i class="bi bi-circle-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#ef4444">{{ auditFindingOpenCount }}</span>
-            <span class="kpi-label">Constats ouverts</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.OPEN_FINDINGS' | translate }}</span>
           </div>
         </div>
 
@@ -2113,7 +2113,7 @@
           <div class="kpi-icon kpi-icon--purple"><i class="bi bi-list-stars"></i></div>
           <div class="kpi-content">
             <span class="kpi-value">{{ auditRecoTotal }}</span>
-            <span class="kpi-label">Recommandations</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.RECOMMENDATIONS' | translate }}</span>
           </div>
         </div>
 
@@ -2121,7 +2121,7 @@
           <div class="kpi-icon kpi-icon--green"><i class="bi bi-patch-check-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#22c55e">{{ auditRecoImplementedCount }}</span>
-            <span class="kpi-label">Implémentées</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.IMPLEMENTED_RECOS' | translate }}</span>
           </div>
         </div>
 
@@ -2133,7 +2133,7 @@
         <!-- Finding Severity Chart -->
         <div class="dashboard-card">
           <div class="dashboard-card-header">
-            <span class="dashboard-card-title"><i class="bi bi-pie-chart-fill me-2"></i>Constats par sévérité</span>
+            <span class="dashboard-card-title"><i class="bi bi-pie-chart-fill me-2"></i>{{ 'DASHBOARD.AUDIT.FINDINGS_BY_SEVERITY' | translate }}</span>
           </div>
           <div class="dashboard-card-body" style="display:flex;align-items:center;gap:1.5rem">
             <div style="width:180px;height:180px;flex-shrink:0">
@@ -2146,25 +2146,25 @@
                 <span class="dash-legend__value">{{ auditFindingSeverityData[i] }}</span>
               </div>
               <div *ngIf="!auditFindingSeverityLabels.length" class="dash-table__empty" style="padding:0.5rem 0">
-                Aucun constat enregistré
+                {{ 'DASHBOARD.AUDIT.NO_FINDINGS' | translate }}
               </div>
             </div>
           </div>
           <div class="dashboard-card-footer" style="text-align:center">
-            <a routerLink="/audit" class="dash-link">Gérer les constats →</a>
+            <a routerLink="/audit" class="dash-link">{{ 'DASHBOARD.AUDIT.VIEW_ALL_FINDINGS' | translate }}</a>
           </div>
         </div>
 
         <!-- Campaign Status Chart -->
         <div class="dashboard-card">
           <div class="dashboard-card-header">
-            <span class="dashboard-card-title"><i class="bi bi-bar-chart-fill me-2"></i>Campagnes par statut</span>
+            <span class="dashboard-card-title"><i class="bi bi-bar-chart-fill me-2"></i>{{ 'DASHBOARD.AUDIT.CAMPAIGNS_BY_STATUS' | translate }}</span>
           </div>
           <div class="dashboard-card-body" style="height:200px">
             <canvas id="auditCampaignStatusChart"></canvas>
           </div>
           <div class="dashboard-card-footer" style="text-align:center">
-            <a routerLink="/audit" class="dash-link">Gérer les campagnes →</a>
+            <a routerLink="/audit" class="dash-link">{{ 'DASHBOARD.AUDIT.MANAGE_CAMPAIGNS' | translate }}</a>
           </div>
         </div>
 
@@ -2177,17 +2177,17 @@
         <div class="dashboard-card">
           <div class="dashboard-card-header">
             <span class="dashboard-card-title">
-              <i class="bi bi-bug me-2" style="color:#ef4444"></i>Constats ouverts
+              <i class="bi bi-bug me-2" style="color:#ef4444"></i>{{ 'DASHBOARD.AUDIT.OPEN_FINDINGS_TITLE' | translate }}
             </span>
           </div>
           <div class="dash-table-wrap">
             <table class="dash-table">
               <thead>
                 <tr>
-                  <th>Titre</th>
-                  <th>Type</th>
-                  <th>Sévérité</th>
-                  <th>Statut</th>
+                  <th>{{ 'COMMON.TITLE' | translate }}</th>
+                  <th>{{ 'COMMON.TYPE' | translate }}</th>
+                  <th>{{ 'COMMON.SEVERITY' | translate }}</th>
+                  <th>{{ 'COMMON.STATUS' | translate }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -2219,13 +2219,13 @@
                   </td>
                 </tr>
                 <tr *ngIf="!openFindings.length">
-                  <td colspan="4" class="dash-table__empty">Aucun constat ouvert</td>
+                  <td colspan="4" class="dash-table__empty">{{ 'DASHBOARD.AUDIT.NO_OPEN_FINDINGS' | translate }}</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div class="dashboard-card-footer" style="text-align:center">
-            <a routerLink="/audit" class="dash-link">Voir tous les constats →</a>
+            <a routerLink="/audit" class="dash-link">{{ 'DASHBOARD.AUDIT.VIEW_ALL_FINDINGS' | translate }}</a>
           </div>
         </div>
 
@@ -2233,17 +2233,17 @@
         <div class="dashboard-card">
           <div class="dashboard-card-header">
             <span class="dashboard-card-title">
-              <i class="bi bi-list-stars me-2" style="color:#f59e0b"></i>Recommandations prioritaires
+              <i class="bi bi-list-stars me-2" style="color:#f59e0b"></i>{{ 'DASHBOARD.AUDIT.PRIORITY_RECOMMENDATIONS' | translate }}
             </span>
           </div>
           <div class="dash-table-wrap">
             <table class="dash-table">
               <thead>
                 <tr>
-                  <th>Titre</th>
-                  <th>Priorité</th>
-                  <th>Statut</th>
-                  <th>Échéance</th>
+                  <th>{{ 'COMMON.TITLE' | translate }}</th>
+                  <th>{{ 'COMMON.PRIORITY' | translate }}</th>
+                  <th>{{ 'COMMON.STATUS' | translate }}</th>
+                  <th>{{ 'COMMON.DUE_DATE' | translate }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -2271,13 +2271,13 @@
                   </td>
                 </tr>
                 <tr *ngIf="!urgentRecommendations.length">
-                  <td colspan="4" class="dash-table__empty">Aucune recommandation en cours</td>
+                  <td colspan="4" class="dash-table__empty">{{ 'DASHBOARD.AUDIT.NO_RECOMMENDATIONS' | translate }}</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div class="dashboard-card-footer" style="text-align:center">
-            <a routerLink="/audit" class="dash-link">Voir toutes les recommandations →</a>
+            <a routerLink="/audit" class="dash-link">{{ 'DASHBOARD.AUDIT.VIEW_ALL_RECOMMENDATIONS' | translate }}</a>
           </div>
         </div>
 
@@ -2287,18 +2287,18 @@
       <div style="margin-top:1.5rem">
         <div class="dashboard-card">
           <div class="dashboard-card-header">
-            <span class="dashboard-card-title"><i class="bi bi-clipboard-check me-2"></i>Campagnes récentes</span>
+            <span class="dashboard-card-title"><i class="bi bi-clipboard-check me-2"></i>{{ 'DASHBOARD.AUDIT.RECENT_CAMPAIGNS' | translate }}</span>
           </div>
           <div class="dash-table-wrap">
             <table class="dash-table">
               <thead>
                 <tr>
-                  <th>Titre</th>
-                  <th>Type</th>
-                  <th>Périmètre</th>
-                  <th>Statut</th>
-                  <th>Début prévu</th>
-                  <th>Fin prévue</th>
+                  <th>{{ 'COMMON.TITLE' | translate }}</th>
+                  <th>{{ 'COMMON.TYPE' | translate }}</th>
+                  <th>{{ 'COMMON.SCOPE' | translate }}</th>
+                  <th>{{ 'COMMON.STATUS' | translate }}</th>
+                  <th>{{ 'COMMON.PLANNED_START' | translate }}</th>
+                  <th>{{ 'COMMON.PLANNED_END' | translate }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -2321,13 +2321,13 @@
                   </td>
                 </tr>
                 <tr *ngIf="!recentCampaigns.length">
-                  <td colspan="6" class="dash-table__empty">Aucune campagne enregistrée</td>
+                  <td colspan="6" class="dash-table__empty">{{ 'DASHBOARD.AUDIT.NO_CAMPAIGNS' | translate }}</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div class="dashboard-card-footer" style="text-align:center">
-            <a routerLink="/audit" class="dash-link">Voir toutes les campagnes →</a>
+            <a routerLink="/audit" class="dash-link">{{ 'DASHBOARD.AUDIT.VIEW_ALL_CAMPAIGNS' | translate }}</a>
           </div>
         </div>
       </div>
@@ -2336,7 +2336,7 @@
       <div style="margin-top:1.5rem">
         <div class="dashboard-card">
           <div class="dashboard-card-header">
-            <span class="dashboard-card-title"><i class="bi bi-bar-chart-steps me-2"></i>Statut des constats</span>
+            <span class="dashboard-card-title"><i class="bi bi-bar-chart-steps me-2"></i>{{ 'DASHBOARD.AUDIT.FINDINGS_STATUS' | translate }}</span>
           </div>
           <div class="dashboard-card-body">
             <div class="d-flex gap-3 flex-wrap">
@@ -2366,7 +2366,7 @@
 
     <div *ngIf="kpiLoading" class="dash-loading">
       <div class="dash-spinner"></div>
-      <span>Chargement des KPI...</span>
+      <span>{{ 'DASHBOARD.LOADING_KPI' | translate }}</span>
     </div>
 
     <div *ngIf="kpiError" class="dash-error">
@@ -2377,7 +2377,7 @@
 
       <!-- ── Section 1 : KRI ──────────────────────────────────────────────── -->
       <div class="dash-section-title" style="margin-bottom:.75rem;color:#94a3b8;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em">
-        <i class="bi bi-speedometer2 me-2" style="color:#009688"></i>Indicateurs Clés de Risque (KRI)
+        <i class="bi bi-speedometer2 me-2" style="color:#009688"></i>{{ 'DASHBOARD.KPI.KRI_SECTION_TITLE' | translate }}
       </div>
 
       <div class="dash-kpi-grid">
@@ -2385,35 +2385,35 @@
           <div class="kpi-icon kpi-icon--cyan"><i class="bi bi-activity"></i></div>
           <div class="kpi-content">
             <span class="kpi-value">{{ kriTotal }}</span>
-            <span class="kpi-label">Total KRI</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.TOTAL_KRI' | translate }}</span>
           </div>
         </div>
         <div class="kpi-card">
           <div class="kpi-icon kpi-icon--green"><i class="bi bi-check-circle-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#009688">{{ kriNormalCount }}</span>
-            <span class="kpi-label">Normal</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.KRI_NORMAL' | translate }}</span>
           </div>
         </div>
         <div class="kpi-card">
           <div class="kpi-icon kpi-icon--amber"><i class="bi bi-exclamation-triangle-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#f59e0b">{{ kriWarningCount }}</span>
-            <span class="kpi-label">Avertissement</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.KRI_WARNING' | translate }}</span>
           </div>
         </div>
         <div class="kpi-card">
           <div class="kpi-icon kpi-icon--red"><i class="bi bi-x-circle-fill"></i></div>
           <div class="kpi-content">
             <span class="kpi-value" style="color:#ef4444">{{ kriBreachCount }}</span>
-            <span class="kpi-label">Dépassement</span>
+            <span class="kpi-label">{{ 'DASHBOARD.KPI.KRI_BREACH' | translate }}</span>
           </div>
         </div>
       </div>
 
       <!-- ── Section 2 : Santé par domaine ───────────────────────────────── -->
       <div class="dash-section-title" style="margin:.75rem 0 .75rem;color:#94a3b8;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em">
-        <i class="bi bi-grid-3x3-gap me-2" style="color:#009688"></i>Santé globale par domaine
+        <i class="bi bi-grid-3x3-gap me-2" style="color:#009688"></i>{{ 'DASHBOARD.KPI.DOMAIN_HEALTH_TITLE' | translate }}
       </div>
 
       <div class="dash-grid-2" style="margin-bottom:1.5rem">
@@ -2421,20 +2421,20 @@
         <!-- Radar chart -->
         <div class="dashboard-card">
           <div class="dashboard-card-header">
-            <span class="dashboard-card-title"><i class="bi bi-radar me-2"></i>Radar de santé GRC</span>
+            <span class="dashboard-card-title"><i class="bi bi-radar me-2"></i>{{ 'DASHBOARD.KPI.GRC_HEALTH_RADAR' | translate }}</span>
           </div>
           <div class="dashboard-card-body" style="height:300px">
             <canvas id="domainRadarChart"></canvas>
           </div>
           <div class="dashboard-card-footer" style="text-align:center;color:#64748b;font-size:.75rem">
-            Score = % d'éléments dans l'état cible par domaine
+            {{ 'DASHBOARD.KPI.RADAR_SCORE_NOTE' | translate }}
           </div>
         </div>
 
         <!-- Domain score cards -->
         <div class="dashboard-card">
           <div class="dashboard-card-header">
-            <span class="dashboard-card-title"><i class="bi bi-bar-chart-steps me-2"></i>Score par domaine</span>
+            <span class="dashboard-card-title"><i class="bi bi-bar-chart-steps me-2"></i>{{ 'DASHBOARD.KPI.DOMAIN_SCORES' | translate }}</span>
           </div>
           <div class="dashboard-card-body">
             <div *ngFor="let d of domainHealthScores" style="margin-bottom:.75rem">
@@ -2461,7 +2461,7 @@
         <!-- KRI Status doughnut -->
         <div class="dashboard-card">
           <div class="dashboard-card-header">
-            <span class="dashboard-card-title"><i class="bi bi-pie-chart-fill me-2"></i>Statut des KRI</span>
+            <span class="dashboard-card-title"><i class="bi bi-pie-chart-fill me-2"></i>{{ 'DASHBOARD.KPI.KRI_STATUS_CHART' | translate }}</span>
           </div>
           <div class="dashboard-card-body" style="display:flex;align-items:center;gap:1.5rem">
             <div style="width:180px;height:180px;flex-shrink:0">
@@ -2474,65 +2474,65 @@
                 <span class="dash-legend__value">{{ kriStatusData[i] }}</span>
               </div>
               <div *ngIf="!kriStatusLabels.length" class="dash-table__empty" style="padding:.5rem 0">
-                Aucun KRI enregistré
+                {{ 'DASHBOARD.KPI.NO_KRI' | translate }}
               </div>
             </div>
           </div>
           <div class="dashboard-card-footer" style="text-align:center">
-            <a routerLink="/kri" class="dash-link">Gérer les KRI →</a>
+            <a routerLink="/kri" class="dash-link">{{ 'DASHBOARD.KPI.MANAGE_KRI' | translate }}</a>
           </div>
         </div>
 
         <!-- Cross-domain snapshot -->
         <div class="dashboard-card">
           <div class="dashboard-card-header">
-            <span class="dashboard-card-title"><i class="bi bi-collection-fill me-2"></i>Snapshot multi-domaines</span>
+            <span class="dashboard-card-title"><i class="bi bi-collection-fill me-2"></i>{{ 'DASHBOARD.KPI.MULTI_DOMAIN_SNAPSHOT' | translate }}</span>
           </div>
           <div class="dashboard-card-body">
             <table class="dash-table">
               <thead>
-                <tr><th>Domaine</th><th>Métrique</th><th style="text-align:right">Valeur</th><th style="text-align:right">Total</th></tr>
+                <tr><th>{{ 'COMMON.DOMAIN' | translate }}</th><th>{{ 'COMMON.METRIC' | translate }}</th><th style="text-align:right">{{ 'COMMON.VALUE' | translate }}</th><th style="text-align:right">{{ 'COMMON.TOTAL' | translate }}</th></tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><i class="bi bi-shield-exclamation me-1" style="color:#ef4444"></i>Risques</td>
-                  <td class="dash-table__date">Risques ouverts</td>
+                  <td><i class="bi bi-shield-exclamation me-1" style="color:#ef4444"></i>{{ 'DASHBOARD.KPI.SNAPSHOT_RISKS' | translate }}</td>
+                  <td class="dash-table__date">{{ 'DASHBOARD.KPI.OPEN_RISKS' | translate }}</td>
                   <td style="text-align:right;color:#ef4444;font-weight:700">{{ kpiOpenRisks }}</td>
                   <td style="text-align:right" class="dash-table__date">{{ kpiTotalRisks }}</td>
                 </tr>
                 <tr>
-                  <td><i class="bi bi-hdd-stack me-1" style="color:#3b82f6"></i>Actifs</td>
-                  <td class="dash-table__date">Actifs actifs</td>
+                  <td><i class="bi bi-hdd-stack me-1" style="color:#3b82f6"></i>{{ 'DASHBOARD.KPI.SNAPSHOT_ASSETS' | translate }}</td>
+                  <td class="dash-table__date">{{ 'DASHBOARD.KPI.ACTIVE_ASSETS' | translate }}</td>
                   <td style="text-align:right;color:#3b82f6;font-weight:700">{{ kpiActiveAssets }}</td>
                   <td style="text-align:right" class="dash-table__date">{{ kpiTotalAssets }}</td>
                 </tr>
                 <tr>
-                  <td><i class="bi bi-bug me-1" style="color:#f97316"></i>Vulnérabilités</td>
-                  <td class="dash-table__date">Critiques</td>
+                  <td><i class="bi bi-bug me-1" style="color:#f97316"></i>{{ 'DASHBOARD.KPI.SNAPSHOT_VULNS' | translate }}</td>
+                  <td class="dash-table__date">{{ 'DASHBOARD.KPI.SNAPSHOT_CRITICAL' | translate }}</td>
                   <td style="text-align:right;color:#f97316;font-weight:700">{{ kpiCriticalVulns }}</td>
                   <td style="text-align:right" class="dash-table__date">{{ kpiTotalVulns }}</td>
                 </tr>
                 <tr>
-                  <td><i class="bi bi-toggles me-1" style="color:#009688"></i>Contrôles</td>
-                  <td class="dash-table__date">Implémentés</td>
+                  <td><i class="bi bi-toggles me-1" style="color:#009688"></i>{{ 'DASHBOARD.KPI.SNAPSHOT_CONTROLS' | translate }}</td>
+                  <td class="dash-table__date">{{ 'DASHBOARD.KPI.SNAPSHOT_IMPLEMENTED' | translate }}</td>
                   <td style="text-align:right;color:#009688;font-weight:700">{{ kpiImplementedControls }}</td>
                   <td style="text-align:right" class="dash-table__date">{{ kpiTotalControls }}</td>
                 </tr>
                 <tr>
-                  <td><i class="bi bi-clipboard-check me-1" style="color:#f59e0b"></i>Audit</td>
-                  <td class="dash-table__date">Constats ouverts</td>
+                  <td><i class="bi bi-clipboard-check me-1" style="color:#f59e0b"></i>{{ 'DASHBOARD.KPI.SNAPSHOT_AUDIT' | translate }}</td>
+                  <td class="dash-table__date">{{ 'DASHBOARD.KPI.SNAPSHOT_OPEN_FINDINGS' | translate }}</td>
                   <td style="text-align:right;color:#f59e0b;font-weight:700">{{ kpiOpenFindings }}</td>
                   <td style="text-align:right" class="dash-table__date">{{ kpiTotalFindings }}</td>
                 </tr>
                 <tr>
-                  <td><i class="bi bi-check2-all me-1" style="color:#8b5cf6"></i>Conformité</td>
-                  <td class="dash-table__date">Évaluations terminées</td>
+                  <td><i class="bi bi-check2-all me-1" style="color:#8b5cf6"></i>{{ 'DASHBOARD.KPI.SNAPSHOT_COMPLIANCE' | translate }}</td>
+                  <td class="dash-table__date">{{ 'DASHBOARD.KPI.SNAPSHOT_COMPLETED_EVALS' | translate }}</td>
                   <td style="text-align:right;color:#8b5cf6;font-weight:700">{{ kpiCompletedEvaluations }}</td>
                   <td style="text-align:right" class="dash-table__date">{{ kpiTotalEvaluations }}</td>
                 </tr>
                 <tr>
-                  <td><i class="bi bi-building me-1" style="color:#06b6d4"></i>Gouvernance</td>
-                  <td class="dash-table__date">Politiques approuvées</td>
+                  <td><i class="bi bi-building me-1" style="color:#06b6d4"></i>{{ 'DASHBOARD.KPI.SNAPSHOT_GOVERNANCE' | translate }}</td>
+                  <td class="dash-table__date">{{ 'DASHBOARD.KPI.SNAPSHOT_APPROVED_POLICIES' | translate }}</td>
                   <td style="text-align:right;color:#06b6d4;font-weight:700">{{ kpiApprovedPolicies }}</td>
                   <td style="text-align:right" class="dash-table__date">{{ kpiTotalPolicies }}</td>
                 </tr>
@@ -2548,20 +2548,20 @@
         <div class="dashboard-card">
           <div class="dashboard-card-header">
             <span class="dashboard-card-title" style="color:#ef4444">
-              <i class="bi bi-x-circle-fill me-2"></i>KRI en dépassement ({{ kriBreachedList.length }})
+              <i class="bi bi-x-circle-fill me-2"></i>{{ 'DASHBOARD.KPI.KRI_BREACHED_TITLE' | translate }} ({{ kriBreachedList.length }})
             </span>
           </div>
           <div class="dash-table-wrap">
             <table class="dash-table">
               <thead>
                 <tr>
-                  <th>Nom</th>
-                  <th>Catégorie</th>
-                  <th>Valeur actuelle</th>
-                  <th>Seuil alerte</th>
-                  <th>Seuil dépassement</th>
-                  <th>Direction</th>
-                  <th>Dernière éval.</th>
+                  <th>{{ 'COMMON.NAME' | translate }}</th>
+                  <th>{{ 'COMMON.CATEGORY' | translate }}</th>
+                  <th>{{ 'DASHBOARD.KPI.COL_CURRENT_VALUE' | translate }}</th>
+                  <th>{{ 'DASHBOARD.KPI.COL_WARNING_THRESHOLD' | translate }}</th>
+                  <th>{{ 'DASHBOARD.KPI.COL_BREACH_THRESHOLD' | translate }}</th>
+                  <th>{{ 'DASHBOARD.KPI.COL_DIRECTION' | translate }}</th>
+                  <th>{{ 'DASHBOARD.KPI.COL_LAST_EVAL' | translate }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -2575,7 +2575,7 @@
                   <td class="dash-table__date" style="color:#ef4444">{{ k.breachThreshold }} <small *ngIf="k.unit">{{ k.unit }}</small></td>
                   <td>
                     <span class="dash-status-badge" style="color:#64748b;background:rgba(100,116,139,.13);border-color:rgba(100,116,139,.3)">
-                      {{ k.thresholdDirection === 'ABOVE' ? '↑ Supérieur' : '↓ Inférieur' }}
+                      {{ k.thresholdDirection === 'ABOVE' ? ('DASHBOARD.KPI.DIRECTION_ABOVE' | translate) : ('DASHBOARD.KPI.DIRECTION_BELOW' | translate) }}
                     </span>
                   </td>
                   <td class="dash-table__date">{{ formatDate(k.lastEvaluatedAt) }}</td>
@@ -2584,7 +2584,7 @@
             </table>
           </div>
           <div class="dashboard-card-footer" style="text-align:center">
-            <a routerLink="/kri" class="dash-link">Gérer les KRI →</a>
+            <a routerLink="/kri" class="dash-link">{{ 'DASHBOARD.KPI.MANAGE_KRI' | translate }}</a>
           </div>
         </div>
       </div>
@@ -2594,19 +2594,19 @@
         <div class="dashboard-card">
           <div class="dashboard-card-header">
             <span class="dashboard-card-title" style="color:#f59e0b">
-              <i class="bi bi-exclamation-triangle-fill me-2"></i>KRI en avertissement ({{ kriWarningList.length }})
+              <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ 'DASHBOARD.KPI.KRI_WARNING_TITLE' | translate }} ({{ kriWarningList.length }})
             </span>
           </div>
           <div class="dash-table-wrap">
             <table class="dash-table">
               <thead>
                 <tr>
-                  <th>Nom</th>
-                  <th>Catégorie</th>
-                  <th>Valeur actuelle</th>
-                  <th>Seuil alerte</th>
-                  <th>Seuil dépassement</th>
-                  <th>Dernière éval.</th>
+                  <th>{{ 'COMMON.NAME' | translate }}</th>
+                  <th>{{ 'COMMON.CATEGORY' | translate }}</th>
+                  <th>{{ 'DASHBOARD.KPI.COL_CURRENT_VALUE' | translate }}</th>
+                  <th>{{ 'DASHBOARD.KPI.COL_WARNING_THRESHOLD' | translate }}</th>
+                  <th>{{ 'DASHBOARD.KPI.COL_BREACH_THRESHOLD' | translate }}</th>
+                  <th>{{ 'DASHBOARD.KPI.COL_LAST_EVAL' | translate }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -2624,7 +2624,7 @@
             </table>
           </div>
           <div class="dashboard-card-footer" style="text-align:center">
-            <a routerLink="/kri" class="dash-link">Gérer les KRI →</a>
+            <a routerLink="/kri" class="dash-link">{{ 'DASHBOARD.KPI.MANAGE_KRI' | translate }}</a>
           </div>
         </div>
       </div>
@@ -2633,8 +2633,8 @@
       <div *ngIf="!kriBreachedList.length && !kriWarningList.length && kriTotal > 0"
            style="text-align:center;padding:2rem;color:#009688">
         <i class="bi bi-shield-check" style="font-size:2.5rem;display:block;margin-bottom:.75rem"></i>
-        <strong>Tous les KRI sont normaux</strong>
-        <p style="color:#64748b;margin:.25rem 0 0">Aucun dépassement ou avertissement actif.</p>
+        <strong>{{ 'DASHBOARD.KPI.ALL_KRI_NORMAL' | translate }}</strong>
+        <p style="color:#64748b;margin:.25rem 0 0">{{ 'DASHBOARD.KPI.NO_BREACH_OR_WARNING' | translate }}</p>
       </div>
 
     </ng-container>
@@ -2649,7 +2649,7 @@
         <i class="bi bi-hourglass-split"></i>
       </div>
       <h3 class="dash-coming-soon__title">{{ currentViewLabel }}</h3>
-      <p class="dash-coming-soon__sub">Ce tableau de bord sera disponible prochainement.</p>
+      <p class="dash-coming-soon__sub">{{ 'DASHBOARD.COMING_SOON' | translate }}</p>
       <div class="dash-coming-soon__list">
         <div *ngFor="let v of viewOptions"
              class="dash-coming-soon__item"

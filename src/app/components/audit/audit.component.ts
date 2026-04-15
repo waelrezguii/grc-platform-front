@@ -4,7 +4,7 @@ import { AuditService } from '../../core/services/audit.service';
 import { AuthService } from '../../core/services/auth.service';
 import {
   AuditCampaign, AuditChecklistItem,
-  AuditFinding, AuditRecommendation, AuditLog, AuditType
+  AuditFinding, AuditRecommendation, AuditLog, AuditType, ChainIntegrityResult
 } from '../../core/models/audit.model';
 
 @Component({
@@ -36,6 +36,8 @@ export class AuditComponent implements OnInit {
   // Audit Logs
   auditLogs: AuditLog[] = [];
   totalLogs = 0;
+  verifying = false;
+  integrityResult: ChainIntegrityResult | null = null;
 
   // Reference data
   auditTypes: AuditType[] = [];
@@ -73,7 +75,7 @@ export class AuditComponent implements OnInit {
 
   constructor(
     private auditService: AuditService,
-    private authService: AuthService,
+    public authService: AuthService,
     private fb: FormBuilder
   ) {}
 
@@ -161,6 +163,19 @@ export class AuditComponent implements OnInit {
   }
 
   setTab(tab: string): void { this.activeTab = tab; }
+
+  copyToClipboard(value: string): void {
+    navigator.clipboard.writeText(value).catch(() => {});
+  }
+
+  verifyIntegrity(): void {
+    this.verifying = true;
+    this.integrityResult = null;
+    this.auditService.verifyChainIntegrity().subscribe({
+      next: (result) => { this.integrityResult = result; this.verifying = false; },
+      error: () => { this.verifying = false; }
+    });
+  }
 
   // ── Load ──
   loadCampaigns(): void {

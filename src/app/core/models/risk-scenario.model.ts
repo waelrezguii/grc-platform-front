@@ -11,8 +11,7 @@ export interface RiskScenario {
   likelihood: number;
   impact: number;
   rawRiskScore: number;
-  residualLikelihood: number;
-  residualImpact: number;
+  controlEvaluation?: number;
   residualRiskScore: number;
   status: string;
   treatmentPlan?: string;

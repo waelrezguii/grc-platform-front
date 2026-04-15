@@ -13,48 +13,48 @@
     <div class="rpt-header__left">
       <h1 class="rpt-header__title">
         <i class="bi bi-file-earmark-bar-graph-fill"></i>
-        Reports
+        {{ 'REPORTS.TITLE' | translate }}
         <span class="rpt-header__count">{{ totalElements }}</span>
       </h1>
-      <p class="rpt-header__sub">Generate, manage and download GRC reports as PDF</p>
+      <p class="rpt-header__sub">{{ 'REPORTS.SUBTITLE' | translate }}</p>
     </div>
     <button class="rpt-btn-generate" (click)="openGenerateModal()">
-      <i class="bi bi-plus-lg"></i> Generate Report
+      <i class="bi bi-plus-lg"></i> {{ 'REPORTS.GENERATE_REPORT' | translate }}
     </button>
   </div>
 
   <!-- ── Filters ───────────────────────────────────────────────────────────── -->
   <div class="rpt-filters">
     <div class="rpt-filter-group">
-      <label class="rpt-filter-label">Type</label>
+      <label class="rpt-filter-label">{{ 'REPORTS.FILTER_TYPE' | translate }}</label>
       <select class="rpt-select" [(ngModel)]="filterType" (change)="applyFilters()">
-        <option value="">All types</option>
+        <option value="">{{ 'REPORTS.ALL_TYPES' | translate }}</option>
         <option *ngFor="let t of reportTypes" [value]="t">{{ getTypeLabel(t) }}</option>
       </select>
     </div>
     <div class="rpt-filter-group">
-      <label class="rpt-filter-label">Status</label>
+      <label class="rpt-filter-label">{{ 'REPORTS.FILTER_STATUS' | translate }}</label>
       <select class="rpt-select" [(ngModel)]="filterStatus" (change)="applyFilters()">
-        <option value="">All statuses</option>
+        <option value="">{{ 'REPORTS.ALL_STATUSES' | translate }}</option>
         <option *ngFor="let s of reportStatuses" [value]="s">{{ s }}</option>
       </select>
     </div>
     <button class="rpt-btn-clear" *ngIf="filterType || filterStatus" (click)="clearFilters()">
-      <i class="bi bi-x-circle"></i> Clear
+      <i class="bi bi-x-circle"></i> {{ 'COMMON.CLEAR' | translate }}
     </button>
   </div>
 
   <!-- ── Loading ───────────────────────────────────────────────────────────── -->
   <div *ngIf="loading" class="rpt-loading">
     <div class="rpt-spinner"></div>
-    <span>Loading reports…</span>
+    <span>{{ 'COMMON.LOADING' | translate }}</span>
   </div>
 
   <!-- ── Empty ─────────────────────────────────────────────────────────────── -->
   <div *ngIf="!loading && reports.length === 0" class="rpt-empty">
     <i class="bi bi-file-earmark-x"></i>
-    <p>No reports found</p>
-    <span>Generate your first report using the button above.</span>
+    <p>{{ 'COMMON.NO_DATA' | translate }}</p>
+    <span>{{ 'REPORTS.EMPTY_HINT' | translate }}</span>
   </div>
 
   <!-- ── Report Grid ────────────────────────────────────────────────────────── -->
@@ -117,23 +117,27 @@
       <div class="rpt-card__actions">
         <!-- Download PDF -->
         <button *ngIf="r.status === 'READY'"
-                class="rpt-btn-dl" (click)="downloadPdf(r)" title="Download PDF">
-          <i class="bi bi-download"></i> Download PDF
+                class="rpt-btn-dl" (click)="downloadPdf(r)"
+                [title]="'REPORTS.DOWNLOAD_PDF' | translate">
+          <i class="bi bi-download"></i> {{ 'REPORTS.DOWNLOAD_PDF' | translate }}
         </button>
 
         <!-- View details -->
-        <button class="rpt-btn-detail" (click)="openDetail(r)" title="Details">
+        <button class="rpt-btn-detail" (click)="openDetail(r)"
+                [title]="'COMMON.DETAILS' | translate">
           <i class="bi bi-eye"></i>
         </button>
 
         <!-- Regenerate -->
         <button *ngIf="r.status === 'READY' || r.status === 'FAILED'"
-                class="rpt-btn-regen" (click)="regenerate(r)" title="Regenerate">
+                class="rpt-btn-regen" (click)="regenerate(r)"
+                [title]="'REPORTS.REGENERATE' | translate">
           <i class="bi bi-arrow-clockwise"></i>
         </button>
 
         <!-- Delete -->
-        <button class="rpt-btn-del" (click)="confirmDelete(r.id)" title="Delete">
+        <button class="rpt-btn-del" (click)="confirmDelete(r.id)"
+                [title]="'COMMON.DELETE' | translate">
           <i class="bi bi-trash3"></i>
         </button>
       </div>
@@ -141,7 +145,7 @@
       <!-- Generating overlay -->
       <div *ngIf="r.status === 'GENERATING'" class="rpt-card__generating-overlay">
         <div class="rpt-spinner rpt-spinner--sm"></div>
-        <span>Generating…</span>
+        <span>{{ 'REPORTS.GENERATING' | translate }}</span>
       </div>
 
     </div>
@@ -170,16 +174,16 @@
   <div class="rpt-modal__box" (click)="$event.stopPropagation()">
 
     <div class="rpt-modal__header">
-      <span><i class="bi bi-file-earmark-plus"></i> Generate New Report</span>
+      <span><i class="bi bi-file-earmark-plus"></i> {{ 'REPORTS.GENERATE_NEW' | translate }}</span>
       <button class="rpt-modal__close" (click)="closeGenerateModal()"><i class="bi bi-x-lg"></i></button>
     </div>
 
     <div class="rpt-modal__body" [formGroup]="generateForm">
 
       <div class="rpt-field">
-        <label class="rpt-label">Report Type <span class="rpt-required">*</span></label>
+        <label class="rpt-label">{{ 'REPORTS.REPORT_TYPE' | translate }} <span class="rpt-required">*</span></label>
         <select class="rpt-select rpt-select--modal" formControlName="type">
-          <option value="">— Select a type —</option>
+          <option value="">{{ 'REPORTS.SELECT_TYPE' | translate }}</option>
           <option *ngFor="let t of reportTypes" [value]="t">{{ getTypeLabel(t) }}</option>
         </select>
         <p class="rpt-field__hint" *ngIf="generateForm.get('type')?.value">
@@ -188,31 +192,31 @@
       </div>
 
       <div class="rpt-field">
-        <label class="rpt-label">Custom Title <span class="rpt-optional">(optional)</span></label>
+        <label class="rpt-label">{{ 'REPORTS.CUSTOM_TITLE' | translate }} <span class="rpt-optional">({{ 'COMMON.OPTIONAL' | translate }})</span></label>
         <input class="rpt-input" type="text" formControlName="title"
-               placeholder="Auto-generated if left blank">
+               [placeholder]="'REPORTS.TITLE_PLACEHOLDER' | translate">
       </div>
 
       <div class="rpt-field">
-        <label class="rpt-label">Assessment ID <span class="rpt-optional">(optional)</span></label>
+        <label class="rpt-label">{{ 'REPORTS.ASSESSMENT_ID' | translate }} <span class="rpt-optional">({{ 'COMMON.OPTIONAL' | translate }})</span></label>
         <input class="rpt-input" type="text" formControlName="assessmentId"
-               placeholder="Scope to a specific assessment">
+               [placeholder]="'REPORTS.ASSESSMENT_ID_PLACEHOLDER' | translate">
       </div>
 
       <div class="rpt-field">
-        <label class="rpt-label">Organisation ID <span class="rpt-optional">(optional)</span></label>
+        <label class="rpt-label">{{ 'REPORTS.ORGANISATION_ID' | translate }} <span class="rpt-optional">({{ 'COMMON.OPTIONAL' | translate }})</span></label>
         <input class="rpt-input" type="text" formControlName="organisationId"
-               placeholder="Scope to a specific organisation">
+               [placeholder]="'REPORTS.ORGANISATION_ID_PLACEHOLDER' | translate">
       </div>
 
     </div>
 
     <div class="rpt-modal__footer">
-      <button class="rpt-modal__cancel" (click)="closeGenerateModal()">Cancel</button>
+      <button class="rpt-modal__cancel" (click)="closeGenerateModal()">{{ 'COMMON.CANCEL' | translate }}</button>
       <button class="rpt-modal__submit" (click)="submitGenerate()" [disabled]="generating">
         <div *ngIf="generating" class="rpt-spinner rpt-spinner--sm"></div>
         <i *ngIf="!generating" class="bi bi-play-circle"></i>
-        {{ generating ? 'Generating…' : 'Generate' }}
+        {{ generating ? ('REPORTS.GENERATING' | translate) : ('REPORTS.GENERATE_REPORT' | translate) }}
       </button>
     </div>
 
@@ -227,22 +231,22 @@
   <div class="rpt-modal__box rpt-modal__box--wide" (click)="$event.stopPropagation()">
 
     <div class="rpt-modal__header">
-      <span><i class="bi bi-file-earmark-text"></i> Report Details</span>
+      <span><i class="bi bi-file-earmark-text"></i> {{ 'REPORTS.REPORT_DETAILS' | translate }}</span>
       <button class="rpt-modal__close" (click)="closeDetail()"><i class="bi bi-x-lg"></i></button>
     </div>
 
     <div class="rpt-modal__body">
       <div class="rpt-detail-grid">
         <div class="rpt-detail-item">
-          <span class="rpt-detail-label">Title</span>
+          <span class="rpt-detail-label">{{ 'COMMON.NAME' | translate }}</span>
           <span class="rpt-detail-value">{{ selectedReport.title }}</span>
         </div>
         <div class="rpt-detail-item">
-          <span class="rpt-detail-label">Type</span>
+          <span class="rpt-detail-label">{{ 'REPORTS.FILTER_TYPE' | translate }}</span>
           <span class="rpt-detail-value">{{ getTypeLabel(selectedReport.type) }}</span>
         </div>
         <div class="rpt-detail-item">
-          <span class="rpt-detail-label">Status</span>
+          <span class="rpt-detail-label">{{ 'REPORTS.FILTER_STATUS' | translate }}</span>
           <span class="rpt-status-badge"
                 [class.rpt-status-badge--generating]="selectedReport.status === 'GENERATING'"
                 [class.rpt-status-badge--ready]="selectedReport.status === 'READY'"
@@ -251,44 +255,44 @@
           </span>
         </div>
         <div class="rpt-detail-item" *ngIf="selectedReport.generatedBy">
-          <span class="rpt-detail-label">Generated By</span>
+          <span class="rpt-detail-label">{{ 'REPORTS.GENERATED_BY' | translate }}</span>
           <span class="rpt-detail-value">
             {{ selectedReport.generatedBy.firstName }} {{ selectedReport.generatedBy.lastName }}
             <span class="rpt-detail-email">({{ selectedReport.generatedBy.email }})</span>
           </span>
         </div>
         <div class="rpt-detail-item">
-          <span class="rpt-detail-label">Created</span>
+          <span class="rpt-detail-label">{{ 'REPORTS.CREATED_AT' | translate }}</span>
           <span class="rpt-detail-value">{{ formatDate(selectedReport.createdAt) }}</span>
         </div>
         <div class="rpt-detail-item" *ngIf="selectedReport.generatedAt">
-          <span class="rpt-detail-label">Generated At</span>
+          <span class="rpt-detail-label">{{ 'REPORTS.GENERATED_AT' | translate }}</span>
           <span class="rpt-detail-value">{{ formatDate(selectedReport.generatedAt!) }}</span>
         </div>
         <div class="rpt-detail-item" *ngIf="selectedReport.assessmentId">
-          <span class="rpt-detail-label">Assessment ID</span>
+          <span class="rpt-detail-label">{{ 'REPORTS.ASSESSMENT_ID' | translate }}</span>
           <span class="rpt-detail-value rpt-detail-value--mono">{{ selectedReport.assessmentId }}</span>
         </div>
         <div class="rpt-detail-item" *ngIf="selectedReport.organisationId">
-          <span class="rpt-detail-label">Organisation ID</span>
+          <span class="rpt-detail-label">{{ 'REPORTS.ORGANISATION_ID' | translate }}</span>
           <span class="rpt-detail-value rpt-detail-value--mono">{{ selectedReport.organisationId }}</span>
         </div>
         <div class="rpt-detail-item rpt-detail-item--full" *ngIf="selectedReport.errorMessage">
-          <span class="rpt-detail-label">Error</span>
+          <span class="rpt-detail-label">{{ 'REPORTS.ERROR' | translate }}</span>
           <span class="rpt-detail-value rpt-detail-value--error">{{ selectedReport.errorMessage }}</span>
         </div>
         <div class="rpt-detail-item rpt-detail-item--full" *ngIf="selectedReport.payload">
-          <span class="rpt-detail-label">Payload</span>
+          <span class="rpt-detail-label">{{ 'REPORTS.PAYLOAD' | translate }}</span>
           <pre class="rpt-payload-pre">{{ selectedReport.payload | json }}</pre>
         </div>
       </div>
     </div>
 
     <div class="rpt-modal__footer">
-      <button class="rpt-modal__cancel" (click)="closeDetail()">Close</button>
+      <button class="rpt-modal__cancel" (click)="closeDetail()">{{ 'COMMON.CLOSE' | translate }}</button>
       <button *ngIf="selectedReport.status === 'READY'"
               class="rpt-modal__submit" (click)="downloadPdf(selectedReport)">
-        <i class="bi bi-download"></i> Download PDF
+        <i class="bi bi-download"></i> {{ 'REPORTS.DOWNLOAD_PDF' | translate }}
       </button>
     </div>
 
@@ -302,20 +306,20 @@
 <div class="rpt-modal" *ngIf="showDeleteModal">
   <div class="rpt-modal__box" (click)="$event.stopPropagation()">
     <div class="rpt-modal__header">
-      <span><i class="bi bi-trash3"></i> Delete Report</span>
+      <span><i class="bi bi-trash3"></i> {{ 'REPORTS.DELETE_REPORT' | translate }}</span>
       <button class="rpt-modal__close" (click)="cancelDelete()"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="rpt-modal__body">
       <p class="rpt-modal__confirm-text">
-        Are you sure you want to delete this report? The generated PDF will be permanently removed.
+        {{ 'REPORTS.DELETE_CONFIRM' | translate }}
       </p>
     </div>
     <div class="rpt-modal__footer">
-      <button class="rpt-modal__cancel" (click)="cancelDelete()">Cancel</button>
+      <button class="rpt-modal__cancel" (click)="cancelDelete()">{{ 'COMMON.CANCEL' | translate }}</button>
       <button class="rpt-modal__delete" (click)="doDelete()" [disabled]="deleteLoading">
         <div *ngIf="deleteLoading" class="rpt-spinner rpt-spinner--sm"></div>
         <i *ngIf="!deleteLoading" class="bi bi-trash3"></i>
-        Delete
+        {{ 'COMMON.DELETE' | translate }}
       </button>
     </div>
   </div>

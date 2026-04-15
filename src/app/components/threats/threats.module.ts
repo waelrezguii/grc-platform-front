@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { ThreatsComponent } from './threats.component';
 
 @NgModule({
@@ -11,7 +12,8 @@ import { ThreatsComponent } from './threats.component';
     ReactiveFormsModule,
     RouterModule.forChild([
       { path: '', component: ThreatsComponent }
-    ])
+    ]),
+    TranslateModule
   ]
 })
 export class ThreatsModule {}

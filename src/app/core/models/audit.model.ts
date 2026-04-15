@@ -86,6 +86,13 @@ export interface AuditRecommendationPage {
   size: number;
 }
 
+export type AuditLogOriginType = 'MANUAL' | 'BATCH' | 'API';
+
+export interface ChainIntegrityResult {
+  intact: boolean;
+  firstTamperedId?: string;
+}
+
 export interface AuditLog {
   id: string;
   userId?: string;
@@ -93,6 +100,9 @@ export interface AuditLog {
   entityId?: string;
   action?: string;
   success?: boolean;
+  originType?: AuditLogOriginType;
+  hash?: string;
+  previousHash?: string;
   createdAt: string;
 }
 

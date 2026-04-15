@@ -3,11 +3,11 @@
   <!-- Header -->
   <div class="page-header d-flex justify-content-between align-items-center mb-4">
     <div>
-      <h2 class="mb-0">Plans de Traitement</h2>
-      <p class="text-muted mb-0">{{ totalElements }} plan(s) enregistré(s)</p>
+      <h2 class="mb-0">{{ 'TREATMENT_PLANS.TITLE' | translate }}</h2>
+      <p class="text-muted mb-0">{{ totalElements }} {{ 'TREATMENT_PLANS.RECORDED' | translate }}</p>
     </div>
     <button class="btn btn-primary" (click)="openCreate()">
-      <i class="bi bi-plus-circle me-2"></i>Nouveau plan
+      <i class="bi bi-plus-circle me-2"></i>{{ 'TREATMENT_PLANS.NEW_PLAN' | translate }}
     </button>
   </div>
 
@@ -31,14 +31,14 @@
       <table class="table table-hover mb-0">
         <thead>
           <tr>
-            <th>Titre</th>
-            <th>Scénario</th>
-            <th>Stratégie</th>
-            <th>Progression</th>
-            <th>Budget estimé</th>
-            <th>Échéance</th>
-            <th>Statut</th>
-            <th>Actions</th>
+            <th>{{ 'COMMON.TITLE' | translate }}</th>
+            <th>{{ 'TREATMENT_PLANS.SCENARIO' | translate }}</th>
+            <th>{{ 'TREATMENT_PLANS.STRATEGY' | translate }}</th>
+            <th>{{ 'TREATMENT_PLANS.PROGRESS' | translate }}</th>
+            <th>{{ 'TREATMENT_PLANS.ESTIMATED_BUDGET' | translate }}</th>
+            <th>{{ 'TREATMENT_PLANS.DEADLINE' | translate }}</th>
+            <th>{{ 'COMMON.STATUS' | translate }}</th>
+            <th>{{ 'COMMON.ACTIONS' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -78,57 +78,64 @@
             <td>
               <div class="d-flex gap-1 flex-wrap">
 
-                <!-- DRAFT → Approuver -->
+                <!-- DRAFT → Approve -->
                 <button class="btn btn-sm btn-outline-success"
                   (click)="approvePlan(plan.id)"
-                  title="Approuver"
+                  [title]="'COMMON.APPROVE' | translate"
                   *ngIf="plan.status === 'DRAFT' || !plan.status">
                   <i class="bi bi-check-lg"></i>
                 </button>
 
-                <!-- APPROVED → Démarrer -->
+                <!-- APPROVED → Start -->
                 <button class="btn btn-sm btn-outline-primary"
                   (click)="startPlan(plan.id)"
-                  title="Démarrer"
+                  [title]="'COMMON.START' | translate"
                   *ngIf="plan.status === 'APPROVED'">
                   <i class="bi bi-play-fill"></i>
                 </button>
 
-                <!-- IN_PROGRESS → Terminer -->
+                <!-- IN_PROGRESS → Complete -->
                 <button class="btn btn-sm btn-outline-success"
                   (click)="completePlan(plan.id)"
-                  title="Terminer"
+                  [title]="'COMMON.COMPLETE' | translate"
                   *ngIf="plan.status === 'IN_PROGRESS'">
                   <i class="bi bi-check-circle"></i>
                 </button>
 
-                <!-- Annuler (sauf COMPLETED et CANCELLED) -->
+                <!-- Cancel (except COMPLETED and CANCELLED) -->
                 <button class="btn btn-sm btn-outline-secondary"
                   (click)="cancelPlan(plan.id)"
-                  title="Annuler"
+                  [title]="'COMMON.CANCEL' | translate"
                   *ngIf="plan.status !== 'COMPLETED' && plan.status !== 'CANCELLED'">
                   <i class="bi bi-x-circle"></i>
                 </button>
 
-                <!-- Actions (toujours visible) -->
+                <!-- Effectiveness (always visible) -->
+                <button class="btn btn-sm btn-outline-secondary"
+                  (click)="openEffectiveness(plan)"
+                  [title]="'TREATMENT_PLANS.SET_EFFECTIVENESS' | translate">
+                  <i class="bi bi-sliders"></i>
+                </button>
+
+                <!-- Actions (always visible) -->
                 <button class="btn btn-sm btn-outline-info"
                   (click)="openActions(plan)"
-                  title="Voir les actions">
+                  [title]="'TREATMENT_PLANS.VIEW_ACTIONS' | translate">
                   <i class="bi bi-list-task"></i>
                 </button>
 
-                <!-- Modifier (DRAFT seulement) -->
+                <!-- Edit (DRAFT only) -->
                 <button class="btn btn-sm btn-outline-warning"
                   (click)="openEdit(plan)"
-                  title="Modifier"
+                  [title]="'COMMON.EDIT' | translate"
                   *ngIf="plan.status === 'DRAFT' || !plan.status">
                   <i class="bi bi-pencil"></i>
                 </button>
 
-                <!-- Supprimer (DRAFT ou CANCELLED) -->
+                <!-- Delete -->
                 <button class="btn btn-sm btn-outline-danger"
                   (click)="deletePlan(plan.id)"
-                  title="Supprimer"
+                  [title]="'COMMON.DELETE' | translate"
                   *ngIf="true">
                   <i class="bi bi-trash"></i>
                 </button>
@@ -139,7 +146,7 @@
           <tr *ngIf="plans.length === 0">
             <td colspan="8" class="text-center text-muted py-4">
               <i class="bi bi-inbox fs-3 d-block mb-2"></i>
-              Aucun plan de traitement trouvé
+              {{ 'TREATMENT_PLANS.NO_PLANS' | translate }}
             </td>
           </tr>
         </tbody>
@@ -149,38 +156,38 @@
 
 </div>
 
-<!-- ── Modal Créer ──────────────────────────────────── -->
+<!-- ── Modal Create ──────────────────────────────────── -->
 <div class="modal fade" [class.show]="showCreateModal"
      [style.display]="showCreateModal ? 'block' : 'none'" *ngIf="showCreateModal">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">
-          <i class="bi bi-bandaid me-2"></i>Nouveau Plan de Traitement
+          <i class="bi bi-bandaid me-2"></i>{{ 'TREATMENT_PLANS.NEW_PLAN' | translate }}
         </h5>
         <button type="button" class="btn-close" (click)="showCreateModal = false"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="createForm">
           <div class="mb-3">
-            <label class="form-label">Titre *</label>
+            <label class="form-label">{{ 'COMMON.TITLE' | translate }} *</label>
             <input type="text" class="form-control" formControlName="title"
-              placeholder="Titre du plan">
+              [placeholder]="'TREATMENT_PLANS.TITLE_PLACEHOLDER' | translate">
           </div>
           <div class="mb-3">
-            <label class="form-label">Description</label>
+            <label class="form-label">{{ 'COMMON.DESCRIPTION' | translate }}</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Scénario *</label>
+              <label class="form-label">{{ 'TREATMENT_PLANS.SCENARIO' | translate }} *</label>
               <select class="form-select" formControlName="scenarioId">
-                <option value="">-- Sélectionner --</option>
+                <option value="">{{ 'COMMON.SELECT' | translate }}</option>
                 <option *ngFor="let s of scenarios" [value]="s.id">{{ s.name }}</option>
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label">Stratégie *</label>
+              <label class="form-label">{{ 'TREATMENT_PLANS.STRATEGY' | translate }} *</label>
               <select class="form-select" formControlName="treatmentStrategy">
                 <option *ngFor="let s of treatmentStrategies" [value]="s">{{ s }}</option>
               </select>
@@ -188,28 +195,37 @@
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Échéance</label>
+              <label class="form-label">{{ 'TREATMENT_PLANS.DEADLINE' | translate }}</label>
               <input type="date" class="form-control" formControlName="dueDate">
             </div>
             <div class="col-md-6">
-              <label class="form-label">Budget estimé (€)</label>
+              <label class="form-label">{{ 'TREATMENT_PLANS.BUDGET_EUROS' | translate }}</label>
               <input type="number" class="form-control" formControlName="estimatedBudget"
                 min="0" placeholder="0">
             </div>
           </div>
-          <div class="mb-3">
-            <label class="form-label">Progression (0-100%)</label>
-            <input type="number" class="form-control" formControlName="progressPct"
-              min="0" max="100" placeholder="0">
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">{{ 'TREATMENT_PLANS.PROGRESS_LABEL' | translate }}</label>
+              <input type="number" class="form-control" formControlName="progressPct"
+                min="0" max="100" placeholder="0">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">{{ 'TREATMENT_PLANS.ACTION_EFFECTIVENESS' | translate }}</label>
+              <select class="form-select" formControlName="treatmentEffectiveness">
+                <option [ngValue]="null">{{ 'COMMON.SELECT' | translate }}</option>
+                <option *ngFor="let e of treatmentEffectivenessOptions" [value]="e.value">{{ e.label }}</option>
+              </select>
+            </div>
           </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showCreateModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showCreateModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-primary" (click)="submitCreate()"
           [disabled]="createForm.invalid || loading">
           <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
-          Créer
+          {{ 'COMMON.CREATE' | translate }}
         </button>
       </div>
     </div>
@@ -217,57 +233,64 @@
 </div>
 <div class="modal-backdrop fade show" *ngIf="showCreateModal"></div>
 
-<!-- ── Modal Éditer ──────────────────────────────────── -->
+<!-- ── Modal Edit ──────────────────────────────────── -->
 <div class="modal fade" [class.show]="showEditModal"
      [style.display]="showEditModal ? 'block' : 'none'" *ngIf="showEditModal">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">
-          <i class="bi bi-pencil me-2"></i>Modifier — {{ selectedPlan?.title }}
+          <i class="bi bi-pencil me-2"></i>{{ 'COMMON.EDIT' | translate }} — {{ selectedPlan?.title }}
         </h5>
         <button type="button" class="btn-close" (click)="showEditModal = false"></button>
       </div>
       <div class="modal-body">
         <form [formGroup]="editForm">
           <div class="mb-3">
-            <label class="form-label">Titre</label>
+            <label class="form-label">{{ 'COMMON.TITLE' | translate }}</label>
             <input type="text" class="form-control" formControlName="title">
           </div>
           <div class="mb-3">
-            <label class="form-label">Description</label>
+            <label class="form-label">{{ 'COMMON.DESCRIPTION' | translate }}</label>
             <textarea class="form-control" formControlName="description" rows="2"></textarea>
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Stratégie</label>
+              <label class="form-label">{{ 'TREATMENT_PLANS.STRATEGY' | translate }}</label>
               <select class="form-select" formControlName="treatmentStrategy">
                 <option *ngFor="let s of treatmentStrategies" [value]="s">{{ s }}</option>
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label">Échéance</label>
+              <label class="form-label">{{ 'TREATMENT_PLANS.DEADLINE' | translate }}</label>
               <input type="date" class="form-control" formControlName="dueDate">
             </div>
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label">Budget estimé (€)</label>
+              <label class="form-label">{{ 'TREATMENT_PLANS.BUDGET_EUROS' | translate }}</label>
               <input type="number" class="form-control" formControlName="estimatedBudget" min="0">
             </div>
             <div class="col-md-6">
-              <label class="form-label">Progression (0-100%)</label>
+              <label class="form-label">{{ 'TREATMENT_PLANS.PROGRESS_LABEL' | translate }}</label>
               <input type="number" class="form-control" formControlName="progressPct"
                 min="0" max="100">
             </div>
           </div>
+          <div class="mb-3">
+            <label class="form-label">{{ 'TREATMENT_PLANS.ACTION_EFFECTIVENESS' | translate }}</label>
+            <select class="form-select" formControlName="treatmentEffectiveness">
+              <option [ngValue]="null">{{ 'TREATMENT_PLANS.UNCHANGED' | translate }}</option>
+              <option *ngFor="let e of treatmentEffectivenessOptions" [value]="e.value">{{ e.label }}</option>
+            </select>
+          </div>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="showEditModal = false">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="showEditModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
         <button type="button" class="btn btn-warning" (click)="submitEdit()" [disabled]="loading">
           <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>
-          Modifier
+          {{ 'COMMON.EDIT' | translate }}
         </button>
       </div>
     </div>
@@ -282,16 +305,32 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">
-          <i class="bi bi-list-task me-2"></i>Actions — {{ selectedPlan?.title }}
+          <i class="bi bi-list-task me-2"></i>{{ 'COMMON.ACTIONS' | translate }} — {{ selectedPlan?.title }}
         </h5>
         <button type="button" class="btn-close" (click)="showActionsModal = false"></button>
       </div>
       <div class="modal-body">
 
+        <!-- Plan risk scores (read-only) -->
+        <div class="d-flex gap-3 mb-3 flex-wrap align-items-center" *ngIf="selectedPlan">
+          <div *ngIf="selectedPlan.treatmentEffectiveness != null">
+            <small class="text-muted d-block">{{ 'TREATMENT_PLANS.ACTION_EFFECTIVENESS' | translate }}</small>
+            <span class="status-badge badge-default">
+              {{ getTreatmentEffectivenessLabel(selectedPlan.treatmentEffectiveness) }}
+            </span>
+          </div>
+          <div *ngIf="selectedPlan.targetRiskScore != null">
+            <small class="text-muted d-block">{{ 'TREATMENT_PLANS.TARGET_RISK' | translate }}</small>
+            <span class="risk-badge" [ngClass]="getTargetRiskScoreClass(selectedPlan.targetRiskScore)">
+              {{ selectedPlan.targetRiskScore }} — {{ getTargetRiskScoreLabel(selectedPlan.targetRiskScore) }}
+            </span>
+          </div>
+        </div>
+
         <!-- Add Action Button -->
         <div class="d-flex justify-content-end mb-3">
           <button class="btn btn-sm btn-primary" (click)="showAddActionModal = true">
-            <i class="bi bi-plus-circle me-1"></i>Ajouter une action
+            <i class="bi bi-plus-circle me-1"></i>{{ 'TREATMENT_PLANS.ADD_ACTION' | translate }}
           </button>
         </div>
 
@@ -300,17 +339,17 @@
           <form [formGroup]="actionForm">
             <div class="mb-2">
               <input type="text" class="form-control form-control-sm"
-                formControlName="title" placeholder="Titre de l'action *">
+                formControlName="title" [placeholder]="'TREATMENT_PLANS.ACTION_TITLE_PLACEHOLDER' | translate">
             </div>
             <div class="mb-2">
               <textarea class="form-control form-control-sm"
                 formControlName="description" rows="2"
-                placeholder="Description"></textarea>
+                [placeholder]="'COMMON.DESCRIPTION' | translate"></textarea>
             </div>
             <div class="row mb-2">
               <div class="col-md-4">
                 <select class="form-select form-select-sm" formControlName="priority">
-                  <option value="">-- Priorité --</option>
+                  <option value="">{{ 'TREATMENT_PLANS.PRIORITY_SELECT' | translate }}</option>
                   <option *ngFor="let p of priorities" [value]="p">{{ p }}</option>
                 </select>
               </div>
@@ -319,20 +358,20 @@
               </div>
               <div class="col-md-4">
                 <input type="text" class="form-control form-control-sm"
-                  formControlName="assigneeId" placeholder="ID Assigné">
+                  formControlName="assigneeId" [placeholder]="'TREATMENT_PLANS.ASSIGNEE_ID' | translate">
               </div>
             </div>
             <div class="mb-2">
               <textarea class="form-control form-control-sm"
                 formControlName="notes" rows="1"
-                placeholder="Notes"></textarea>
+                [placeholder]="'TREATMENT_PLANS.NOTES' | translate"></textarea>
             </div>
             <div class="d-flex gap-2 justify-content-end">
               <button type="button" class="btn btn-sm btn-secondary"
-                (click)="showAddActionModal = false">Annuler</button>
+                (click)="showAddActionModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
               <button type="button" class="btn btn-sm btn-primary"
                 (click)="submitAction()" [disabled]="actionForm.invalid">
-                Ajouter
+                {{ 'COMMON.ADD' | translate }}
               </button>
             </div>
           </form>
@@ -342,7 +381,7 @@
         <div *ngIf="actions.length === 0 && !showAddActionModal"
           class="text-center text-muted py-4">
           <i class="bi bi-inbox fs-3 d-block mb-2"></i>
-          Aucune action pour ce plan
+          {{ 'TREATMENT_PLANS.NO_ACTIONS' | translate }}
         </div>
 
         <div *ngFor="let action of actions" class="action-item mb-2">
@@ -368,24 +407,24 @@
               </div>
             </div>
             <div class="d-flex gap-1 ms-2">
-              <!-- Terminer l'action -->
+              <!-- Complete action -->
               <button class="btn btn-sm btn-outline-success"
                 (click)="completeAction(action.id)"
-                title="Terminer"
+                [title]="'COMMON.COMPLETE' | translate"
                 *ngIf="action.status !== 'COMPLETED' && action.status !== 'CANCELLED'">
                 <i class="bi bi-check-lg"></i>
               </button>
-              <!-- Annuler l'action -->
+              <!-- Cancel action -->
               <button class="btn btn-sm btn-outline-secondary"
                 (click)="cancelAction(action.id)"
-                title="Annuler"
+                [title]="'COMMON.CANCEL' | translate"
                 *ngIf="action.status !== 'COMPLETED' && action.status !== 'CANCELLED'">
                 <i class="bi bi-x-circle"></i>
               </button>
-              <!-- Supprimer l'action -->
+              <!-- Delete action -->
               <button class="btn btn-sm btn-outline-danger"
                 (click)="deleteAction(action.id)"
-                title="Supprimer">
+                [title]="'COMMON.DELETE' | translate">
                 <i class="bi bi-trash"></i>
               </button>
             </div>
@@ -395,9 +434,43 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary"
-          (click)="showActionsModal = false">Fermer</button>
+          (click)="showActionsModal = false">{{ 'COMMON.CLOSE' | translate }}</button>
       </div>
     </div>
   </div>
 </div>
 <div class="modal-backdrop fade show" *ngIf="showActionsModal"></div>
+
+<!-- ── Modal Effectiveness ──────────────────────────────────── -->
+<div class="modal fade" [class.show]="showEffectivenessModal"
+     [style.display]="showEffectivenessModal ? 'block' : 'none'" *ngIf="showEffectivenessModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-sliders me-2"></i>{{ 'TREATMENT_PLANS.EFFECTIVENESS' | translate }} — {{ selectedPlan?.title }}
+        </h5>
+        <button type="button" class="btn-close" (click)="showEffectivenessModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label">{{ 'TREATMENT_PLANS.ACTION_EFFECTIVENESS' | translate }}</label>
+        <select class="form-select"
+          [value]="selectedEffectiveness ?? ''"
+          (change)="selectedEffectiveness = $any($event.target).value ? +$any($event.target).value : null">
+          <option value="">{{ 'COMMON.SELECT' | translate }}</option>
+          <option *ngFor="let e of treatmentEffectivenessOptions" [value]="e.value">{{ e.label }}</option>
+        </select>
+        <small class="text-muted mt-2 d-block">
+          {{ 'TREATMENT_PLANS.EFFECTIVENESS_HINT' | translate }}
+        </small>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="showEffectivenessModal = false">{{ 'COMMON.CANCEL' | translate }}</button>
+        <button type="button" class="btn btn-primary" (click)="submitEffectiveness()">
+          <i class="bi bi-check-lg me-1"></i>{{ 'COMMON.SAVE' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showEffectivenessModal"></div>
