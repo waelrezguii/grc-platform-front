@@ -8,7 +8,7 @@ import { catchError, takeUntil, filter, switchMap, startWith } from 'rxjs/operat
 import { TranslateHelperService } from './core/services/translate-helper.service';  
 import { InheritanceModalService } from './core/services/inheritance-modal.service';
 import { NotificationService } from './core/services/notifications.service';
-declare var bootstrap: any;
+declare let bootstrap: any;
 
 @Component({
   selector: 'app-root',

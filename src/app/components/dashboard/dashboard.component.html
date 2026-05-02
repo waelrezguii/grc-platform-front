@@ -2569,7 +2569,7 @@
                   <td class="dash-table__name">{{ k.name }}</td>
                   <td class="dash-table__date">{{ k.category?.name ?? '—' }}</td>
                   <td style="font-weight:700;color:#ef4444">
-                    {{ k.currentValue != null ? k.currentValue : '—' }} <small *ngIf="k.unit" class="dash-table__date">{{ k.unit }}</small>
+                    {{ k.currentValue !== null ? k.currentValue : '—' }} <small *ngIf="k.unit" class="dash-table__date">{{ k.unit }}</small>
                   </td>
                   <td class="dash-table__date" style="color:#f59e0b">{{ k.warningThreshold }} <small *ngIf="k.unit">{{ k.unit }}</small></td>
                   <td class="dash-table__date" style="color:#ef4444">{{ k.breachThreshold }} <small *ngIf="k.unit">{{ k.unit }}</small></td>
@@ -2614,7 +2614,7 @@
                   <td class="dash-table__name">{{ k.name }}</td>
                   <td class="dash-table__date">{{ k.category?.name ?? '—' }}</td>
                   <td style="font-weight:700;color:#f59e0b">
-                    {{ k.currentValue != null ? k.currentValue : '—' }} <small *ngIf="k.unit" class="dash-table__date">{{ k.unit }}</small>
+                    {{ k.currentValue !== null ? k.currentValue : '—' }} <small *ngIf="k.unit" class="dash-table__date">{{ k.unit }}</small>
                   </td>
                   <td class="dash-table__date" style="color:#f59e0b">{{ k.warningThreshold }} <small *ngIf="k.unit">{{ k.unit }}</small></td>
                   <td class="dash-table__date" style="color:#ef4444">{{ k.breachThreshold }} <small *ngIf="k.unit">{{ k.unit }}</small></td>

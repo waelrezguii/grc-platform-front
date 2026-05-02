@@ -3,11 +3,12 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { LoginRequest, LoginResponse } from '../models/auth.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
 
-  private readonly API_URL   = 'http://localhost:8080';
+  private readonly API_URL   = environment.apiUrl;
   private readonly TOKEN_KEY = 'grc_token';
   private readonly USER_KEY  = 'grc_user';
 

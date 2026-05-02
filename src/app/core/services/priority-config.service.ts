@@ -7,11 +7,12 @@ import {
   ScenarioPriorityConfigRequest,
   PriorityConfigHistory
 } from '../models/priority-config.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class PriorityConfigService {
 
-  private readonly base = 'http://localhost:8080/api/priority-config';
+  private readonly base = `${environment.apiUrl}/api/priority-config`;
 
   constructor(private http: HttpClient) {}
 

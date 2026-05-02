@@ -1,0 +1,35 @@
+name: Dependency Audit
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  audit:
+    name: npm audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Fails the build on any CRITICAL vulnerability in production dependencies.
+      # HIGH vulnerabilities in @angular/core / @angular/common (Angular 18 XSS CVEs)
+      # require an Angular 18→21 major upgrade — tracked separately.
+      # When that upgrade is done, raise this to --audit-level=high.
+      - name: Audit production dependencies (block on CRITICAL)
+        run: npm audit --omit=dev --audit-level=critical
+
+      # Non-blocking report of HIGH+ issues for awareness in the log.
+      - name: Audit report (HIGH+, informational)
+        run: npm audit --omit=dev --audit-level=high || true

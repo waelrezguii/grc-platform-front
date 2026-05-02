@@ -2,11 +2,12 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ArchiveRule, ArchiveRuleRequest, UnarchiveRequest } from '../models/archive-rule.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class ArchiveRulesService {
 
-  private readonly base = 'http://localhost:8080/api/archive-rules';
+  private readonly base = `${environment.apiUrl}/api/archive-rules`;
 
   constructor(private http: HttpClient) {}
 

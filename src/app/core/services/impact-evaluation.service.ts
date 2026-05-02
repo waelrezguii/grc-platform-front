@@ -8,11 +8,12 @@ import {
   ImpactEvaluationUpdateRequest,
   ImpactEvaluationHistory
 } from '../models/impact-evaluation.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class ImpactEvaluationService {
 
-  private readonly base = 'http://localhost:8080/api/impact-evaluations';
+  private readonly base = `${environment.apiUrl}/api/impact-evaluations`;
 
   constructor(private http: HttpClient) {}
 

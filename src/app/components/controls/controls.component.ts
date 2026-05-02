@@ -7,6 +7,7 @@ import { RiskScenarioService } from '../../core/services/risk-scenario.service';
 import { Control, ControlCategory, ControlType } from '../../core/models/control.model';
 import { Asset } from '../../core/models/asset.model';
 import { RiskScenario } from '../../core/models/risk-scenario.model';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-controls',
@@ -164,7 +165,7 @@ export class ControlsComponent implements OnInit {
   }
 
   loadUsers(): void {
-    this.http.get<any>('http://localhost:8080/api/users?size=200').subscribe({
+    this.http.get<any>(`${environment.apiUrl}/api/users?size=200`).subscribe({
       next: (data) => this.users = Array.isArray(data) ? data : (data.content ?? []),
       error: () => {}
     });

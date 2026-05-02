@@ -1,0 +1,125 @@
+.ie-container {
+  padding: 1.5rem;
+}
+
+.ie-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(0, 150, 136, 0.15);
+  border-radius: 14px;
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+}
+
+.ie-score-box {
+  background: rgba(0, 150, 136, 0.08);
+  border: 1px solid rgba(0, 150, 136, 0.2);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  text-align: center;
+
+  .ie-score-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #90a4ae;
+    margin-bottom: 2px;
+  }
+
+  .ie-score-value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #4db6ac;
+  }
+
+  &--override {
+    background: rgba(255, 167, 38, 0.08);
+    border-color: rgba(255, 167, 38, 0.25);
+    .ie-score-value { color: #ffa726; }
+  }
+}
+
+.ie-strikethrough {
+  text-decoration: line-through;
+  opacity: 0.45;
+  font-size: 0.85rem;
+}
+
+.ie-override-section {
+  background: rgba(255, 167, 38, 0.05);
+  border: 1px solid rgba(255, 167, 38, 0.2);
+  border-radius: 10px;
+  padding: 1rem;
+  margin-top: 0.75rem;
+}
+
+.form-control,
+.form-select {
+  background-color: #2a2f38;
+  border: 1px solid rgba(0, 150, 136, 0.3);
+  color: #ffffff;
+
+  &:focus {
+    background-color: #2a2f38;
+    border-color: #009688;
+    color: #ffffff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 150, 136, 0.25);
+  }
+
+  option { background-color: #2a2f38; color: #ffffff; }
+}
+
+.form-check-input:checked {
+  background-color: #009688;
+  border-color: #009688;
+}
+
+.ie-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(3px);
+  z-index: 1040;
+}
+
+.ie-modal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1050;
+  pointer-events: none;
+
+  &__box {
+    background: #1e2530;
+    border: 1px solid rgba(0, 150, 136, 0.22);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    pointer-events: all;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+
+    &--wide { max-width: 700px; }
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.1rem 1.4rem;
+    border-bottom: 1px solid rgba(0, 150, 136, 0.18);
+    h5 { color: #e0f2f1; font-size: 1rem; margin: 0; }
+  }
+
+  &__body { padding: 1.4rem; }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    padding: 1rem 1.4rem;
+    border-top: 1px solid rgba(0, 150, 136, 0.18);
+  }
+}

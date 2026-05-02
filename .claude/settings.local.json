@@ -14,7 +14,19 @@
       "Bash(node -e \"try{JSON.parse\\(require\\('fs'\\).readFileSync\\('src/assets/i18n/en.json','utf8'\\)\\); console.log\\('en.json OK'\\)}catch\\(e\\){console.log\\('en.json ERROR:',e.message\\)}\")",
       "Bash(node -e \"try{JSON.parse\\(require\\('fs'\\).readFileSync\\('src/assets/i18n/fr.json','utf8'\\)\\); console.log\\('fr.json OK'\\)}catch\\(e\\){console.log\\('fr.json ERROR:',e.message\\)}\")",
       "Bash(node -e \"try{JSON.parse\\(require\\('fs'\\).readFileSync\\('src/assets/i18n/ar.json','utf8'\\)\\); console.log\\('ar.json OK'\\)}catch\\(e\\){console.log\\('ar.json ERROR:',e.message\\)}\")",
-      "Bash(node -e ':*)"
+      "Bash(node -e ':*)",
+      "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('node:', d.get\\('engines',{}\\).get\\('node','not specified'\\)\\); print\\('scripts:', list\\(d.get\\('scripts',{}\\).keys\\(\\)\\)\\)\")",
+      "Bash(node -e \"const d=require\\('d:/angular/projetcyber/grccyber/package.json'\\); console.log\\('angular:', d.dependencies['@angular/core']\\); console.log\\('node engine:', d.engines?.node || 'not set'\\); console.log\\('scripts:', Object.keys\\(d.scripts||{}\\).join\\(', '\\)\\)\")",
+      "Bash(npm audit *)",
+      "Bash(node -e \"const d=require\\('./package.json'\\); const deps={...d.dependencies,...d.devDependencies}; ['@angular-eslint/schematics','@angular-eslint/eslint-plugin','eslint'].forEach\\(k=>console.log\\(k+':', deps[k]||'NOT INSTALLED'\\)\\)\")",
+      "Bash(node -e \"const d=require\\('d:/angular/projetcyber/grccyber/package.json'\\); const deps={...d.dependencies,...d.devDependencies}; console.log\\('eslint:', deps['eslint']\\); console.log\\('typescript-eslint:', deps['typescript-eslint']\\)\")",
+      "Bash(grep -E \"^D:\\\\\\\\|eqeqeq\")",
+      "Bash(echo \"Exit: $?\")",
+      "Bash(node -e \"const a=require\\('d:/angular/projetcyber/grccyber/angular.json'\\); const proj=Object.keys\\(a.projects\\)[0]; console.log\\('project:', proj\\); console.log\\('outputPath:', a.projects[proj].architect.build.options.outputPath\\)\")",
+      "Bash(nginx -t -c d:/angular/projetcyber/grccyber/nginx.conf)",
+      "Bash(python3 -c \"import json,sys; p=json.load\\(sys.stdin\\); deps={**p.get\\('dependencies',{}\\), **p.get\\('devDependencies',{}\\)}; [print\\(k,v\\) for k,v in deps.items\\(\\) if any\\(x in k for x in ['angular','ngrx','typescript','rxjs','zone']\\)]\")",
+      "Bash(node -e \"const p=require\\('./d:/angular/projetcyber/grccyber/package.json'\\); const d={...p.dependencies,...p.devDependencies}; Object.entries\\(d\\).filter\\(\\([k]\\)=>/@angular|@ngrx|typescript|rxjs|zone/.test\\(k\\)\\).forEach\\(\\([k,v]\\)=>console.log\\(k,v\\)\\)\")",
+      "Bash(git add *)"
     ]
   }
 }

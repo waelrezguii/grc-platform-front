@@ -159,7 +159,7 @@
               </span>
             </td>
             <td>
-              <ng-container *ngIf="entry.targetRiskScore != null; else noTarget">
+              <ng-container *ngIf="entry.targetRiskScore !== null; else noTarget">
                 <span class="risk-badge" [ngClass]="getTargetRiskScoreClass(entry.targetRiskScore)">
                   {{ entry.targetRiskScore }} — {{ getTargetRiskScoreLabel(entry.targetRiskScore) }}
                 </span>

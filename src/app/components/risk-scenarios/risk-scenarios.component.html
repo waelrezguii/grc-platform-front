@@ -66,7 +66,7 @@
               </span>
             </td>
             <td>
-              <ng-container *ngIf="scenario.priorityScore != null; else noPriority">
+              <ng-container *ngIf="scenario.priorityScore !== null; else noPriority">
                 <span class="risk-badge" [ngClass]="getPriorityLevelClass(scenario.priorityLevel ?? '')">
                   {{ scenario.priorityLevel }}
                 </span>
@@ -542,21 +542,21 @@
             <span class="status-badge" [ngClass]="getStatusClass(snapshotData.status)">{{ snapshotData.status }}</span>
           </div>
         </div>
-        <div class="row mb-2" *ngIf="snapshotData.likelihood != null">
+        <div class="row mb-2" *ngIf="snapshotData.likelihood !== null">
           <div class="col-md-3 text-muted small">{{ 'RISK_SCENARIOS.LIKELIHOOD' | translate }}</div>
           <div class="col-md-9">{{ snapshotData.likelihood }} / 5</div>
         </div>
-        <div class="row mb-2" *ngIf="snapshotData.impact != null">
+        <div class="row mb-2" *ngIf="snapshotData.impact !== null">
           <div class="col-md-3 text-muted small">{{ 'RISK_SCENARIOS.IMPACT' | translate }}</div>
           <div class="col-md-9">{{ snapshotData.impact }} / 5</div>
         </div>
-        <div class="row mb-2" *ngIf="snapshotData.rawRiskScore != null">
+        <div class="row mb-2" *ngIf="snapshotData.rawRiskScore !== null">
           <div class="col-md-3 text-muted small">{{ 'RISK_SCENARIOS.RAW_SCORE' | translate }}</div>
           <div class="col-md-9">
             <span class="risk-badge" [ngClass]="getRiskScoreClass(snapshotData.rawRiskScore)">{{ snapshotData.rawRiskScore }}</span>
           </div>
         </div>
-        <div class="row mb-2" *ngIf="snapshotData.priorityScore != null">
+        <div class="row mb-2" *ngIf="snapshotData.priorityScore !== null">
           <div class="col-md-3 text-muted small">{{ 'RISK_SCENARIOS.PRIORITY_SCORE' | translate }}</div>
           <div class="col-md-9">
             <span class="risk-badge" [ngClass]="getPriorityLevelClass(snapshotData.priorityLevel ?? '')">{{ snapshotData.priorityLevel }}</span>
@@ -567,7 +567,7 @@
           <div class="col-md-3 text-muted small">{{ 'RISK_SCENARIOS.IMPACT_JUSTIFICATION' | translate }}</div>
           <div class="col-md-9">{{ snapshotData.impactJustification }}</div>
         </div>
-        <div class="row mb-2" *ngIf="snapshotData.regulatoryExposure != null">
+        <div class="row mb-2" *ngIf="snapshotData.regulatoryExposure !== null">
           <div class="col-md-3 text-muted small">{{ 'RISK_SCENARIOS.REGULATORY_EXPOSURE_SHORT' | translate }}</div>
           <div class="col-md-9">{{ snapshotData.regulatoryExposure }}</div>
         </div>

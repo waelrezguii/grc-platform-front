@@ -7,11 +7,12 @@ import {
   ComplianceEvaluationPage, ComplianceEvaluationItem,
   ComplianceActionPlan, ComplianceActionPlanPage
 } from '../models/compliance.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class ComplianceService {
 
-  private readonly API_URL = 'http://localhost:8080';
+  private readonly API_URL = environment.apiUrl;
 
   constructor(private http: HttpClient) {}
 

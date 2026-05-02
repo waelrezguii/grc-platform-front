@@ -5,6 +5,7 @@ import { AuthService } from '../../core/services/auth.service';
 import {
   GovernancePolicy, GovernanceDocument, GovernanceResponsibility
 } from '../../core/models/governance.model';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-governance',
@@ -13,6 +14,7 @@ import {
 })
 export class GovernanceComponent implements OnInit {
 
+  readonly apiUrl = environment.apiUrl;
   activeTab = 'policies';
 
   // Policies

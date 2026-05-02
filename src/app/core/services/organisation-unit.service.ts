@@ -3,12 +3,13 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { OrganisationUnit, UnitType } from '../models/organisation-unit.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class OrganisationUnitService {
-  private apiUrl = 'http://localhost:8081/api/organisation-units';
+  private apiUrl = `${environment.orgApiUrl}/api/organisation-units`;
 
   constructor(private http: HttpClient) { }
 

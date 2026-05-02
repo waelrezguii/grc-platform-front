@@ -6,11 +6,12 @@ import {
   VulnerabilityScannerRequest,
   ScannerSyncLog
 } from '../models/scanner.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class ScannerService {
 
-  private readonly base = 'http://localhost:8080/api/scanners';
+  private readonly base = `${environment.apiUrl}/api/scanners`;
 
   constructor(private http: HttpClient) {}
 

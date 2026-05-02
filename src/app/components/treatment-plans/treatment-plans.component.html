@@ -313,13 +313,13 @@
 
         <!-- Plan risk scores (read-only) -->
         <div class="d-flex gap-3 mb-3 flex-wrap align-items-center" *ngIf="selectedPlan">
-          <div *ngIf="selectedPlan.treatmentEffectiveness != null">
+          <div *ngIf="selectedPlan.treatmentEffectiveness !== null">
             <small class="text-muted d-block">{{ 'TREATMENT_PLANS.ACTION_EFFECTIVENESS' | translate }}</small>
             <span class="status-badge badge-default">
               {{ getTreatmentEffectivenessLabel(selectedPlan.treatmentEffectiveness) }}
             </span>
           </div>
-          <div *ngIf="selectedPlan.targetRiskScore != null">
+          <div *ngIf="selectedPlan.targetRiskScore !== null">
             <small class="text-muted d-block">{{ 'TREATMENT_PLANS.TARGET_RISK' | translate }}</small>
             <span class="risk-badge" [ngClass]="getTargetRiskScoreClass(selectedPlan.targetRiskScore)">
               {{ selectedPlan.targetRiskScore }} — {{ getTargetRiskScoreLabel(selectedPlan.targetRiskScore) }}

@@ -24,8 +24,24 @@
   `app.module.ts` as `HTTP_INTERCEPTORS`
   - Auth Guard: function-based `CanActivateFn` at
   `core/guards/auth.guard.ts`
+  - Role Guard: factory `CanActivateFn` at `core/guards/role.guard.ts`
+    - Usage: `canActivate: [authGuard, roleGuard('MANAGER', 'SUPER_ADMIN')]`
+    - Not logged in → `/login`; logged in, wrong role → `/forbidden`
   - Token auto-expires ~2h, interceptor redirects to `/login` on
   401/403
+
+  ### Roles
+  `SUPER_ADMIN` · `ADMIN` · `MANAGER` · `RSSI` · `AUDITEUR` · `USER`
+
+  ### Route Access by Role
+  | Role | Routes accessible |
+  |---|---|
+  | Any logged-in | dashboard, assets, threats, governance, notifications, change-password |
+  | MANAGER, SUPER_ADMIN | risk-scenarios, risk-register, assessments, treatment-plans, kri, reports, impact-evaluations, priority-config |
+  | RSSI, SUPER_ADMIN | vulnerabilities, controls, compliance, threat-watch |
+  | AUDITEUR, SUPER_ADMIN | audit |
+  | ADMIN, SUPER_ADMIN | user-management |
+  | SUPER_ADMIN only | scanners, archive-rules |
 
   ---
 
@@ -65,16 +81,14 @@
   read/all + delete + navbar bell + 60s polling |
   | `/reports` | ReportsModule | ✅ Generate/regenerate/delete +
   client-side PDF via jsPDF |
-  | `/scanners` | ScannersModule | ❌ **TODO** Scanner config CRUD +
-  manual sync + sync logs |
-  | `/threat-watch` | ThreatWatchModule | ❌ **TODO** Watch sources
-  CRUD + entries inbox + process/dismiss |
-  | `/priority-config` | PriorityConfigModule | ❌ **TODO** Priority
-  config CRUD + activate + history |
-  | `/archive-rules` | ArchiveRulesModule | ❌ **TODO** Archive rules
-  CRUD + manual run |
-  | `/impact-evaluations` | ImpactEvaluationsModule | ❌ **TODO**
-  Impact eval CRUD + override + history |
+  | `/scanners` | ScannersModule | ✅ Scanner cards + Sync Now + sync logs — SUPER_ADMIN only |
+  | `/threat-watch` | ThreatWatchModule | ✅ Sources CRUD + inbox + processed tab — RSSI/SUPER_ADMIN |
+  | `/priority-config` | PriorityConfigModule | ✅ Config CRUD + activate + history — MANAGER/SUPER_ADMIN |
+  | `/archive-rules` | ArchiveRulesModule | ❌ **TODO** Archive rules CRUD + manual run — SUPER_ADMIN only |
+  | `/impact-evaluations` | ImpactEvaluationsModule | ❌ **TODO** Impact eval CRUD + override + history — MANAGER/SUPER_ADMIN |
+  | `/user-management` | UserManagementModule | ✅ User CRUD + toggle status/MFA + role/grade — ADMIN/SUPER_ADMIN |
+  | `/change-password` | ChangePasswordModule | ✅ Change password form — no auth guard |
+  | `/forbidden` | ForbiddenModule | ✅ Access denied error page |
 
   ---
 
@@ -217,6 +231,30 @@
   - "Activate" button → confirm dialog → calls activate
   - History tab per config
 
+  ### NEW — User Management (`/user-management`)
+  Full user lifecycle management.
+
+  **Service:** `core/services/user.service.ts`
+  **Model:** `core/models/user.model.ts` — `UserResponse`, `RegisterRequest`, `UpdateUserRequest`, `Role`, `Permission`, `UserSummary`
+  **Endpoints:**
+  GET    /api/users
+  POST   /api/users/        { firstname, lastname, email, role, phoneNumber?, organisationId?, gradeId? }
+  PATCH  /api/users/        { email (required), firstname?, lastname?, password?, phoneNumber?, role?, gradeId? }
+  DELETE /api/users/{id}
+  PATCH  /api/users/{id}/status?active=true|false
+  PATCH  /api/users/{id}/mfa?enabled=true|false
+  POST   /api/users/{email}/remove-role
+  POST   /api/users/{email}/remove-permissions    body: string[]
+  POST   /api/users/{email}/change-grade/{gradeId}
+  GET    /api/roles
+  GET    /api/permissions
+  POST   /api/auth/change-password    { email, newPassword }
+  **Constraints:**
+  - Email domain enforced to `@stb.com`
+  - Available roles: SUPER_ADMIN, ADMIN, MANAGER, RSSI, AUDITEUR, USER
+
+  ---
+
   ### NEW — Archive Rules (`/archive-rules`)
   Automatic archiving configuration.
 
@@ -282,40 +320,40 @@
   ## Project Structure
 
   grccyber/src/app/
-  ├── app.module.ts              # Main NgModule — all feature modules
-  lazy-loaded
-  ├── app-routing.module.ts      # Lazy routes with canActivate:
-  [authGuard]
-  ├── app.component.ts           # Has notifUnreadCount + 60s polling
-  for bell badge
-  ├── app.component.html         # Navbar with bell icon + unread badge
+  ├── app.module.ts              # Main NgModule — all feature modules lazy-loaded
+  ├── app-routing.module.ts      # Lazy routes with canActivate: [authGuard] + roleGuard
+  ├── app.component.ts           # Has notifUnreadCount + 60s polling for bell badge
+  ├── app.component.html         # Navbar with bell icon + unread badge + language switcher
   ├── components/
   │   ├── auth/                  ✅
   │   ├── dashboard/             ✅ KPIs + Risk Matrix
   │   ├── assets/                ✅ (needs lifecycle + incidents)
-  │   ├── vulnerabilities/       ✅ (needs archive toggle + scanner
-  badge)
+  │   ├── vulnerabilities/       ✅ (needs archive toggle + scanner badge)
   │   ├── threats/               ✅ (needs review + objectives + links)
-  │   ├── risk-scenarios/        ✅ (needs incidents + review +
-  priority)
+  │   ├── risk-scenarios/        ✅ (needs incidents + review + priority)
   │   ├── risk-register/         ✅
   │   ├── assessments/           ✅
   │   ├── treatment-plans/       ✅
-  │   ├── controls/              ✅ (needs validate + export +
-  owner/scope/scenarioIds)
+  │   ├── controls/              ✅ (needs validate + export + owner/scope/scenarioIds)
   │   ├── kri/                   ✅
   │   ├── governance/            ✅
   │   ├── compliance/            ✅
   │   ├── audit/                 ✅ (Audit Logs tab disabled)
   │   ├── notifications/         ✅
   │   ├── reports/               ✅
-  │   ├── scanners/              ❌ TODO
-  │   ├── threat-watch/          ❌ TODO
-  │   ├── priority-config/       ❌ TODO
-  │   ├── archive-rules/         ❌ TODO
-  │   └── impact-evaluations/    ❌ TODO
+  │   ├── scanners/              ✅ Scanner cards + Sync Now + sync logs
+  │   ├── threat-watch/          ✅ Sources CRUD + inbox + processed tab
+  │   ├── priority-config/       ✅ Config CRUD + activate + history
+  │   ├── archive-rules/         ❌ TODO (stub — empty component)
+  │   ├── impact-evaluations/    ❌ TODO (stub — empty component)
+  │   ├── user-management/       ✅ User CRUD + toggle status/MFA
+  │   ├── change-password/       ✅ Change password form
+  │   ├── forbidden/             ✅ Access denied error page
+  │   └── language-switcher/     ✅ i18n switcher component (used in navbar)
   ├── core/
-  │   ├── guards/auth.guard.ts
+  │   ├── guards/
+  │   │   ├── auth.guard.ts       # function-based CanActivateFn
+  │   │   └── role.guard.ts       # factory: roleGuard(...roles) → CanActivateFn
   │   ├── interceptors/jwt.interceptor.ts
   │   ├── models/
   │   │   ├── auth.model.ts
@@ -343,32 +381,29 @@
   │   │   ├── audit.model.ts
   │   │   ├── notification.model.ts
   │   │   ├── report.model.ts
-  │   │   ├── scanner.model.ts            ← TODO: VulnerabilityScanner,
-   ScannerSyncLog interfaces
-  │   │   ├── threat-watch.model.ts       ← TODO: ThreatWatchSource,
-  ThreatWatchEntry interfaces
-  │   │   ├── priority-config.model.ts    ← TODO:
-  ScenarioPriorityConfig, PriorityConfigHistory interfaces
-  │   │   ├── archive-rule.model.ts       ← TODO: ArchiveRule interface
-  │   │   └── impact-evaluation.model.ts  ← TODO: ImpactEvaluation,
-  ImpactEvaluationHistory interfaces
+  │   │   ├── scanner.model.ts            ✅ VulnerabilityScanner, ScannerSyncLog
+  │   │   ├── threat-watch.model.ts       ✅ ThreatWatchSource, ThreatWatchEntry
+  │   │   ├── priority-config.model.ts    ✅ ScenarioPriorityConfig, ScenarioPriorityConfigRequest, ScenarioPriorityConfigPage, PriorityConfigHistory
+  │   │   ├── archive-rule.model.ts       ✅ ArchiveRule, ArchivableEntityType
+  │   │   ├── impact-evaluation.model.ts  ✅ ImpactEvaluation, ImpactEvaluationHistory
+  │   │   ├── user.model.ts               ✅ UserResponse, User, RegisterRequest, UpdateUserRequest, Role, Permission, UserSummary
+  │   │   ├── organisation-unit.model.ts  ✅ OrganisationUnit, OrganisationUnitTree, UnitType
+  │   │   └── shared-interfaces.ts        # AnnexControl, SoAEntry, SoAStatus — avoids circular imports
   │   └── services/
   │       ├── auth.service.ts
   │       ├── dashboard.service.ts
   │       ├── asset.service.ts            ← add: lifecycle(),
   getExpiring(), getOverdue(), getIncidents(), createIncident(),
   updateIncident(), deleteIncident()
-  │       ├── vulnerability.service.ts    ← add: archived param to
-  getAll()
+  │       ├── vulnerability.service.ts    ← add: archived param to getAll()
   │       ├── threat.service.ts           ← add: review()
   │       ├── risk-scenario.service.ts    ← add: review(),
   getIncidents(), createIncident(), updateIncident(), deleteIncident(),
-   getHistoryVersion()
+  getHistoryVersion()
   │       ├── risk-register.service.ts
   │       ├── assessment.service.ts
   │       ├── treatment-plan.service.ts
-  │       ├── control.service.ts          ← add: validate(),
-  exportCsv()
+  │       ├── control.service.ts          ← add: validate(), exportCsv()
   │       ├── kri.service.ts
   │       ├── governance.service.ts
   │       ├── compliance.service.ts
@@ -376,16 +411,21 @@
   │       ├── notification.service.ts
   │       ├── report.service.ts
   │       ├── report-pdf.service.ts
-  │       ├── scanner.service.ts          ← TODO
-  │       ├── threat-watch.service.ts     ← TODO
-  │       ├── priority-config.service.ts  ← TODO
-  │       ├── archive-rules.service.ts    ← TODO
-  │       └── impact-evaluation.service.ts ← TODO
+  │       ├── scanner.service.ts          ✅
+  │       ├── threat-watch.service.ts     ✅
+  │       ├── priority-config.service.ts  ✅
+  │       ├── archive-rules.service.ts    ✅ (service exists; component is stub)
+  │       ├── impact-evaluation.service.ts ✅ (service exists; component is stub)
+  │       ├── user.service.ts             ✅ User CRUD + toggle + roles/permissions
+  │       └── organisation-unit.service.ts ✅ Org hierarchy (uses port 8081 fallback)
   └── store/                     # NgRx — installed, not yet used
 
   ---
 
-  ## Model Interfaces — What to Add
+  ## Model Interfaces — What to Add / Already Added
+
+  > Models marked ✅ are already complete in the codebase. Only the
+  > ones marked ← still need changes applied.
 
   ### asset.model.ts — add
   ```typescript
@@ -477,87 +517,15 @@
   validatedBy?: string;
   validatedAt?: string;
 
-  scanner.model.ts — new
+  scanner.model.ts — ✅ DONE (VulnerabilityScanner, ScannerSyncLog)
 
-  export type ScannerType = 'NESSUS' | 'QUALYS' | 'OPENVAS';
-  export type SyncStatus = 'RUNNING' | 'SUCCESS' | 'PARTIAL' |
-  'FAILED';
+  threat-watch.model.ts — ✅ DONE (ThreatWatchSource, ThreatWatchEntry)
 
-  export interface VulnerabilityScanner {
-    id: string;
-    name: string;
-    type: ScannerType;
-    baseUrl: string;
-    enabled: boolean;
-    lastSyncAt?: string;
-    createdAt: string;
-  }
+  priority-config.model.ts — ✅ DONE (ScenarioPriorityConfig,
+  ScenarioPriorityConfigRequest, ScenarioPriorityConfigPage,
+  PriorityConfigHistory; note: model also has `updatedAt` field)
 
-  export interface ScannerSyncLog {
-    id: string;
-    scannerId: string;
-    status: SyncStatus;
-    startedAt: string;
-    completedAt?: string;
-    totalFound?: number;
-    imported?: number;
-    updated?: number;
-    skipped?: number;
-    errorMessage?: string;
-  }
-
-  threat-watch.model.ts — new
-
-  export type WatchSourceType = 'RSS' | 'CERT_FR' | 'CERT_ENISA' |
-  'MITRE' | 'SECTOR';
-
-  export interface ThreatWatchSource {
-    id: string;
-    name: string;
-    url: string;
-    type: WatchSourceType;
-    description?: string;
-    enabled: boolean;
-    lastFetchAt?: string;
-    lastFetchCount?: number;
-  }
-
-  export interface ThreatWatchEntry {
-    id: string;
-    source: { id: string; name: string };
-    title: string;
-    summary?: string;
-    entryUrl: string;
-    publishedAt?: string;
-    processed: boolean;
-    processedAt?: string;
-    linkedThreat?: { id: string; name: string };
-  }
-
-  priority-config.model.ts — new
-
-  export interface ScenarioPriorityConfig {
-    id: string;
-    name: string;
-    description?: string;
-    likelihoodWeight: number;
-    impactWeight: number;
-    regulatoryExposureWeight: number;
-    cvssWeight: number;
-    alertThreshold: number;
-    active: boolean;
-    createdAt: string;
-  }
-
-  export interface PriorityConfigHistory {
-    id: string;
-    changedBy: string;
-    changedAt: string;
-    changeSummary: string;
-    snapshot: any;
-  }
-
-  archive-rule.model.ts — new
+  archive-rule.model.ts — ✅ DONE
 
   export type ArchivableEntityType =
     'VULNERABILITY' | 'RISK_SCENARIO' | 'TREATMENT_PLAN' |
@@ -574,42 +542,24 @@
     lastRunArchived?: number;
   }
 
-  impact-evaluation.model.ts — new
+  impact-evaluation.model.ts — ✅ DONE (ImpactEvaluation, ImpactEvaluationHistory)
 
-  export interface ImpactEvaluation {
-    id: string;
-    vulnerability: { id: string; title: string; criticality: string };
-    scenario: { id: string; name: string };
-    exploitationContext: number;      // 1-4
-    cvssScoreUsed?: number;
-    assetCriticalityUsed?: number;
-    computedScore?: number;
-    overrideScore?: number;
-    overrideJustification?: string;
-    overriddenBy?: string;
-    overriddenAt?: string;
-    effectiveScore?: number;          // = overrideScore ??
-  computedScore
-    createdAt: string;
-  }
+  user.model.ts — ✅ DONE
+  UserResponse · User · RegisterRequest · UpdateUserRequest · Role · Permission · UserSummary
 
-  export interface ImpactEvaluationHistory {
-    id: string;
-    changedBy: string;
-    changedAt: string;
-    changeSummary: string;
-    snapshot: any;
-  }
+  organisation-unit.model.ts — ✅ DONE
+  OrganisationUnit · OrganisationUnitTree
+  UnitType: CONSEIL | DG | DIRECTION_CENTRALE | DIRECTION | POLE | BRANCHE | ENTITE | ORGANE
 
   ---
   API
 
-  - Base URL: http://localhost:8080
+  - Base URL: `environment.apiUrl` (dev: http://localhost:8080 · prod: set in src/environments/environment.prod.ts)
+  - Org-unit service uses `environment.orgApiUrl` (dev: http://localhost:8081)
   - All responses are camelCase — use camelCase in models
   - Asset POST body also uses camelCase (categoryId, typeId) — the old
   snake_case note is incorrect
-  - Uploaded files served at:
-  http://localhost:8080/uploads/governance/...
+  - Uploaded files served at: `${environment.apiUrl}/uploads/governance/...`
   - occurredAt / resolvedAt fields (incidents) must be sent as full ISO
    datetime: "2026-04-01T00:00:00"
 
@@ -662,6 +612,8 @@
   TREATMENT_STATUS | CONTROL_EFFECTIVENESS | VULNERABILITY_SUMMARY |
   EXECUTIVE_SUMMARY
   ReportStatus:         GENERATING | READY | FAILED
+  UnitType:             CONSEIL | DG | DIRECTION_CENTRALE | DIRECTION | POLE | BRANCHE | ENTITE | ORGANE
+  UserRole:             SUPER_ADMIN | ADMIN | MANAGER | RSSI | AUDITEUR | USER
 
   ---
   Design System
@@ -716,7 +668,8 @@
   2. NEVER use ChangeDetectorRef — zone.js handles detection
   3. NEVER call methods in *ngFor/*ngIf that return new objects/arrays
   — pre-compute into properties
-  4. ALWAYS add canActivate: [authGuard] to protected routes
+  4. ALWAYS add canActivate: [authGuard] to protected routes; add
+  roleGuard(...roles) for role-restricted routes
   5. ALWAYS import ReactiveFormsModule in feature modules with forms
   6. ALWAYS import FormsModule in feature modules with [(ngModel)]
   7. Backend returns camelCase — use camelCase in models
@@ -751,7 +704,7 @@
 
   @Injectable({ providedIn: 'root' })
   export class XxxService {
-    private base = `http://localhost:8080/api/xxx`;
+    private base = `${environment.apiUrl}/api/xxx`;
     constructor(private http: HttpClient) {}
     getAll(page = 0, size = 20): Observable<XxxPage> {
       return this.http.get<XxxPage>(this.base, {
@@ -765,6 +718,8 @@
     delete(id: string): Observable<any> { return
   this.http.delete(`${this.base}/${id}`); }
   }
+  // Always import environment at the top:
+  // import { environment } from '../../../environments/environment';
 
   3. Module (src/app/components/xxx/xxx.module.ts)
 
@@ -781,11 +736,17 @@
 
   4. Route (app-routing.module.ts)
 
+  // Any logged-in user:
   {
     path: 'xxx',
     canActivate: [authGuard],
-    loadChildren: () => import('./components/xxx/xxx.module').then(m =>
-   m.XxxModule)
+    loadChildren: () => import('./components/xxx/xxx.module').then(m => m.XxxModule)
+  }
+  // Role-restricted (import roleGuard from core/guards/role.guard.ts):
+  {
+    path: 'xxx',
+    canActivate: [authGuard, roleGuard('MANAGER', 'SUPER_ADMIN')],
+    loadChildren: () => import('./components/xxx/xxx.module').then(m => m.XxxModule)
   }
 
   5. Navbar link (app.component.html)
@@ -837,4 +798,89 @@
   │                             │ theme                             │
   ├─────────────────────────────┼───────────────────────────────────┤
   │ docs/routes-and-services.md │ Every route, endpoint, service    │
-  │                             │ file, and model file 
+  │                             │ file, and model file              │
+  └─────────────────────────────┴───────────────────────────────────┘
+
+  ---
+
+  ## DevSecOps
+
+  ### 1 — Environment Files ✅
+  All backend URLs are in `src/environments/`:
+
+  | File | Used when |
+  |---|---|
+  | `src/environments/environment.ts` | `ng serve` (dev) |
+  | `src/environments/environment.prod.ts` | `ng build --configuration production` |
+
+  Fields:
+  ```
+  apiUrl:    'http://localhost:8080'   ← update prod file with real URL
+  orgApiUrl: 'http://localhost:8081'   ← org-unit service only
+  ```
+
+  `angular.json` production config has `fileReplacements` to swap the file at build time.
+  **Never hardcode `http://localhost:8080` in services or components** — always use `environment.apiUrl`.
+
+  ### 2 — Dependency Audit ✅
+  `.github/workflows/audit.yml` — runs on every push/PR to main & master.
+
+  - Blocking: `npm audit --omit=dev --audit-level=critical`
+  - Informational: `npm audit --omit=dev --audit-level=high || true`
+
+  Known HIGH CVEs in `@angular/core` / `@angular/common` (Angular 18 XSS) require
+  Angular 18 → 21 upgrade (breaking). When that upgrade happens, raise the blocking
+  step to `--audit-level=high`.
+
+  ### 3 — CI/CD Pipeline ✅
+  `.github/workflows/ci.yml` — four jobs on every push/PR to main & master:
+
+  | Job | What it does | Blocks on |
+  |---|---|---|
+  | `build` | `ng build --configuration production` | compile error |
+  | `docker` | `docker build -t grccyber:ci .` | Dockerfile / nginx breakage |
+  | `lint` | `ng lint` | any new lint **error** |
+  | `audit` | see above | CRITICAL CVE |
+
+  ESLint config: `eslint.config.js` (angular-eslint v18).
+  - Errors: Angular selector rules, `eqeqeq` in templates, standard JS errors.
+  - Warnings (tech-debt, fix incrementally): `no-explicit-any` (317), accessibility
+    rules (386 label, 30 focus, 30 keyboard), `elements-content` (89), `no-empty-function` (41).
+
+  ### 4 — Docker + nginx ✅
+
+  | File | Purpose |
+  |---|---|
+  | `Dockerfile` | Two-stage: `node:20-alpine` builds, `nginxinc/nginx-unprivileged:alpine` serves |
+  | `nginx.conf` | SPA routing, gzip, `server_tokens off`, security headers |
+  | `.dockerignore` | Excludes `node_modules`, `dist`, `.git`, `.angular` |
+
+  The container runs as **UID 101 (non-root)** on **port 8080**.
+
+  Security headers on every response:
+  ```
+  X-Frame-Options:        DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy:        no-referrer
+  Permissions-Policy:     camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self';
+                            style-src 'self' 'unsafe-inline';
+                            img-src 'self' data: blob:;
+                            connect-src 'self' https:;
+                            frame-ancestors 'none'; object-src 'none'
+  ```
+
+  **TODO when production URL is known:** replace `connect-src 'self' https:` in
+  `nginx.conf` with `connect-src 'self' https://api.your-domain.com`.
+
+  ### 5 — localStorage JWT Risk (documented) ✅
+  JWT is stored in `localStorage` (`grc_token`, `grc_user`). This is readable by any
+  JavaScript on the page — an XSS attack can steal the token.
+
+  **Current risk level:** Medium. The Angular 18 XSS CVEs in prod deps (see §2) make
+  this more relevant until the Angular upgrade is done.
+
+  **Safer alternative (requires backend change):** switch to `httpOnly` cookies set
+  by the backend. The interceptor in `core/interceptors/jwt.interceptor.ts` would
+  then be removed; the browser sends the cookie automatically on every request.
+  This is the recommended path when the backend is next revisited.

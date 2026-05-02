@@ -1,1 +1,208 @@
-<div class="p-4"><p class="text-muted">Archive Rules — coming soon.</p></div>
+<div class="ar-container">
+
+  <!-- Header -->
+  <div class="page-header d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="mb-0">Règles d'archivage</h2>
+      <p class="text-muted mb-0">{{ rules.length }} règle(s) configurée(s)</p>
+    </div>
+    <button class="btn btn-primary" (click)="openCreate()">
+      <i class="bi bi-plus-circle me-2"></i>Nouvelle règle
+    </button>
+  </div>
+
+  <!-- Alerts -->
+  <div *ngIf="successMessage" class="alert alert-success">
+    <i class="bi bi-check-circle me-2"></i>{{ successMessage }}
+  </div>
+  <div *ngIf="error" class="alert alert-danger alert-dismissible">
+    <i class="bi bi-exclamation-triangle me-2"></i>{{ error }}
+    <button type="button" class="btn-close" (click)="error = ''"></button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="d-flex justify-content-center my-5">
+    <div class="spinner-border text-primary" role="status"></div>
+  </div>
+
+  <!-- Table -->
+  <div *ngIf="!loading" class="ar-card">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>Type d'entité</th>
+            <th>Statut déclencheur</th>
+            <th>Délai (jours)</th>
+            <th>Activée</th>
+            <th>Dernière exécution</th>
+            <th>Archivés</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let rule of rules">
+            <td>
+              <span class="risk-badge" [ngClass]="getEntityTypeClass(rule.entityType)">
+                {{ rule.entityType | titlecase }}
+              </span>
+            </td>
+            <td>
+              <code>{{ rule.triggerStatus }}</code>
+            </td>
+            <td>
+              <span class="fw-medium">{{ rule.delayDays }}</span>
+              <small class="text-muted ms-1">j</small>
+            </td>
+            <td>
+              <span class="status-badge" [ngClass]="rule.enabled ? 'badge-resolved' : 'badge-default'">
+                {{ rule.enabled ? 'Activée' : 'Désactivée' }}
+              </span>
+            </td>
+            <td>
+              <small *ngIf="rule.lastRunAt">{{ rule.lastRunAt | date:'dd/MM/yyyy HH:mm' }}</small>
+              <span *ngIf="!rule.lastRunAt" class="text-muted small">Jamais</span>
+            </td>
+            <td>
+              <span *ngIf="rule.lastRunAt" class="fw-medium">
+                {{ rule.lastRunArchived ?? 0 }}
+              </span>
+              <span *ngIf="!rule.lastRunAt" class="text-muted small">—</span>
+            </td>
+            <td>
+              <div class="d-flex gap-1">
+                <button class="btn btn-sm btn-outline-success"
+                  (click)="runRule(rule)"
+                  [disabled]="!rule.enabled"
+                  title="Exécuter maintenant">
+                  <i class="bi bi-play-fill"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-warning"
+                  (click)="openEdit(rule)"
+                  title="Modifier">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger"
+                  (click)="deleteRule(rule)"
+                  title="Supprimer">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="rules.length === 0">
+            <td colspan="7" class="text-center text-muted py-4">
+              <i class="bi bi-archive me-2"></i>Aucune règle d'archivage configurée.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Create Modal ───────────────────────────────────────────────── -->
+<div class="ar-backdrop" *ngIf="showCreateModal" (click)="showCreateModal = false"></div>
+<div class="ar-modal" *ngIf="showCreateModal">
+  <div class="ar-modal__box" (click)="$event.stopPropagation()">
+    <div class="ar-modal__header">
+      <h5><i class="bi bi-plus-circle me-2"></i>Nouvelle règle d'archivage</h5>
+      <button class="btn-close btn-close-white" (click)="showCreateModal = false"></button>
+    </div>
+    <form [formGroup]="createForm" (ngSubmit)="submitCreate()">
+      <div class="ar-modal__body">
+
+        <div class="mb-3">
+          <label class="form-label">Type d'entité <span class="text-danger">*</span></label>
+          <select class="form-select" formControlName="entityType">
+            <option value="">— Sélectionner —</option>
+            <option *ngFor="let et of entityTypes" [value]="et">{{ et }}</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Statut déclencheur <span class="text-danger">*</span></label>
+          <select class="form-select" formControlName="triggerStatus"
+            [attr.disabled]="createTriggerStatuses.length === 0 ? true : null">
+            <option value="">— Choisir le type d'entité d'abord —</option>
+            <option *ngFor="let s of createTriggerStatuses" [value]="s">{{ s }}</option>
+          </select>
+          <div class="form-text">L'archivage se déclenche quand le statut de l'entité est ce statut depuis N jours.</div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Délai (jours) <span class="text-danger">*</span></label>
+          <input type="number" class="form-control" formControlName="delayDays" min="1" placeholder="30">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Description</label>
+          <textarea class="form-control" formControlName="description" rows="2"
+            placeholder="Description optionnelle…"></textarea>
+        </div>
+
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" formControlName="enabled" id="createEnabled">
+          <label class="form-check-label" for="createEnabled">Règle activée</label>
+        </div>
+
+      </div>
+      <div class="ar-modal__footer">
+        <button type="button" class="btn btn-secondary" (click)="showCreateModal = false">Annuler</button>
+        <button type="submit" class="btn btn-primary" [disabled]="createForm.invalid || loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+          Créer
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── Edit Modal ─────────────────────────────────────────────────── -->
+<div class="ar-backdrop" *ngIf="showEditModal" (click)="showEditModal = false"></div>
+<div class="ar-modal" *ngIf="showEditModal">
+  <div class="ar-modal__box" (click)="$event.stopPropagation()">
+    <div class="ar-modal__header">
+      <h5>
+        <i class="bi bi-pencil me-2"></i>Modifier la règle
+        <small class="text-muted ms-2">{{ selectedRule?.entityType }}</small>
+      </h5>
+      <button class="btn-close btn-close-white" (click)="showEditModal = false"></button>
+    </div>
+    <form [formGroup]="editForm" (ngSubmit)="submitEdit()">
+      <div class="ar-modal__body">
+
+        <div class="mb-3">
+          <label class="form-label">Statut déclencheur <span class="text-danger">*</span></label>
+          <select class="form-select" formControlName="triggerStatus">
+            <option *ngFor="let s of editTriggerStatuses" [value]="s">{{ s }}</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Délai (jours) <span class="text-danger">*</span></label>
+          <input type="number" class="form-control" formControlName="delayDays" min="1">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Description</label>
+          <textarea class="form-control" formControlName="description" rows="2"></textarea>
+        </div>
+
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" formControlName="enabled" id="editEnabled">
+          <label class="form-check-label" for="editEnabled">Règle activée</label>
+        </div>
+
+      </div>
+      <div class="ar-modal__footer">
+        <button type="button" class="btn btn-secondary" (click)="showEditModal = false">Annuler</button>
+        <button type="submit" class="btn btn-primary" [disabled]="editForm.invalid || loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+          Enregistrer
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

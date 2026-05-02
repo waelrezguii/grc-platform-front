@@ -1,0 +1,81 @@
+.ar-container {
+  padding: 1.5rem;
+}
+
+.ar-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(0, 150, 136, 0.15);
+  border-radius: 14px;
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+}
+
+.form-control,
+.form-select {
+  background-color: #2a2f38;
+  border: 1px solid rgba(0, 150, 136, 0.3);
+  color: #ffffff;
+
+  &:focus {
+    background-color: #2a2f38;
+    border-color: #009688;
+    color: #ffffff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 150, 136, 0.25);
+  }
+
+  option { background-color: #2a2f38; color: #ffffff; }
+}
+
+.form-check-input:checked {
+  background-color: #009688;
+  border-color: #009688;
+}
+
+.ar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(3px);
+  z-index: 1040;
+}
+
+.ar-modal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1050;
+  pointer-events: none;
+
+  &__box {
+    background: #1e2530;
+    border: 1px solid rgba(0, 150, 136, 0.22);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    pointer-events: all;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.1rem 1.4rem;
+    border-bottom: 1px solid rgba(0, 150, 136, 0.18);
+    h5 { color: #e0f2f1; font-size: 1rem; margin: 0; }
+  }
+
+  &__body { padding: 1.4rem; }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    padding: 1rem 1.4rem;
+    border-top: 1px solid rgba(0, 150, 136, 0.18);
+  }
+}

@@ -5,6 +5,7 @@ import { TranslateHelperService } from '../../core/services/translate-helper.ser
 import { AuthService } from '../../core/services/auth.service';
 import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-language-switcher',
@@ -15,7 +16,7 @@ export class LanguageSwitcherComponent implements OnInit {
   currentLang: string = '';
   @Output() languageChanged = new EventEmitter<string>();
 
-  private readonly API_URL = 'http://localhost:8080';
+  private readonly API_URL = environment.apiUrl;
 
   constructor(
     private translateService: TranslateService,

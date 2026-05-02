@@ -9,11 +9,12 @@ import {
   ThreatWatchEntryPage,
   ThreatWatchProcessRequest
 } from '../models/threat-watch.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class ThreatWatchService {
 
-  private readonly base = 'http://localhost:8080/api/threat-watch';
+  private readonly base = `${environment.apiUrl}/api/threat-watch`;
 
   constructor(private http: HttpClient) {}
 
