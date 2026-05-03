@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+﻿import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { UserService } from '../../core/services/user.service';
 import { UserResponse } from '../../core/models/user.model';
@@ -24,7 +24,7 @@ export class UserManagementComponent implements OnInit {
   selectedUser: UserResponse | null = null;
 
   availableRoles = ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'RSSI', 'AUDITEUR', 'USER'];
-  allowedDomain = '@stb.com';
+  allowedDomain = '@company.com';
 
   constructor(private userService: UserService, private fb: FormBuilder) {
     this.createForm = this.fb.group({
